@@ -2,6 +2,7 @@ import UserManagementPage from "@/pages/UserManagement/UserManagementPage";
 import CommandCentrePage from "@/pages/CommandCentre/CommandCentrePage";
 import SitesFleetPage from "@/pages/SitesFleet/SitesFleetPage";
 import LiveOperationsPage from "@/pages/LiveOperations/LiveOperationsPage";
+import GuardsPersonnelPage from "@/pages/GuardsPersonnel/GuardsPersonnelPage";
 import AdminModulePlaceholder from "@/Components/Dashboard/AdminModulePlaceholder";
 import {
   Shield,
@@ -44,7 +45,7 @@ export const adminRoutes: NavGroup[] = [
         title: "Guards & Personnel",
         url: "guards-personnel",
         icon: Users,
-        element: <UserManagementPage />,
+        element: <GuardsPersonnelPage />,
       },
       {
         title: "Rosters & Duty Shifts",
