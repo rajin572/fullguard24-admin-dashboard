@@ -29,3 +29,4 @@ export * from "./guardsPersonnel.type";
 export * from "./rostersShifts.type";
 export * from "./securityVigilance.type";
 export * from "./clientsCommunities.type";
+export * from "./contractsInvoicing.type";

@@ -87,9 +87,8 @@ const ClientDossierModal: React.FC<ClientDossierModalProps> = ({
             {client.contacts.map((contact, idx) => (
               <div
                 key={contact._id || idx}
-                className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                  idx > 0 ? "pt-3.5" : ""
-                }`}
+                className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${idx > 0 ? "pt-3.5" : ""
+                  }`}
               >
                 <div>
                   <h4 className="text-xs font-bold text-white">

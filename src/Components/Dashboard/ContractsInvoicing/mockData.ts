@@ -1,0 +1,121 @@
+import {
+  ICommunityInvoiceItem,
+  IVerifiedHoursMetrics,
+  IRateCardItem,
+} from "@/types";
+
+export const DUMMY_INVOICES: ICommunityInvoiceItem[] = [
+  {
+    _id: "inv-1",
+    invoiceId: "INV-2026-09-PPV2",
+    communityName: "Phoenix Park Village 2",
+    billingCycle: "September 2026",
+    billingPeriod: "September 16 to 30, 2026.",
+    verifiedHours: 5040,
+    regularRate: "$720/hr",
+    armedRate: "$980/hr",
+    holidayHours: "96 hrs (2.0x)",
+    totalAmountJmd: "$4,250,000 JMD",
+    totalAmountRaw: 4250000,
+    dueDate: "2026-10-10",
+    status: "PAID",
+    trn: "002-841-992",
+    breakdown: {
+      regularHoursAmount: "$3,628,800 JMD",
+      holidayHoursAmount: "$103,680 JMD",
+      armedResponsePremium: "Included",
+    },
+  },
+  {
+    _id: "inv-2",
+    invoiceId: "INV-2026-09-SCPE",
+    communityName: "St. Catherine Palms Estate",
+    billingCycle: "September 2026",
+    billingPeriod: "September 16 to 30, 2026.",
+    verifiedHours: 3600,
+    regularRate: "$720/hr",
+    armedRate: "$980/hr",
+    holidayHours: "48 hrs (2.0x)",
+    totalAmountJmd: "$2,950,000 JMD",
+    totalAmountRaw: 2950000,
+    dueDate: "2026-10-10",
+    status: "PAID",
+    trn: "002-841-992",
+    breakdown: {
+      regularHoursAmount: "$2,592,000 JMD",
+      holidayHoursAmount: "$51,840 JMD",
+      armedResponsePremium: "Included",
+    },
+  },
+  {
+    _id: "inv-3",
+    invoiceId: "INV-2026-03-ORH",
+    communityName: "Ocean Ridge Heights Estate",
+    billingCycle: "September 2026",
+    billingPeriod: "September 16 to 30, 2026.",
+    verifiedHours: 4320,
+    regularRate: "$780/hr",
+    armedRate: "$1050/hr",
+    holidayHours: "72 hrs (2.0x)",
+    totalAmountJmd: "$4,600,000 JMD",
+    totalAmountRaw: 4600000,
+    dueDate: "2026-10-15",
+    status: "ISSUED",
+    trn: "002-841-992",
+    breakdown: {
+      regularHoursAmount: "$3,369,600 JMD",
+      holidayHoursAmount: "$84,240 JMD",
+      armedResponsePremium: "Included",
+    },
+  },
+];
+
+export const DUMMY_VERIFIED_HOURS: IVerifiedHoursMetrics = {
+  totalBilledHours: "12,960 Hours",
+  totalBilledHoursSub: "September 16 to 30, 2026",
+  armedPremiumHours: "4,320 Hours",
+  armedPremiumHoursSub: "Level 4 Armed Deployment",
+  publicHolidayHours: "216 Hours",
+  publicHolidayHoursSub: "2.0x Multiplier Approved",
+  accuracyPercentage: "100% Reconciliation Accuracy",
+};
+
+export const DUMMY_RATE_CARDS: IRateCardItem[] = [
+  {
+    _id: "rc-1",
+    title: "Unarmed Static Guard",
+    rate: "$862.50 JMD",
+    unit: "/ hour",
+    rangeRate: "$720 - $780 JMD / hour",
+    description: "Standard post, gate visitor verification, pedestrian checkpoint.",
+  },
+  {
+    _id: "rc-2",
+    title: "Armed Static Guard",
+    rate: "$1,035 JMD",
+    unit: "/ hour",
+    description: "Tactical certified.",
+  },
+  {
+    _id: "rc-3",
+    title: "Armed Response Officer",
+    rate: "$10,000 JMD",
+    unit: "/ response",
+    description: "Trained tactical response officer.",
+  },
+  {
+    _id: "rc-4",
+    title: "Supervisor",
+    rate: "$1,035 JMD",
+    unit: "/ hour",
+    description: "Team / Location Commander.",
+  },
+  {
+    _id: "rc-5",
+    title: "K9 Handler & Canine Patrol",
+    rate: "$1,150 JMD",
+    unit: "/ hour",
+    description: "Trained German Shepherd / Malinois team.",
+  },
+];
+

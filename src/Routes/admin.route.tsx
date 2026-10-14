@@ -6,6 +6,7 @@ import GuardsPersonnelPage from "@/pages/GuardsPersonnel/GuardsPersonnelPage";
 import RostersShiftsPage from "@/pages/RostersShifts/RostersShiftsPage";
 import SecurityVigilancePage from "@/pages/SecurityVigilance/SecurityVigilancePage";
 import ClientsCommunitiesPage from "@/pages/ClientsCommunities/ClientsCommunitiesPage";
+import ContractsInvoicingPage from "@/pages/ContractsInvoicing/ContractsInvoicingPage";
 import AdminModulePlaceholder from "@/Components/Dashboard/AdminModulePlaceholder";
 import {
   Shield,
@@ -77,12 +78,7 @@ export const adminRoutes: NavGroup[] = [
         title: "Contracts & Invoicing",
         url: "contracts-invoicing",
         icon: FileText,
-        element: (
-          <AdminModulePlaceholder
-            title="Contracts & Invoicing"
-            description="Service level agreements, recurring billing schedules, and client invoicing."
-          />
-        ),
+        element: <ContractsInvoicingPage />,
       },
     ],
   },
