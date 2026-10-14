@@ -28,6 +28,7 @@ export const tagTypes = {
   guardsPersonnel: "GuardsPersonnel",
   rostersShifts: "RostersShifts",
   securityVigilance: "SecurityVigilance",
+  clientsCommunities: "ClientsCommunities",
 };
 
 export const tagTypesList = [
@@ -60,4 +61,5 @@ export const tagTypesList = [
   tagTypes.guardsPersonnel,
   tagTypes.rostersShifts,
   tagTypes.securityVigilance,
+  tagTypes.clientsCommunities,
 ];

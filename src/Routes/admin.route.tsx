@@ -5,6 +5,7 @@ import LiveOperationsPage from "@/pages/LiveOperations/LiveOperationsPage";
 import GuardsPersonnelPage from "@/pages/GuardsPersonnel/GuardsPersonnelPage";
 import RostersShiftsPage from "@/pages/RostersShifts/RostersShiftsPage";
 import SecurityVigilancePage from "@/pages/SecurityVigilance/SecurityVigilancePage";
+import ClientsCommunitiesPage from "@/pages/ClientsCommunities/ClientsCommunitiesPage";
 import AdminModulePlaceholder from "@/Components/Dashboard/AdminModulePlaceholder";
 import {
   Shield,
@@ -70,12 +71,7 @@ export const adminRoutes: NavGroup[] = [
         title: "Clients & Communities",
         url: "clients-communities",
         icon: Building2,
-        element: (
-          <AdminModulePlaceholder
-            title="Clients & Communities"
-            description="Residential estates, commercial properties, and corporate client agreements."
-          />
-        ),
+        element: <ClientsCommunitiesPage />,
       },
       {
         title: "Contracts & Invoicing",

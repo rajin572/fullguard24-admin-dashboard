@@ -28,3 +28,4 @@ export * from "./liveOperations.type";
 export * from "./guardsPersonnel.type";
 export * from "./rostersShifts.type";
 export * from "./securityVigilance.type";
+export * from "./clientsCommunities.type";
