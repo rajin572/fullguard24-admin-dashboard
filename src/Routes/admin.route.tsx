@@ -1,4 +1,5 @@
 import UserManagementPage from "@/pages/UserManagement/UserManagementPage";
+import CommandCentrePage from "@/pages/CommandCentre/CommandCentrePage";
 import AdminModulePlaceholder from "@/Components/Dashboard/AdminModulePlaceholder";
 import {
   Shield,
@@ -21,7 +22,7 @@ export const adminRoutes: NavGroup[] = [
         icon: Shield,
         badge: "2 Alert",
         badgeVariant: "alert",
-        element: <UserManagementPage />,
+        element: <CommandCentrePage />,
       },
       {
         title: "Live Operations & Dispatch",
