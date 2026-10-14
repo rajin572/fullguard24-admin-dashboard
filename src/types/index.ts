@@ -26,3 +26,4 @@ export * from "./commandCentre.type";
 export * from "./sitesFleet.type";
 export * from "./liveOperations.type";
 export * from "./guardsPersonnel.type";
+export * from "./rostersShifts.type";

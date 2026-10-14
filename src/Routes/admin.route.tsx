@@ -3,6 +3,7 @@ import CommandCentrePage from "@/pages/CommandCentre/CommandCentrePage";
 import SitesFleetPage from "@/pages/SitesFleet/SitesFleetPage";
 import LiveOperationsPage from "@/pages/LiveOperations/LiveOperationsPage";
 import GuardsPersonnelPage from "@/pages/GuardsPersonnel/GuardsPersonnelPage";
+import RostersShiftsPage from "@/pages/RostersShifts/RostersShiftsPage";
 import AdminModulePlaceholder from "@/Components/Dashboard/AdminModulePlaceholder";
 import {
   Shield,
@@ -51,12 +52,7 @@ export const adminRoutes: NavGroup[] = [
         title: "Rosters & Duty Shifts",
         url: "rosters-shifts",
         icon: Calendar,
-        element: (
-          <AdminModulePlaceholder
-            title="Rosters & Duty Shifts"
-            description="Officer scheduling, post allocation, clock-in management, and shift rotation."
-          />
-        ),
+        element: <RostersShiftsPage />,
       },
       {
         title: "Security & Vigilance",
