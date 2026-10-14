@@ -1,6 +1,7 @@
 import UserManagementPage from "@/pages/UserManagement/UserManagementPage";
 import CommandCentrePage from "@/pages/CommandCentre/CommandCentrePage";
 import SitesFleetPage from "@/pages/SitesFleet/SitesFleetPage";
+import LiveOperationsPage from "@/pages/LiveOperations/LiveOperationsPage";
 import AdminModulePlaceholder from "@/Components/Dashboard/AdminModulePlaceholder";
 import {
   Shield,
@@ -31,12 +32,7 @@ export const adminRoutes: NavGroup[] = [
         icon: WalkieTalkieIcon,
         badge: "Live",
         badgeVariant: "live",
-        element: (
-          <AdminModulePlaceholder
-            title="Live Operations & Dispatch"
-            description="Real-time incident response, patrol dispatching, and field personnel tracking."
-          />
-        ),
+        element: <LiveOperationsPage />,
       },
       {
         title: "Sites & Fleet Scope",

@@ -1,0 +1,193 @@
+import {
+  IPriorityAlert,
+  IActiveIncidentDossier,
+  ILiveOperationsData,
+} from "@/types";
+
+export const DUMMY_PRIORITY_ALERTS: IPriorityAlert[] = [
+  {
+    _id: "alt-1",
+    eventCode: "ALT-SOS-2026-091",
+    type: "RESIDENT SOS",
+    siteName: "Phoenix Park Village 2",
+    location: "Lot 204, Phase 2, Poinciana Loop",
+    description: "Elderly resident at rear patio. Closet armed unit assigned.",
+    status: "Responding",
+    timeAgo: "00:42 ago",
+    coordinates: { lat: 17.998, lng: -76.944 },
+    severity: "critical",
+  },
+  {
+    _id: "alt-2",
+    eventCode: "ALT-PANIC-2026-088",
+    type: "GUARD PANIC",
+    siteName: "Phoenix Park Village 2",
+    location: "Gate 2 Bravo Commercial Entry",
+    description:
+      "Duress button under guard desk activated during confrontation.",
+    status: "Assigned",
+    timeAgo: "07:08 ago",
+    coordinates: { lat: 17.995, lng: -76.94 },
+    severity: "critical",
+  },
+  {
+    _id: "alt-3",
+    eventCode: "ALT-VIG-2026-042",
+    type: "FAILED VIGILANCE",
+    siteName: "Phoenix Park Village 2",
+    location: "West Perimeter Tour Sector Checkpoint 3",
+    description:
+      "Micro-biometric vigilance challenge timed out without acknowledgement.",
+    status: "Acknowledged",
+    timeAgo: "22:20 ago",
+    coordinates: { lat: 17.992, lng: -76.948 },
+    severity: "warning",
+  },
+  {
+    _id: "alt-4",
+    eventCode: "ALT-TOUR-2026-015",
+    type: "OVERDUE TOUR",
+    siteName: "Ocean Ridge Heights Estate",
+    location: "Marine Gate & Coastal Cliffside Path",
+    description: "Shift check-in missing at 18:00; automated alert opened.",
+    status: "Active",
+    timeAgo: "42:20 ago",
+    coordinates: { lat: 18.005, lng: -76.935 },
+    severity: "warning",
+  },
+];
+
+export const DUMMY_ACTIVE_INCIDENT: IActiveIncidentDossier = {
+  _id: "inc-alt-1",
+  eventCode: "ALT-SOS-2026-091",
+  eventType: "RESIDENT SOS EVENT",
+  residentName: "Mrs. Cynthia Forbes",
+  location: "Lot 204, Phase 2, Poinciana Loop",
+  triggered: "00:42 ago",
+  heartbeat: "0.84s",
+  currentState: "RESPONDING",
+  payload: {
+    reason: "Suspected prowler at Rear Patio",
+    medical: "Lot info indicates resident lives with elderly mother.",
+    emergencyContact: "Son: Michael Forbes • 1-876-555-0011",
+  },
+  workflow: [
+    {
+      id: 1,
+      title: "SOS Triggered on Resident App",
+      timestamp: "02:41:38",
+      completed: true,
+    },
+    {
+      id: 2,
+      title: "GPS Coordinates & Payload Received",
+      timestamp: "02:41:39",
+      completed: true,
+    },
+    {
+      id: 3,
+      title: "Dispatcher Console Alert Dispatched",
+      timestamp: "02:41:40",
+      completed: true,
+    },
+    {
+      id: 4,
+      title: "Closest Qualified Armed Unit Assigned",
+      timestamp: "02:41:41",
+      completed: true,
+    },
+    {
+      id: 5,
+      title: "Armed Unit Response En Route",
+      timestamp: "02:41:42",
+      completed: true,
+    },
+    {
+      id: 6,
+      title: "On-Site Verification",
+      timestamp: "02:41:43",
+      completed: false,
+    },
+    {
+      id: 7,
+      title: "Incident Resolution & Clearance",
+      timestamp: "02:41:44",
+      completed: false,
+    },
+  ],
+  responders: [
+    {
+      _id: "resp-1",
+      officerId: "FG-1048",
+      name: "Officer Jerome Sterling",
+      armed: true,
+      distance: "0.3 km",
+      eta: "ETA 2m",
+      designation: "Senior Armed Response",
+      assignedPost: "Mobile Armed Patrol Alpha",
+      skills: [
+        "First Aid CPR",
+        "Armed Response Level 4",
+        "Defensive Tactical Driving",
+        "Baton & Restraint",
+      ],
+      isAssigned: true,
+      phone: "+1 (876) 555-0192",
+    },
+    {
+      _id: "resp-2",
+      officerId: "FG-1065",
+      name: "Officer Beverley Taylor",
+      armed: true,
+      distance: "0.4 km",
+      eta: "ETA 2m",
+      designation: "Shift Supervisor",
+      assignedPost: "Operations Command Kiosk",
+      skills: [
+        "First Aid CPR",
+        "Armed Response Level 4",
+        "Site Management",
+        "Incident Command Level 2",
+      ],
+      isAssigned: false,
+      phone: "+1 (876) 555-0165",
+    },
+    {
+      _id: "resp-3",
+      officerId: "FG-1077",
+      name: "Officer Christopher Powell",
+      armed: false,
+      distance: "0.6 km",
+      eta: "ETA 3m",
+      designation: "Patrol Officer",
+      assignedPost: "West Perimeter Tour Sector",
+      skills: [
+        "First Aid CPR",
+        "Baton & Handcuffs",
+        "NFC Checkpoint Touring",
+      ],
+      isAssigned: false,
+      phone: "+1 (876) 555-0177",
+    },
+  ],
+  auditLogs: [
+    {
+      id: "log-1",
+      timestamp: "02:41:42",
+      message: "Dispatch console acknowledged payload",
+    },
+    {
+      id: "log-2",
+      timestamp: "02:42:01",
+      message: "Closest unit Officer Jerome Sterling assigned",
+    },
+  ],
+};
+
+export const DUMMY_LIVE_OPERATIONS_DATA: ILiveOperationsData = {
+  alerts: DUMMY_PRIORITY_ALERTS,
+  activeIncident: DUMMY_ACTIVE_INCIDENT,
+  activeIncidentsCount: 4,
+  coordinatesGrid: "17.998° N, 76.944° W • Bernard Lodge Grid",
+};
+
