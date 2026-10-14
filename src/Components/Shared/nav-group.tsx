@@ -36,13 +36,13 @@ export function NavGroup({ title, activeCount, items }: NavGroupProps) {
 
   return (
     <SidebarGroup className="p-0">
-      {/* Group header: NAVIGATION MODULES  •  9 Active */}
-      <div className="flex items-center justify-between px-2 pt-2 pb-2 group-data-[collapsible=icon]:hidden select-none">
-        <span className="text-[11px] font-bold tracking-wider text-secondbase-color uppercase">
-          {title || "NAVIGATION MODULES"}
+      {/* Group header: OPERATIONS CORE, CLIENTS & CONTRACTS, etc. */}
+      <div className="flex items-center justify-between px-3 pt-3.5 pb-1.5 group-data-[collapsible=icon]:hidden select-none">
+        <span className="text-[11px] font-bold tracking-wider text-[#4d5e80] uppercase">
+          {title}
         </span>
         {activeCount && (
-          <span className="text-xs font-semibold text-secondbase-color">
+          <span className="text-xs font-semibold text-[#4d5e80]">
             {activeCount}
           </span>
         )}
@@ -82,7 +82,29 @@ export function NavGroup({ title, activeCount, items }: NavGroupProps) {
   );
 }
 
-function NavBadge({ count }: { count: string | number }) {
+function NavBadge({
+  count,
+  variant = "default",
+}: {
+  count: string | number;
+  variant?: "alert" | "live" | "default";
+}) {
+  if (variant === "alert") {
+    return (
+      <span className="bg-[#ff203c] text-white text-[10px] font-bold px-2 py-0.5 rounded-full leading-none shrink-0 shadow-xs">
+        {count}
+      </span>
+    );
+  }
+
+  if (variant === "live") {
+    return (
+      <span className="bg-[#00d8f6] text-[#002030] text-[10px] font-black px-2 py-0.5 rounded-full leading-none shrink-0 shadow-xs">
+        {count}
+      </span>
+    );
+  }
+
   return (
     <span className="size-5 rounded-full bg-warning text-black font-bold text-[11px] flex items-center justify-center shrink-0 select-none shadow-sm">
       {count}
@@ -101,9 +123,9 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
         isActive={isActive}
         tooltip={item.title}
         className={cn(
-          "h-10 px-3 rounded-xl transition-all duration-150 text-secondbase-color hover:text-white hover:bg-white/5",
+          "h-10 px-3 rounded-xl transition-all duration-150 text-[#8a99b5] hover:text-white hover:bg-white/5",
           isActive &&
-            "bg-secondary-color! text-white! font-semibold hover:bg-secondary-color! hover:text-white! shadow-sm"
+            "bg-[#0092c7]! text-white! font-medium hover:bg-[#0092c7]! hover:text-white! shadow-sm"
         )}
       >
         <Link
@@ -115,7 +137,7 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
             {item.icon && (
               <item.icon
                 className={cn(
-                  "size-[18px] shrink-0 text-secondbase-color transition-colors",
+                  "size-[18px] shrink-0 text-[#8a99b5] transition-colors",
                   isActive && "text-white!"
                 )}
               />
@@ -124,11 +146,13 @@ function SidebarMenuLink({ item, href }: { item: NavLink; href: string }) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {item.badge !== undefined && <NavBadge count={item.badge} />}
-            {item.showChevron !== false && item.title !== "Dashboard" && (
+            {item.badge !== undefined && (
+              <NavBadge count={item.badge} variant={item.badgeVariant} />
+            )}
+            {item.showChevron === true && (
               <ChevronRight
                 className={cn(
-                  "size-4 text-secondbase-color shrink-0 transition-colors",
+                  "size-4 text-[#8a99b5] shrink-0 transition-colors",
                   isActive && "text-white!"
                 )}
               />

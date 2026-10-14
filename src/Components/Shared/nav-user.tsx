@@ -1,4 +1,4 @@
-import { ChevronsUpDown, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import {
   DropdownMenu,
@@ -24,8 +24,9 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
   const { isMobile } = useSidebar();
   const navigate = useNavigate();
 
-  const fullName = user?.fullName || "Laura García";
-  const email = user?.email || "laura.garcia@purepool.com";
+  const fullName = user?.fullName || "Colin Sterling";
+  const role = user?.role || "Super Admin";
+  const email = user?.email || "colin.sterling@fullguard24.com";
 
   const avatarFallback =
     fullName
@@ -33,7 +34,7 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
       .map((n) => n[0])
       .join("")
       .toUpperCase()
-      .slice(0, 2) || "LG";
+      .slice(0, 2) || "CS";
 
   const handleLogout = () => {
     Cookies.remove("fullguard_admin_accessToken");
@@ -48,46 +49,45 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="h-12 px-2.5 rounded-xl transition-colors hover:bg-white/5 data-[state=open]:bg-white/10 cursor-pointer w-full"
+              className="h-auto p-2.5 rounded-xl border border-white/10 bg-[#0d162b] transition-colors hover:bg-white/5 data-[state=open]:bg-white/10 cursor-pointer w-full"
             >
-              <Avatar className="size-8 rounded-lg bg-white/10 border border-white/10 shrink-0">
+              <Avatar className="size-9 rounded-full bg-[#032838] border border-[#0891b2]/40 text-[#00bcd4] shrink-0">
                 {user?.profileImage && (
                   <AvatarImage
                     src={serverUrl + user.profileImage}
                     alt={fullName}
                   />
                 )}
-                <AvatarFallback className="rounded-lg bg-white/10 text-white font-bold text-xs">
+                <AvatarFallback className="rounded-full bg-[#032838] text-[#00bcd4] font-bold text-xs">
                   {avatarFallback}
                 </AvatarFallback>
               </Avatar>
-              <div className="grid flex-1 text-start text-sm leading-tight min-w-0">
-                <span className="truncate font-semibold text-white">
+              <div className="flex flex-col text-start leading-tight min-w-0 flex-1 ml-1">
+                <span className="truncate font-bold text-white text-sm">
                   {fullName}
                 </span>
-                <span className="truncate text-xs text-secondbase-color">
-                  {email}
+                <span className="truncate text-xs font-medium text-[#00bcd4] mt-0.5">
+                  {role}
                 </span>
               </div>
-              <ChevronsUpDown className="ms-auto size-4 text-secondbase-color shrink-0" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-60 rounded-xl bg-[#10192c] border border-white/10 p-2 shadow-2xl text-white"
+            className="w-60 rounded-xl bg-[#0b1325] border border-white/10 p-2 shadow-2xl text-white"
             side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={8}
           >
             <DropdownMenuLabel className="p-1 font-normal">
               <div className="flex items-center gap-2.5 px-1 py-1 text-start text-sm">
-                <Avatar className="size-8 rounded-lg bg-white/10 border border-white/10 shrink-0">
+                <Avatar className="size-8 rounded-full bg-[#032838] border border-[#0891b2]/40 text-[#00bcd4] shrink-0">
                   {user?.profileImage && (
                     <AvatarImage
                       src={serverUrl + user.profileImage}
                       alt={fullName}
                     />
                   )}
-                  <AvatarFallback className="rounded-lg bg-white/10 text-white font-bold text-xs">
+                  <AvatarFallback className="rounded-full bg-[#032838] text-[#00bcd4] font-bold text-xs">
                     {avatarFallback}
                   </AvatarFallback>
                 </Avatar>

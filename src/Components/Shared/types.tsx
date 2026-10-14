@@ -9,6 +9,7 @@ type User = {
 type BaseNavItem = {
   title: string;
   badge?: string | number;
+  badgeVariant?: "alert" | "live" | "default";
   icon?: React.ElementType;
   showChevron?: boolean;
 };

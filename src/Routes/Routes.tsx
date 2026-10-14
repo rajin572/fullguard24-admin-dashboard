@@ -29,7 +29,7 @@ function AuthRedirect() {
     // } else {
     //   navigate("/sign-in", { replace: true });
     // }
-    navigate("/admin/user-management", { replace: true });
+    navigate("/admin/command-centre", { replace: true });
   }, [navigate]);
 
   // Optionally display a loading indicator
