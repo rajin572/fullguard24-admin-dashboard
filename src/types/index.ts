@@ -23,3 +23,4 @@ export * from "./finance.type";
 export * from "./governance.type";
 export * from "./payroll.type";
 export * from "./commandCentre.type";
+export * from "./sitesFleet.type";

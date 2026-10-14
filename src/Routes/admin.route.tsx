@@ -1,5 +1,6 @@
 import UserManagementPage from "@/pages/UserManagement/UserManagementPage";
 import CommandCentrePage from "@/pages/CommandCentre/CommandCentrePage";
+import SitesFleetPage from "@/pages/SitesFleet/SitesFleetPage";
 import AdminModulePlaceholder from "@/Components/Dashboard/AdminModulePlaceholder";
 import {
   Shield,
@@ -41,12 +42,7 @@ export const adminRoutes: NavGroup[] = [
         title: "Sites & Fleet Scope",
         url: "sites-fleet",
         icon: Building2,
-        element: (
-          <AdminModulePlaceholder
-            title="Sites & Fleet Scope"
-            description="Manage client facilities, geographic perimeters, and operational patrol vehicle fleet."
-          />
-        ),
+        element: <SitesFleetPage />,
       },
       {
         title: "Guards & Personnel",
