@@ -4,6 +4,7 @@ import SitesFleetPage from "@/pages/SitesFleet/SitesFleetPage";
 import LiveOperationsPage from "@/pages/LiveOperations/LiveOperationsPage";
 import GuardsPersonnelPage from "@/pages/GuardsPersonnel/GuardsPersonnelPage";
 import RostersShiftsPage from "@/pages/RostersShifts/RostersShiftsPage";
+import SecurityVigilancePage from "@/pages/SecurityVigilance/SecurityVigilancePage";
 import AdminModulePlaceholder from "@/Components/Dashboard/AdminModulePlaceholder";
 import {
   Shield,
@@ -58,12 +59,7 @@ export const adminRoutes: NavGroup[] = [
         title: "Security & Vigilance",
         url: "security-vigilance",
         icon: Shield,
-        element: (
-          <AdminModulePlaceholder
-            title="Security & Vigilance"
-            description="Threat intelligence, perimeter breaches, critical incident triage, and vigilance logs."
-          />
-        ),
+        element: <SecurityVigilancePage />,
       },
     ],
   },
