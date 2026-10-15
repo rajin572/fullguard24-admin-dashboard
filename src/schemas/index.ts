@@ -28,3 +28,6 @@ export * from "./uploadDocument";
 export * from "./inviteUser";
 export * from "./communityEntity";
 export * from "./payrollSchemas";
+export * from "./payrollStatutory.schema";
+export * from "./operatorFinance.schema";
+export * from "./reportsAnalytics.schema";

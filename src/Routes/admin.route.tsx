@@ -7,6 +7,9 @@ import RostersShiftsPage from "@/pages/RostersShifts/RostersShiftsPage";
 import SecurityVigilancePage from "@/pages/SecurityVigilance/SecurityVigilancePage";
 import ClientsCommunitiesPage from "@/pages/ClientsCommunities/ClientsCommunitiesPage";
 import ContractsInvoicingPage from "@/pages/ContractsInvoicing/ContractsInvoicingPage";
+import PayrollStatutoryPage from "@/pages/PayrollStatutory/PayrollStatutoryPage";
+import OperatorFinancePage from "@/pages/OperatorFinance/OperatorFinancePage";
+import ReportsAnalyticsPage from "@/pages/ReportsAnalytics/ReportsAnalyticsPage";
 import AdminModulePlaceholder from "@/Components/Dashboard/AdminModulePlaceholder";
 import {
   Shield,
@@ -89,34 +92,19 @@ export const adminRoutes: NavGroup[] = [
         title: "Payroll & Jamaican Statutory",
         url: "payroll-statutory",
         icon: FileText,
-        element: (
-          <AdminModulePlaceholder
-            title="Payroll & Jamaican Statutory"
-            description="Guard compensation, overtime, NIS, NHT, HEART, and SO01 statutory deductions."
-          />
-        ),
+        element: <PayrollStatutoryPage />,
       },
       {
         title: "Operator Finance (P&L)",
         url: "operator-finance",
         icon: BarChart3,
-        element: (
-          <AdminModulePlaceholder
-            title="Operator Finance (P&L)"
-            description="Operational margins, guard hour cost analysis, and monthly profit & loss metrics."
-          />
-        ),
+        element: <OperatorFinancePage />,
       },
       {
         title: "Reports & Analytics",
         url: "reports-analytics",
         icon: BarChart3,
-        element: (
-          <AdminModulePlaceholder
-            title="Reports & Analytics"
-            description="KPI dashboards, incident trend analysis, guard attendance, and client executive reports."
-          />
-        ),
+        element: <ReportsAnalyticsPage />,
       },
     ],
   },

@@ -30,3 +30,5 @@ export * from "./rostersShifts.type";
 export * from "./securityVigilance.type";
 export * from "./clientsCommunities.type";
 export * from "./contractsInvoicing.type";
+export * from "./payrollStatutory.type";
+export * from "./operatorFinance.type";

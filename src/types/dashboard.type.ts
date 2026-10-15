@@ -1,5 +1,17 @@
 export type OverviewTone = "amber" | "green" | "blue" | "purple" | "red";
 
+export interface ICategorySplitItem {
+  category: string;
+  count: number;
+  percentage: number;
+}
+
+export interface IUserGrowthPoint {
+  month: string;
+  totalUsers: number;
+  activeUsers: number;
+}
+
 export type AttentionKind =
   | "VERIFICATIONS"
   | "BANK_RECONCILIATION"
