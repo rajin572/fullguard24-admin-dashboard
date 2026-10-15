@@ -140,6 +140,7 @@ function ConfirmModal<T>({
             open={open}
             onOpenChange={(v) => !v && handleCancel()}
             title=""
+            showXCloseButton={false}
             maxWidth="sm:max-w-sm md:max-w-lg "
             footer={
                 <div className="flex justify-end gap-3 w-full">

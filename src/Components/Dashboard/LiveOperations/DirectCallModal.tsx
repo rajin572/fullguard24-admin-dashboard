@@ -27,17 +27,19 @@ const DirectCallModal: React.FC<DirectCallModalProps> = ({
       className="bg-[#070e1e] border border-[#1e2d4d] text-white p-0 gap-0 overflow-hidden"
       bodyClassName="p-5 overflow-hidden"
       title={
-        <div className="flex items-center gap-3 pt-3 px-5">
-          <div className="w-10 h-10 rounded-full bg-cyan-950/80 border border-cyan-600/80 flex items-center justify-center text-cyan-400 shrink-0">
-            <Radio className="w-5 h-5 animate-pulse" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-white tracking-tight">
-              Tactical Radio Dispatch Channel
-            </h3>
-            <p className="text-xs font-mono text-cyan-400 mt-0.5">
-              Secure Channel: TAC-CH-04 • AES-256
-            </p>
+        <div className="flex items-center justify-between pt-3 px-5 border-b border-[#18233c] pb-3 pr-12">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-cyan-950/80 border border-cyan-600/80 flex items-center justify-center text-cyan-400 shrink-0">
+              <Radio className="w-5 h-5 animate-pulse" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-white tracking-tight">
+                Tactical Radio Dispatch Channel
+              </h3>
+              <p className="text-xs font-mono text-cyan-400 mt-0.5">
+                Secure Channel: TAC-CH-04 • AES-256
+              </p>
+            </div>
           </div>
         </div>
       }

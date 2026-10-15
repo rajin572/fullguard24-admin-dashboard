@@ -70,17 +70,19 @@ const EmergencyDispatchModal: React.FC<EmergencyDispatchModalProps> = ({
       className="bg-[#070e1e] border border-red-800/80 text-white p-0 gap-0 overflow-hidden"
       bodyClassName="p-5 overflow-y-auto max-h-[85vh]"
       title={
-        <div className="flex items-center gap-3 pt-4 px-5">
-          <div className="w-10 h-10 rounded-lg bg-red-950/80 border border-red-800 flex items-center justify-center text-red-400 shrink-0">
-            <Siren className="w-5 h-5 text-red-500 animate-pulse" />
-          </div>
-          <div>
-            <h3 className="text-lg font-bold text-white tracking-tight">
-              Emergency Tactical Dispatch
-            </h3>
-            <p className="text-xs text-red-300 font-normal">
-              High-priority incident response protocol and guard unit assignment
-            </p>
+        <div className="flex items-center justify-between pt-4 px-5 border-b border-[#18233c] pb-3 pr-12">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-red-950/80 border border-red-800 flex items-center justify-center text-red-400 shrink-0">
+              <Siren className="w-5 h-5 text-red-500 animate-pulse" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-white tracking-tight">
+                Emergency Tactical Dispatch
+              </h3>
+              <p className="text-xs text-red-300 font-normal">
+                High-priority incident response protocol and guard unit assignment
+              </p>
+            </div>
           </div>
         </div>
       }

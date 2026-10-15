@@ -1,7 +1,7 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Bell, X } from "lucide-react";
+import { Bell } from "lucide-react";
 import { toast } from "sonner";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
@@ -71,7 +71,7 @@ const TriggerVigilanceModal: React.FC<TriggerVigilanceModalProps> = ({
       className="bg-[#070e1e] border border-amber-600/40 text-white p-0 gap-0 overflow-hidden shadow-2xl"
       bodyClassName="p-6 overflow-y-auto max-h-[85vh]"
       title={
-        <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-[#18233c]">
+        <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-[#18233c] pr-12">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
               <Bell className="w-5 h-5 text-amber-400" />
@@ -85,13 +85,6 @@ const TriggerVigilanceModal: React.FC<TriggerVigilanceModalProps> = ({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-slate-400 hover:text-white transition-colors p-1"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
       }
     >

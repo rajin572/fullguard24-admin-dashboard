@@ -79,17 +79,19 @@ const EmergencySignoffModal: React.FC<EmergencySignoffModalProps> = ({
       className="bg-[#070e1e] border border-[#1e2d4d] text-white p-0 gap-0 overflow-hidden"
       bodyClassName="p-5 overflow-y-auto max-h-[85vh]"
       title={
-        <div className="flex items-center gap-3 pt-3 px-5">
-          <div className="w-10 h-10 rounded-full bg-emerald-950/80 border border-emerald-600/80 flex items-center justify-center text-emerald-400 shrink-0">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-white tracking-tight">
-              Emergency Verification & Sign-off
-            </h3>
-            <p className="text-xs font-mono text-cyan-400 mt-0.5 font-medium">
-              Event ID: {eventCode}
-            </p>
+        <div className="flex items-center justify-between pt-3 px-5 border-b border-[#18233c] pb-3 pr-12">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-emerald-950/80 border border-emerald-600/80 flex items-center justify-center text-emerald-400 shrink-0">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-white tracking-tight">
+                Emergency Verification & Sign-off
+              </h3>
+              <p className="text-xs font-mono text-cyan-400 mt-0.5 font-medium">
+                Event ID: {eventCode}
+              </p>
+            </div>
           </div>
         </div>
       }

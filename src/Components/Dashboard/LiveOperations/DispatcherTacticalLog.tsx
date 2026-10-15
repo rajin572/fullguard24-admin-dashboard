@@ -84,7 +84,7 @@ const DispatcherTacticalLog: React.FC<DispatcherTacticalLogProps> = ({
               control={form.control}
               name="logMessage"
               placeholder="Enter dispatch audio check / update..."
-              className="!bg-[#070e1e] !border-[#18233c] !text-slate-200 placeholder:!text-slate-500 !text-xs !h-9"
+              inputClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 placeholder:!text-slate-500 !text-xs !h-9 font-mono py-2"
             />
           </div>
           <button

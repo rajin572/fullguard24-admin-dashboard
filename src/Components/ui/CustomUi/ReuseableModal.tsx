@@ -24,6 +24,7 @@ interface ReusableModalProps {
     maxWidth?: string;
     showCloseButton?: boolean;
     closeButtonText?: string;
+    showXCloseButton?: boolean;
     className?: string;
     headerClassName?: string;
     titleClassName?: string;
@@ -43,6 +44,7 @@ function ReusableModal({
     maxWidth = "sm:max-w-[625px]",
     showCloseButton = false,
     closeButtonText = "Cancel",
+    showXCloseButton,
     className,
     headerClassName,
     titleClassName,
@@ -50,13 +52,17 @@ function ReusableModal({
     bodyClassName,
     footerClassName,
 }: ReusableModalProps) {
+    const resolvedShowXCloseButton =
+        showXCloseButton !== undefined ? showXCloseButton : true;
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
 
             <DialogContent
                 className={cn(maxWidth, "max-h-[88vh] flex flex-col overflow-hidden", className)}
-                closeButtonClassName={closeButtonClassName}
+                showCloseButton={resolvedShowXCloseButton}
+                closeButtonClassName={cn("text-slate-400 hover:text-white top-5 right-5 z-20 transition-colors", closeButtonClassName)}
             >
                 <DialogHeader className={headerClassName}>
                     <DialogTitle className={cn('text-lg sm:text-xl lg:text-2xl font-bold', titleClassName)}>{title}</DialogTitle>

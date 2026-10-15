@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText, CheckCircle2, X } from "lucide-react";
+import { FileText, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
@@ -80,7 +80,7 @@ const DraftSopModal: React.FC<DraftSopModalProps> = ({
       className="bg-[#070e1e] border border-cyan-800/60 text-white p-0 gap-0 overflow-hidden shadow-2xl"
       bodyClassName="p-6 overflow-y-auto max-h-[85vh]"
       title={
-        <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-[#18233c]">
+        <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-[#18233c] pr-12">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-cyan-950/70 border border-cyan-800 flex items-center justify-center text-cyan-400 shrink-0 shadow-[0_0_12px_rgba(6,182,212,0.15)]">
               <FileText className="w-5 h-5 text-cyan-400 stroke-[2.2]" />
@@ -94,13 +94,6 @@ const DraftSopModal: React.FC<DraftSopModalProps> = ({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-slate-400 hover:text-white transition-colors p-1"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
       }
     >

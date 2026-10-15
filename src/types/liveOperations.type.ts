@@ -5,7 +5,7 @@ export interface IPriorityAlert {
   siteName: string;
   location: string;
   description: string;
-  status: "Responding" | "Assigned" | "Acknowledged" | "Active";
+  status: "Responding" | "Assigned" | "Acknowledged" | "Active" | "Resolved";
   timeAgo: string;
   coordinates: { lat: number; lng: number };
   severity: "critical" | "high" | "warning";

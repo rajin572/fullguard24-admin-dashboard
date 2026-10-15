@@ -1,5 +1,5 @@
 import React from "react";
-import { Download, CheckCircle, Clock, X } from "lucide-react";
+import { Download, CheckCircle, Clock } from "lucide-react";
 import { toast } from "sonner";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import { Button } from "@/Components/ui/button";
@@ -50,7 +50,7 @@ const PatrolTourDetailsModal: React.FC<PatrolTourDetailsModalProps> = ({
       className="bg-[#070e1e] border border-[#18233c] text-white p-0 gap-0 overflow-hidden shadow-2xl"
       bodyClassName="p-6 overflow-y-auto max-h-[85vh]"
       title={
-        <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-[#18233c]">
+        <div className="flex items-start justify-between px-6 pt-5 pb-3 border-b border-[#18233c] pr-12">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-xs font-mono font-bold text-cyan-400">
@@ -72,13 +72,6 @@ const PatrolTourDetailsModal: React.FC<PatrolTourDetailsModalProps> = ({
               {tour.site} • Assigned Guard: {tour.assignedGuard}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-slate-400 hover:text-white transition-colors p-1"
-          >
-            <X className="w-5 h-5" />
-          </button>
         </div>
       }
     >
