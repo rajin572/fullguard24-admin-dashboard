@@ -1,15 +1,16 @@
-import React, { useState } from "react";
+import React from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { FileSpreadsheet, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
+import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
+import { FormSelect, SelectItem } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { Button } from "@/Components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/Components/ui/select";
+  exportFinancialStatementsSchema,
+  ExportFinancialStatementsFormValues,
+} from "@/schemas/operatorFinance.schema";
 // import { useExportFinancialStatementsMutation } from "@/redux/features/operatorFinance/operatorFinanceApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
@@ -22,29 +23,32 @@ const ExportFinancialStatementsModal: React.FC<ExportFinancialStatementsModalPro
   open,
   onClose,
 }) => {
-  const [period, setPeriod] = useState("September 2026 (Current Close)");
-  const [scope, setScope] = useState("Consolidated General Ledger & P&L");
-  const [format, setFormat] = useState<"EXCEL" | "PDF" | "CSV">("EXCEL");
+  const form = useForm<ExportFinancialStatementsFormValues>({
+    resolver: zodResolver(exportFinancialStatementsSchema),
+    defaultValues: {
+      accountingPeriod: "September 2026 (Current Close)",
+      statementScope: "Consolidated General Ledger & P&L",
+      exportFormat: "EXCEL",
+    },
+  });
+
+  const exportFormat = form.watch("exportFormat");
 
   // TODO: wire to useExportFinancialStatementsMutation once the endpoint exists.
   /*
   const [exportStatementsTrigger] = useExportFinancialStatementsMutation();
   */
 
-  const handleGenerate = async () => {
+  const handleGenerate = async (values: ExportFinancialStatementsFormValues) => {
     // Real API integration stub:
     /*
     const res = await tryCatchWrapper(
       exportStatementsTrigger,
       {
-        body: {
-          accountingPeriod: period,
-          statementScope: scope,
-          exportFormat: format,
-        },
+        body: values,
       },
       {
-        toastLoadingMessage: `Generating certified ${format} workbook for ${period}...`,
+        toastLoadingMessage: `Generating certified ${values.exportFormat} workbook for ${values.accountingPeriod}...`,
         toastSuccessMessage: "Financial statement generated and downloaded successfully!",
       }
     );
@@ -53,7 +57,7 @@ const ExportFinancialStatementsModal: React.FC<ExportFinancialStatementsModalPro
     }
     */
     toast.success(
-      `Certified ${format} financial statement for ${period} generated and downloaded!`
+      `Certified ${values.exportFormat} financial statement for ${values.accountingPeriod} generated and downloaded!`
     );
     onClose();
   };
@@ -81,28 +85,32 @@ const ExportFinancialStatementsModal: React.FC<ExportFinancialStatementsModalPro
         </div>
       }
     >
-      <div className="space-y-4 pt-1">
+      <ReuseableForm<ExportFinancialStatementsFormValues>
+        form={form}
+        onSubmit={handleGenerate}
+        className="space-y-4 pt-1"
+      >
         {/* Accounting Period */}
         <div className="space-y-1.5">
           <label className="text-xs text-slate-300 font-medium">
             Financial Accounting Period
           </label>
-          <Select value={period} onValueChange={setPeriod}>
-            <SelectTrigger className="w-full bg-slate-900 border-slate-700 text-white text-xs py-2 h-9">
-              <SelectValue placeholder="Select accounting period" />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-700 text-white text-xs">
-              <SelectItem value="September 2026 (Current Close)">
-                September 2026 (Current Close)
-              </SelectItem>
-              <SelectItem value="August 2026 (Audited)">
-                August 2026 (Audited)
-              </SelectItem>
-              <SelectItem value="July 2026 (Audited)">
-                July 2026 (Audited)
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <FormSelect
+            control={form.control}
+            name="accountingPeriod"
+            placeholder="Select accounting period"
+            triggerClassName="!w-full !bg-slate-900 !border-slate-700 !text-white text-xs !py-2 !h-9 rounded-lg"
+          >
+            <SelectItem value="September 2026 (Current Close)">
+              September 2026 (Current Close)
+            </SelectItem>
+            <SelectItem value="August 2026 (Audited)">
+              August 2026 (Audited)
+            </SelectItem>
+            <SelectItem value="July 2026 (Audited)">
+              July 2026 (Audited)
+            </SelectItem>
+          </FormSelect>
         </div>
 
         {/* Statement Scope */}
@@ -110,22 +118,22 @@ const ExportFinancialStatementsModal: React.FC<ExportFinancialStatementsModalPro
           <label className="text-xs text-slate-300 font-medium">
             Statement Scope / Ledger
           </label>
-          <Select value={scope} onValueChange={setScope}>
-            <SelectTrigger className="w-full bg-slate-900 border-slate-700 text-white text-xs py-2 h-9">
-              <SelectValue placeholder="Select scope" />
-            </SelectTrigger>
-            <SelectContent className="bg-slate-900 border-slate-700 text-white text-xs">
-              <SelectItem value="Consolidated General Ledger & P&L">
-                Consolidated General Ledger & P&L
-              </SelectItem>
-              <SelectItem value="Direct Site Margin Analysis (Community Breakdown)">
-                Direct Site Margin Analysis (Community Breakdown)
-              </SelectItem>
-              <SelectItem value="Fleet Fuel & Operational Maintenance Ledger">
-                Fleet Fuel & Operational Maintenance Ledger
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <FormSelect
+            control={form.control}
+            name="statementScope"
+            placeholder="Select scope"
+            triggerClassName="!w-full !bg-slate-900 !border-slate-700 !text-white text-xs !py-2 !h-9 rounded-lg"
+          >
+            <SelectItem value="Consolidated General Ledger & P&L">
+              Consolidated General Ledger & P&L
+            </SelectItem>
+            <SelectItem value="Direct Site Margin Analysis (Community Breakdown)">
+              Direct Site Margin Analysis (Community Breakdown)
+            </SelectItem>
+            <SelectItem value="Fleet Fuel & Operational Maintenance Ledger">
+              Fleet Fuel & Operational Maintenance Ledger
+            </SelectItem>
+          </FormSelect>
         </div>
 
         {/* Target Format Pills */}
@@ -138,9 +146,9 @@ const ExportFinancialStatementsModal: React.FC<ExportFinancialStatementsModalPro
               <button
                 key={fmt}
                 type="button"
-                onClick={() => setFormat(fmt)}
+                onClick={() => form.setValue("exportFormat", fmt)}
                 className={`py-2 px-3 rounded-lg text-xs font-bold transition-colors ${
-                  format === fmt
+                  exportFormat === fmt
                     ? "bg-emerald-500 text-slate-950 shadow-sm"
                     : "bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-850"
                 }`}
@@ -175,17 +183,15 @@ const ExportFinancialStatementsModal: React.FC<ExportFinancialStatementsModalPro
             Cancel
           </Button>
           <Button
-            type="button"
-            onClick={handleGenerate}
+            type="submit"
             className="h-8 px-4 text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-md shadow-emerald-950/40"
           >
             Generate Statement
           </Button>
         </div>
-      </div>
+      </ReuseableForm>
     </ReusableModal>
   );
 };
 
 export default ExportFinancialStatementsModal;
-

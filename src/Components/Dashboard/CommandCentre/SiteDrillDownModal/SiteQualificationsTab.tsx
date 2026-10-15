@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/Components/ui/button";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
+import ReuseSearchInput from "@/Components/ui/CustomUi/ReuseForm/ReuseSearchInput";
+import ReuseFilterSelect from "@/Components/ui/CustomUi/ReuseForm/ReuseFilterSelect";
 import { FormInput, FormSelect } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
 import {
@@ -319,26 +321,28 @@ const SiteQualificationsTab: React.FC<SiteQualificationsTabProps> = ({
 
       {/* Filter & Search Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+        <div className="flex-1 max-w-md">
+          <ReuseSearchInput
             placeholder="Filter officers by name, ID, or qualification..."
-            className="w-full bg-[#0b1426] border border-[#18233c] text-xs text-slate-200 placeholder:text-slate-500 rounded-lg px-3 py-2 outline-none focus:border-cyan-600"
+            setSearch={setSearchTerm}
+            className="w-full"
+            inputClassName="!h-9 !bg-[#0b1426] !border-[#18233c] text-xs !text-slate-200 placeholder:!text-slate-500 focus:!border-cyan-600 rounded-lg"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <select
+          <ReuseFilterSelect
+            options={[
+              { value: "all", label: "All Qualifications" },
+              { value: "armed", label: "Armed Certified Only" },
+              { value: "firstAid", label: "First Aid Certified" },
+            ]}
             value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            className="bg-[#0b1426] border border-[#18233c] text-xs text-slate-300 rounded-lg px-3 py-2 outline-none cursor-pointer"
-          >
-            <option value="all">All Qualifications</option>
-            <option value="armed">Armed Certified Only</option>
-            <option value="firstAid">First Aid Certified</option>
-          </select>
+            onChange={setFilterType}
+            placeholder="All Qualifications"
+            triggerClassName="!h-9 !bg-[#0b1426] !border-[#18233c] text-xs !text-slate-300 rounded-lg min-w-[150px]"
+            contentClassName="!bg-[#0b1426] !border-[#18233c] !text-slate-200"
+          />
         </div>
       </div>
 

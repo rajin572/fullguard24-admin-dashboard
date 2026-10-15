@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Download, Target, Search, Zap } from "lucide-react";
+import { Download, Target, Zap } from "lucide-react";
 import { Button } from "@/Components/ui/button";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
+import ReuseSearchInput from "@/Components/ui/CustomUi/ReuseForm/ReuseSearchInput";
 import { IClientSlaKpis, ICommunitySlaMatrixItem } from "@/types";
 import { DUMMY_CLIENT_SLA_KPIS, DUMMY_SLA_MATRIX } from "./mockData";
 import { toast } from "sonner";
@@ -18,7 +19,13 @@ const ClientSlaPerformanceTab = ({
   const limit = 10;
 
   const kpis: IClientSlaKpis = DUMMY_CLIENT_SLA_KPIS;
-  const matrixItems: ICommunitySlaMatrixItem[] = DUMMY_SLA_MATRIX;
+  const rawMatrixItems: ICommunitySlaMatrixItem[] = DUMMY_SLA_MATRIX;
+  const matrixItems = search.length > 0
+    ? rawMatrixItems.filter((m) =>
+        m.communityName.toLowerCase().includes(search.toLowerCase()) ||
+        m.serviceTier.toLowerCase().includes(search.toLowerCase())
+      )
+    : rawMatrixItems;
 
   const handleExportCsv = () => {
     toast.success("Contracted Community SLA Fulfillment Matrix exported (CSV)");
@@ -226,16 +233,13 @@ const ClientSlaPerformanceTab = ({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="relative min-w-56">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search community..."
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-1 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
-              />
-            </div>
+            <ReuseSearchInput
+              placeholder="Search community..."
+              setSearch={setSearch}
+              setPage={setCurrentPage}
+              className="min-w-56"
+              inputClassName="!h-7 text-xs !bg-slate-900 !border-slate-700 !rounded-lg !text-white placeholder:!text-slate-500 focus:!border-cyan-500"
+            />
             <Button
               type="button"
               onClick={handleExportCsv}

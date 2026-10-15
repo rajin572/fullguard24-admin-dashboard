@@ -5,6 +5,8 @@ import { AlertCircle, Plus, X, Radio, Target } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/Components/ui/button";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
+import ReuseSearchInput from "@/Components/ui/CustomUi/ReuseForm/ReuseSearchInput";
+import ReuseFilterSelect from "@/Components/ui/CustomUi/ReuseForm/ReuseFilterSelect";
 import {
   FormInput,
   FormSelect,
@@ -260,34 +262,41 @@ const SiteIncidentsTab: React.FC<SiteIncidentsTabProps> = ({ site }) => {
 
       {/* Filter Bar */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <input
-          type="text"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search incidents by keyword, ID, or location..."
-          className="w-full sm:flex-1 bg-[#0b1426] border border-[#18233c] rounded-lg px-3 py-1.5 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
-        />
+        <div className="w-full sm:flex-1">
+          <ReuseSearchInput
+            placeholder="Search incidents by keyword, ID, or location..."
+            setSearch={setSearchTerm}
+            className="w-full"
+            inputClassName="!h-9 !bg-[#0b1426] !border-[#18233c] text-xs !text-slate-200 placeholder:!text-slate-500 focus:!border-cyan-500 rounded-lg"
+          />
+        </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <select
+          <ReuseFilterSelect
+            options={[
+              { value: "all", label: "All Categories" },
+              { value: "Security", label: "Security" },
+              { value: "Suspicious", label: "Suspicious Activity" },
+            ]}
             value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-full sm:w-40 bg-[#0b1426] border border-[#18233c] rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
-          >
-            <option value="all">All Categories</option>
-            <option value="Security">Security</option>
-            <option value="Suspicious">Suspicious Activity</option>
-          </select>
+            onChange={setSelectedCategory}
+            placeholder="All Categories"
+            triggerClassName="!h-9 !bg-[#0b1426] !border-[#18233c] text-xs !text-slate-200 rounded-lg w-full sm:w-40"
+            contentClassName="!bg-[#0b1426] !border-[#18233c] !text-slate-200"
+          />
 
-          <select
+          <ReuseFilterSelect
+            options={[
+              { value: "all", label: "All Severities" },
+              { value: "CRITICAL", label: "Critical" },
+              { value: "HIGH", label: "High" },
+            ]}
             value={selectedSeverity}
-            onChange={(e) => setSelectedSeverity(e.target.value)}
-            className="w-full sm:w-40 bg-[#0b1426] border border-[#18233c] rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-cyan-500"
-          >
-            <option value="all">All Severities</option>
-            <option value="CRITICAL">Critical</option>
-            <option value="HIGH">High</option>
-          </select>
+            onChange={setSelectedSeverity}
+            placeholder="All Severities"
+            triggerClassName="!h-9 !bg-[#0b1426] !border-[#18233c] text-xs !text-slate-200 rounded-lg w-full sm:w-40"
+            contentClassName="!bg-[#0b1426] !border-[#18233c] !text-slate-200"
+          />
         </div>
       </div>
 

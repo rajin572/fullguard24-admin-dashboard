@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ArrowRight, CheckCircle2, Cog } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/Components/ui/button";
+import ReuseFilterSelect from "@/Components/ui/CustomUi/ReuseForm/ReuseFilterSelect";
 import { IPayrollRunSummary } from "@/types";
 // import { useApprovePayrollRunMutation } from "@/redux/features/payrollStatutory/payrollStatutoryApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
@@ -60,18 +61,18 @@ const PayrollRunsTab: React.FC<PayrollRunsTabProps> = ({
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-400 font-medium">Run Status:</span>
-            <select
+            <ReuseFilterSelect
+              options={[
+                { value: "1. Draft Pending Hours", label: "1. Draft Pending Hours" },
+                { value: "2. Calculated & Verified", label: "2. Calculated & Verified" },
+                { value: "3. Pending Director Review", label: "3. Pending Director Review" },
+                { value: "4. Approved (Director Certified)", label: "4. Approved (Director Certified)" },
+              ]}
               value={runStatus}
-              onChange={(e) => setRunStatus(e.target.value)}
-              className="bg-[#050a17] border border-[#18233c] text-slate-200 text-xs rounded-lg px-3 py-2 outline-none focus:border-cyan-500 cursor-pointer"
-            >
-              <option value="1. Draft Pending Hours">1. Draft Pending Hours</option>
-              <option value="2. Calculated & Verified">2. Calculated & Verified</option>
-              <option value="3. Pending Director Review">3. Pending Director Review</option>
-              <option value="4. Approved (Director Certified)">
-                4. Approved (Director Certified)
-              </option>
-            </select>
+              onChange={setRunStatus}
+              triggerClassName="!h-9 !bg-[#050a17] !border-[#18233c] text-xs !text-slate-200"
+              contentClassName="!bg-[#0b1426] !border-[#18233c] !text-slate-200"
+            />
           </div>
 
           <Button

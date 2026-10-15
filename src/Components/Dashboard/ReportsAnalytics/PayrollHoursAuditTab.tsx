@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Download, Target, Search, FileSpreadsheet } from "lucide-react";
+import { Download, Target, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/Components/ui/button";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
+import ReuseSearchInput from "@/Components/ui/CustomUi/ReuseForm/ReuseSearchInput";
 import { IPayrollAuditKpis, IPostManningReconciliation } from "@/types";
 import { DUMMY_PAYROLL_AUDIT_KPIS, DUMMY_POST_MANNING_AUDITS } from "./mockData";
 import { toast } from "sonner";
@@ -18,7 +19,14 @@ const PayrollHoursAuditTab = ({
   const limit = 10;
 
   const kpis: IPayrollAuditKpis = DUMMY_PAYROLL_AUDIT_KPIS;
-  const auditItems: IPostManningReconciliation[] = DUMMY_POST_MANNING_AUDITS;
+  const rawAuditItems: IPostManningReconciliation[] = DUMMY_POST_MANNING_AUDITS;
+  const auditItems = search.length > 0
+    ? rawAuditItems.filter((item) =>
+        item.postIdentifier.toLowerCase().includes(search.toLowerCase()) ||
+        item.postCode.toLowerCase().includes(search.toLowerCase()) ||
+        item.siteCommunity.toLowerCase().includes(search.toLowerCase())
+      )
+    : rawAuditItems;
 
   const handleExportCsv = () => {
     toast.success("Post Manning & NFC Biometric Shift Reconciliation exported (CSV)");
@@ -237,16 +245,13 @@ const PayrollHoursAuditTab = ({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="relative min-w-56">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search post or site..."
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-1 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
-              />
-            </div>
+            <ReuseSearchInput
+              placeholder="Search post or site..."
+              setSearch={setSearch}
+              setPage={setCurrentPage}
+              className="min-w-56"
+              inputClassName="!h-7 text-xs !bg-slate-900 !border-slate-700 !rounded-lg !text-white placeholder:!text-slate-500 focus:!border-cyan-500"
+            />
             <Button
               type="button"
               onClick={handleExportCsv}

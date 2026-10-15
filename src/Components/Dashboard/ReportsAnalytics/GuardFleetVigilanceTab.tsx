@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Download, Target, ShieldCheck, Search, Award } from "lucide-react";
+import { Download, Target, ShieldCheck, Award } from "lucide-react";
 import { Button } from "@/Components/ui/button";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
+import ReuseSearchInput from "@/Components/ui/CustomUi/ReuseForm/ReuseSearchInput";
 import { IReportsVigilanceKpis, IOfficerVigilanceScorecard } from "@/types";
 import { DUMMY_VIGILANCE_KPIS, DUMMY_VIGILANCE_SCORECARDS } from "./mockData";
 import { toast } from "sonner";
@@ -16,7 +17,15 @@ const GuardFleetVigilanceTab = ({ onPingTest }: GuardFleetVigilanceTabProps) => 
   const limit = 10;
 
   const kpis: IReportsVigilanceKpis = DUMMY_VIGILANCE_KPIS;
-  const scorecards: IOfficerVigilanceScorecard[] = DUMMY_VIGILANCE_SCORECARDS;
+  const rawScorecards: IOfficerVigilanceScorecard[] = DUMMY_VIGILANCE_SCORECARDS;
+  const scorecards = search.length > 0
+    ? rawScorecards.filter((s) =>
+        s.officerName.toLowerCase().includes(search.toLowerCase()) ||
+        s.officerCode.toLowerCase().includes(search.toLowerCase()) ||
+        s.assignedPost.toLowerCase().includes(search.toLowerCase()) ||
+        s.site.toLowerCase().includes(search.toLowerCase())
+      )
+    : rawScorecards;
 
   const handleExportCsv = () => {
     toast.success("Officer Fleet Vigilance & NFC Tour Scorecard exported (CSV)");
@@ -247,16 +256,13 @@ const GuardFleetVigilanceTab = ({ onPingTest }: GuardFleetVigilanceTabProps) => 
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="relative min-w-56">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search officer or post..."
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-8 pr-3 py-1 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-500"
-              />
-            </div>
+            <ReuseSearchInput
+              placeholder="Search officer or post..."
+              setSearch={setSearch}
+              setPage={setCurrentPage}
+              className="min-w-56"
+              inputClassName="!h-7 text-xs !bg-slate-900 !border-slate-700 !rounded-lg !text-white placeholder:!text-slate-500 focus:!border-cyan-500"
+            />
             <Button
               type="button"
               onClick={handleExportCsv}
