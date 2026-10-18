@@ -3,6 +3,7 @@ import {
   IGetClientDetailResponse,
   IOnboardClientPayload,
   IAmendTermsPayload,
+  ICreateOtherContractPayload,
 } from "@/types";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
@@ -67,6 +68,18 @@ const clientsCommunitiesApi = baseApi.injectEndpoints({
       invalidatesTags: [tagTypes.clientsCommunities],
     }),
 
+    createOtherContract: builder.mutation<
+      { success: boolean; message: string },
+      { id: string; body: ICreateOtherContractPayload }
+    >({
+      query: ({ id, body }) => ({
+        url: `/admin/clients-communities/${id}/other-contracts`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: [tagTypes.clientsCommunities],
+    }),
+
     deleteClientCommunity: builder.mutation<
       { success: boolean; message: string },
       { id: string }
@@ -85,6 +98,7 @@ export const {
   useGetClientCommunityByIdQuery,
   useOnboardClientCommunityMutation,
   useAmendClientTermsMutation,
+  useCreateOtherContractMutation,
   useDeleteClientCommunityMutation,
 } = clientsCommunitiesApi;
 

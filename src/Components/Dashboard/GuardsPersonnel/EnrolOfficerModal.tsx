@@ -43,6 +43,9 @@ const EnrolOfficerModal: React.FC<EnrolOfficerModalProps> = ({
       psraExpirationDate: "10/31/2027",
       mobilePhone: "",
       issuedHandheldAssetId: "",
+      emergencyName: "",
+      emergencyRelationship: "",
+      emergencyPhone: "",
       armedResponse: true,
       firstAidCpr: true,
       patrolVehicleLicense: false,
@@ -237,6 +240,51 @@ const EnrolOfficerModal: React.FC<EnrolOfficerModalProps> = ({
                 name="patrolVehicleLicense"
                 label={<span className="text-xs font-medium text-slate-200">Patrol Vehicle License</span>}
                 className="!border-cyan-500 data-[state=checked]:!bg-cyan-500 data-[state=checked]:!text-slate-950"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Emergency Section */}
+        <div className="bg-[#0b1329] border border-[#18233c] rounded-xl p-4 mt-2">
+          <div className="text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-3">
+            EMERGENCY SECTION
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
+                Name
+              </label>
+              <FormInput
+                control={form.control}
+                name="emergencyName"
+                placeholder="Emergency Contact Name"
+                inputClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 placeholder:!text-slate-600 text-xs h-10 rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
+                Relationship
+              </label>
+              <FormInput
+                control={form.control}
+                name="emergencyRelationship"
+                placeholder="e.g. Spouse / Next of Kin"
+                inputClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 placeholder:!text-slate-600 text-xs h-10 rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
+                Phone Number
+              </label>
+              <FormInput
+                control={form.control}
+                name="emergencyPhone"
+                placeholder="+1 (876) 555-0199"
+                inputClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 placeholder:!text-slate-600 text-xs h-10 rounded-lg font-mono"
               />
             </div>
           </div>

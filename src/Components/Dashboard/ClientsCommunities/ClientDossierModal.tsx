@@ -1,5 +1,5 @@
 import React from "react";
-import { Check, Edit, FileText, Phone, Mail } from "lucide-react";
+import { Check, Edit, FileText, Phone, Mail, FileSignature } from "lucide-react";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import { Button } from "@/Components/ui/button";
 import { IClientCommunityItem } from "@/types";
@@ -10,6 +10,7 @@ interface ClientDossierModalProps {
   client: IClientCommunityItem | null;
   onAmendTerms: (client: IClientCommunityItem) => void;
   onViewSlaAgreement: (client: IClientCommunityItem) => void;
+  onViewOtherContract?: (client: IClientCommunityItem) => void;
 }
 
 const ClientDossierModal: React.FC<ClientDossierModalProps> = ({
@@ -18,6 +19,7 @@ const ClientDossierModal: React.FC<ClientDossierModalProps> = ({
   client,
   onAmendTerms,
   onViewSlaAgreement,
+  onViewOtherContract,
 }) => {
   if (!client) return null;
 
@@ -146,6 +148,17 @@ const ClientDossierModal: React.FC<ClientDossierModalProps> = ({
               <FileText className="w-3.5 h-3.5" />
               View SLA Agreement
             </Button>
+
+            {onViewOtherContract && (
+              <Button
+                type="button"
+                onClick={() => onViewOtherContract(client)}
+                className="h-9 px-3.5 text-xs font-medium rounded-lg border border-cyan-800/80 bg-cyan-950/40 text-cyan-400 hover:bg-cyan-900/60 flex items-center gap-1.5 shadow-none"
+              >
+                <FileSignature className="w-3.5 h-3.5" />
+                Other Contract
+              </Button>
+            )}
           </div>
 
           <Button

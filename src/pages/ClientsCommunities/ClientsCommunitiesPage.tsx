@@ -7,6 +7,7 @@ import ClientDossierModal from "@/Components/Dashboard/ClientsCommunities/Client
 import OnboardClientModal from "@/Components/Dashboard/ClientsCommunities/OnboardClientModal";
 import AmendTermsModal from "@/Components/Dashboard/ClientsCommunities/AmendTermsModal";
 import SlaAgreementModal from "@/Components/Dashboard/ClientsCommunities/SlaAgreementModal";
+import OtherContractModal from "@/Components/Dashboard/ClientsCommunities/OtherContractModal";
 import { DUMMY_CLIENTS_COMMUNITIES } from "@/Components/Dashboard/ClientsCommunities/mockData";
 import { IClientCommunityItem, ClientSubscriptionTier } from "@/types";
 // import {
@@ -20,6 +21,7 @@ const ClientsCommunitiesPage = () => {
   const [isOnboardOpen, setIsOnboardOpen] = useState(false);
   const [isAmendOpen, setIsAmendOpen] = useState(false);
   const [isSlaOpen, setIsSlaOpen] = useState(false);
+  const [isOtherContractOpen, setIsOtherContractOpen] = useState(false);
 
   // Verified integration hook prepared for real API
   // TODO: wire to useGetClientsCommunitiesQuery once the endpoint exists.
@@ -52,6 +54,11 @@ const ClientsCommunitiesPage = () => {
     setIsSlaOpen(true);
   };
 
+  const handleOpenOtherContract = (client: IClientCommunityItem) => {
+    setSelectedClient(client);
+    setIsOtherContractOpen(true);
+  };
+
   return (
     <PageWraper className="space-y-5 bg-[#030712] min-h-screen text-slate-100 p-4 md:p-6">
       {/* Header with active accounts count and onboard action */}
@@ -69,6 +76,9 @@ const ClientsCommunitiesPage = () => {
           <ClientsCommunitiesTable
             clients={clients}
             onViewDossier={handleViewDossier}
+            onOpenOtherContract={handleOpenOtherContract}
+            onOpenAmendTerms={handleOpenAmendTerms}
+            onOpenSlaAgreement={handleOpenSlaAgreement}
           />
         </div>
       )}
@@ -83,6 +93,7 @@ const ClientsCommunitiesPage = () => {
         client={selectedClient}
         onAmendTerms={(client) => handleOpenAmendTerms(client)}
         onViewSlaAgreement={(client) => handleOpenSlaAgreement(client)}
+        onViewOtherContract={(client) => handleOpenOtherContract(client)}
       />
 
       {/* Onboard Client Modal */}
@@ -184,6 +195,34 @@ const ClientsCommunitiesPage = () => {
         open={isSlaOpen}
         onClose={() => setIsSlaOpen(false)}
         client={selectedClient}
+      />
+
+      {/* Other Contract Sub-modal */}
+      <OtherContractModal
+        open={isOtherContractOpen}
+        onClose={() => setIsOtherContractOpen(false)}
+        client={selectedClient}
+        onSuccess={(contract) => {
+          if (!selectedClient) return;
+          setClients((prev) =>
+            prev.map((c) =>
+              c._id === selectedClient._id
+                ? {
+                    ...c,
+                    otherContracts: [...(c.otherContracts || []), contract],
+                  }
+                : c
+            )
+          );
+          setSelectedClient((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  otherContracts: [...(prev.otherContracts || []), contract],
+                }
+              : null
+          );
+        }}
       />
     </PageWraper>
   );

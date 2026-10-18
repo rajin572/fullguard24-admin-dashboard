@@ -12,6 +12,23 @@ export interface IExecutiveContact {
   email: string;
 }
 
+export interface IOtherContractItem {
+  _id: string;
+  contractNumber: string;
+  title: string;
+  category: string;
+  status: "Active" | "Pending" | "Expired" | "Under Review";
+  monthlyRetainerJmd: number;
+  billingCycle: "Monthly" | "Quarterly" | "Annual" | "Per Deployment";
+  startDate: string;
+  endDate: string;
+  signatoryName: string;
+  signatoryRole: string;
+  scopeDescription: string;
+  signedDocumentUrl?: string;
+  createdAt: string;
+}
+
 export interface IClientCommunityItem {
   _id: string;
   communityName: string;
@@ -25,6 +42,7 @@ export interface IClientCommunityItem {
   accountStanding: ClientAccountStanding;
   contacts: IExecutiveContact[];
   serviceScope: string[];
+  otherContracts?: IOtherContractItem[];
   contractStartDate?: string;
   contractEndDate?: string;
 }
@@ -67,3 +85,16 @@ export interface IAmendTermsPayload {
   targetSlaCovenant: string;
 }
 
+export interface ICreateOtherContractPayload {
+  communityId: string;
+  contractTitle: string;
+  category: string;
+  contractNumber: string;
+  monthlyRetainerJmd: string;
+  billingCycle: string;
+  startDate: string;
+  endDate: string;
+  signatoryName: string;
+  signatoryRole: string;
+  scopeDescription: string;
+}

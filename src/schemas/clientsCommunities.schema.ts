@@ -24,3 +24,17 @@ export const amendTermsSchema = z.object({
 
 export type AmendTermsFormValues = z.infer<typeof amendTermsSchema>;
 
+export const otherContractSchema = z.object({
+  contractTitle: z.string().min(1, "Contract title is required"),
+  category: z.string().min(1, "Contract category is required"),
+  contractNumber: z.string().min(1, "Contract number is required"),
+  monthlyRetainerJmd: z.string().min(1, "Monthly retainer is required"),
+  billingCycle: z.string().min(1, "Billing cycle is required"),
+  startDate: z.string().min(1, "Start date is required"),
+  endDate: z.string().min(1, "End date is required"),
+  signatoryName: z.string().min(1, "Signatory name is required"),
+  signatoryRole: z.string().min(1, "Signatory role is required"),
+  scopeDescription: z.string().min(1, "Scope of work is required"),
+});
+
+export type OtherContractFormValues = z.infer<typeof otherContractSchema>;

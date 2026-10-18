@@ -9,6 +9,9 @@ export const enrolOfficerSchema = z.object({
   psraExpirationDate: z.string().min(1, "PSRA expiration date is required"),
   mobilePhone: z.string().min(1, "Mobile contact phone is required"),
   issuedHandheldAssetId: z.string().min(1, "Issued handheld asset ID is required"),
+  emergencyName: z.string().optional(),
+  emergencyRelationship: z.string().optional(),
+  emergencyPhone: z.string().optional(),
   armedResponse: z.boolean().optional(),
   firstAidCpr: z.boolean().optional(),
   patrolVehicleLicense: z.boolean().optional(),
@@ -24,4 +27,3 @@ export const addCredentialSchema = z.object({
 });
 
 export type AddCredentialFormValues = z.infer<typeof addCredentialSchema>;
-

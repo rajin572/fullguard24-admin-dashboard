@@ -1,6 +1,13 @@
 import React from "react";
+import { MoreVertical, FileText, Edit3, ShieldCheck } from "lucide-react";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import { Button } from "@/Components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/Components/ui/dropdown-menu";
 import {
   IClientCommunityItem,
   ClientSubscriptionTier,
@@ -10,11 +17,17 @@ import {
 interface ClientsCommunitiesTableProps {
   clients: IClientCommunityItem[];
   onViewDossier: (client: IClientCommunityItem) => void;
+  onOpenOtherContract: (client: IClientCommunityItem) => void;
+  onOpenAmendTerms: (client: IClientCommunityItem) => void;
+  onOpenSlaAgreement: (client: IClientCommunityItem) => void;
 }
 
 const ClientsCommunitiesTable: React.FC<ClientsCommunitiesTableProps> = ({
   clients,
   onViewDossier,
+  onOpenOtherContract,
+  onOpenAmendTerms,
+  onOpenSlaAgreement,
 }) => {
   const getTierBadge = (tier: ClientSubscriptionTier) => {
     switch (tier) {
@@ -119,13 +132,50 @@ const ClientsCommunitiesTable: React.FC<ClientsCommunitiesTableProps> = ({
       header: "ACTIONS",
       accessorKey: "_id",
       render: (_, row) => (
-        <Button
-          type="button"
-          onClick={() => onViewDossier(row)}
-          className="h-7 px-3 text-xs font-medium rounded-md border border-cyan-800/80 bg-cyan-950/40 text-cyan-400 hover:bg-cyan-900/60 transition-colors shadow-none"
-        >
-          Client Dossier
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <Button
+            type="button"
+            onClick={() => onViewDossier(row)}
+            className="h-7 px-3 text-xs font-medium rounded-md border border-cyan-800/80 bg-cyan-950/40 text-cyan-400 hover:bg-cyan-900/60 transition-colors shadow-none"
+          >
+            Client Dossier
+          </Button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 w-7 p-0 text-slate-400 hover:text-white hover:bg-cyan-950/40 border border-[#18233c] rounded-md transition-colors cursor-pointer"
+              >
+                <MoreVertical className="w-3.5 h-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="bg-[#0b1329] border border-[#18233c] text-slate-200 shadow-2xl min-w-[170px] p-1.5 z-50">
+              <DropdownMenuItem
+                onClick={() => onOpenOtherContract(row)}
+                className="text-xs flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-cyan-950/60 hover:text-cyan-400 text-slate-200 cursor-pointer"
+              >
+                <FileText className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Other Contract</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onOpenAmendTerms(row)}
+                className="text-xs flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-cyan-950/60 hover:text-cyan-400 text-slate-200 cursor-pointer"
+              >
+                <Edit3 className="w-3.5 h-3.5 text-amber-400" />
+                <span>Amend Terms</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onOpenSlaAgreement(row)}
+                className="text-xs flex items-center gap-2 px-2.5 py-1.5 rounded-md hover:bg-cyan-950/60 hover:text-cyan-400 text-slate-200 cursor-pointer"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
+                <span>SLA Agreement</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       ),
     },
   ];
@@ -145,4 +195,3 @@ const ClientsCommunitiesTable: React.FC<ClientsCommunitiesTableProps> = ({
 };
 
 export default ClientsCommunitiesTable;
-

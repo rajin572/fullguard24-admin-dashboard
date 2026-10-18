@@ -86,10 +86,10 @@ const OnboardClientModal: React.FC<OnboardClientModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-white tracking-tight">
-                Onboard New Client Community
+                Onboard New Client / Community
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Establish corporate security contract & Community tenant account
+                Establish corporate security contract & Client account
               </p>
             </div>
           </div>
@@ -103,7 +103,7 @@ const OnboardClientModal: React.FC<OnboardClientModalProps> = ({
       >
         <div>
           <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
-            Community Name *
+            CLIENT / COMMUNITY NAME *
           </label>
           <FormInput
             control={form.control}
@@ -115,12 +115,12 @@ const OnboardClientModal: React.FC<OnboardClientModalProps> = ({
 
         <div>
           <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
-            Client Legal Entity (Community / Proprietors Strata) *
+            CLIENT / LEGAL ENTITY (COMMUNITY / STRATA / BUSINESS )
           </label>
           <FormInput
             control={form.control}
             name="legalEntity"
-            placeholder="e.g. Proprietors Strata Plan No. 892"
+            placeholder="e.g. Strata No. 892, Entity/Business TRN"
             inputClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg"
           />
         </div>
@@ -128,7 +128,7 @@ const OnboardClientModal: React.FC<OnboardClientModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
-              Subscription Tier
+              SUBSCRIPTION / PAYMENT TIER
             </label>
             <FormSelect
               control={form.control}
@@ -145,12 +145,15 @@ const OnboardClientModal: React.FC<OnboardClientModalProps> = ({
               <SelectItem value="Standard Vanguard">
                 Standard Vanguard
               </SelectItem>
+              <SelectItem value="Other Contract (Custom / Addendum)">
+                Other Contract (Custom / Addendum)
+              </SelectItem>
             </FormSelect>
           </div>
 
           <div>
             <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
-              Monthly Contract Retainer (JMD)
+              MONTHLY CONTRACT RETAINER (JMD)
             </label>
             <FormInput
               control={form.control}
@@ -164,7 +167,7 @@ const OnboardClientModal: React.FC<OnboardClientModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
-              Guards Allocated
+              GUARDS ALLOCATED
             </label>
             <FormInput
               control={form.control}
@@ -176,7 +179,7 @@ const OnboardClientModal: React.FC<OnboardClientModalProps> = ({
 
           <div>
             <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
-              Target SLA Covenant (%)
+              TARGET SLA COVENANT (%)
             </label>
             <FormInput
               control={form.control}
@@ -187,10 +190,10 @@ const OnboardClientModal: React.FC<OnboardClientModalProps> = ({
           </div>
         </div>
 
-        {/* Executive Council Liaison Contact Card */}
+        {/* Liaison / Contact Card */}
         <div className="bg-[#0b1329] border border-[#18233c] rounded-xl p-4 space-y-3">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-            EXECUTIVE COUNCIL LIAISON CONTACT
+            LIAISON / CONTACT
           </span>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -203,7 +206,7 @@ const OnboardClientModal: React.FC<OnboardClientModalProps> = ({
             <FormInput
               control={form.control}
               name="contactRole"
-              placeholder="e.g. President, Executive Committee"
+              placeholder="President, PM, Management"
               inputClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 text-xs h-9 rounded-lg"
             />
           </div>

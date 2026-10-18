@@ -109,6 +109,9 @@ export interface IEnrolOfficerPayload {
   psraExpirationDate: string;
   mobilePhone: string;
   issuedHandheldAssetId: string;
+  emergencyName?: string;
+  emergencyRelationship?: string;
+  emergencyPhone?: string;
   armedResponse?: boolean;
   firstAidCpr?: boolean;
   patrolVehicleLicense?: boolean;
