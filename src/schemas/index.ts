@@ -31,3 +31,5 @@ export * from "./payrollSchemas";
 export * from "./payrollStatutory.schema";
 export * from "./operatorFinance.schema";
 export * from "./reportsAnalytics.schema";
+export * from "./systemAdministration.schema";
+

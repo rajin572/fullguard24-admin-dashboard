@@ -10,7 +10,7 @@ import ContractsInvoicingPage from "@/pages/ContractsInvoicing/ContractsInvoicin
 import PayrollStatutoryPage from "@/pages/PayrollStatutory/PayrollStatutoryPage";
 import OperatorFinancePage from "@/pages/OperatorFinance/OperatorFinancePage";
 import ReportsAnalyticsPage from "@/pages/ReportsAnalytics/ReportsAnalyticsPage";
-import AdminModulePlaceholder from "@/Components/Dashboard/AdminModulePlaceholder";
+import SystemAdministrationPage from "@/pages/SystemAdministration/SystemAdministrationPage";
 import {
   Shield,
   Building2,
@@ -115,12 +115,7 @@ export const adminRoutes: NavGroup[] = [
         title: "System Administration",
         url: "system-administration",
         icon: Shield,
-        element: (
-          <AdminModulePlaceholder
-            title="System Administration"
-            description="Admin user permissions, audit logs, system configurations, and security protocols."
-          />
-        ),
+        element: <SystemAdministrationPage />,
       },
       // Backward compatibility alias
       {

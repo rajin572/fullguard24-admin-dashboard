@@ -30,6 +30,7 @@ export const tagTypes = {
   securityVigilance: "SecurityVigilance",
   clientsCommunities: "ClientsCommunities",
   contractsInvoicing: "ContractsInvoicing",
+  systemAdministration: "SystemAdministration",
 };
 
 export const tagTypesList = [
@@ -64,4 +65,5 @@ export const tagTypesList = [
   tagTypes.securityVigilance,
   tagTypes.clientsCommunities,
   tagTypes.contractsInvoicing,
+  tagTypes.systemAdministration,
 ];

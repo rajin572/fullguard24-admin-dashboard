@@ -32,3 +32,5 @@ export * from "./clientsCommunities.type";
 export * from "./contractsInvoicing.type";
 export * from "./payrollStatutory.type";
 export * from "./operatorFinance.type";
+export * from "./systemAdministration.type";
+
