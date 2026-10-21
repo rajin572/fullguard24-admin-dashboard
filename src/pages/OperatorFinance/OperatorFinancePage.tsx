@@ -38,7 +38,7 @@ const OperatorFinancePage = () => {
         <div>
           <div className="flex items-center gap-2 mb-1.5">
             <span className="px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-              FULLGUARD PROTECTION LIMITED — CORPORATE FINANCE
+              GEMINI SECURE PROTECTION LIMITED — CORPORATE FINANCE
             </span>
           </div>
           <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">

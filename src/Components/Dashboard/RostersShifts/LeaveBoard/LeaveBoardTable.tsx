@@ -93,7 +93,7 @@ const LeaveBoardTable: React.FC<LeaveBoardTableProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
         <div>
           <h3 className="text-base font-bold text-white tracking-tight">
-            FullGuard Officer Leave Board
+            Gemini Secure Officer Leave Board
           </h3>
           <p className="text-xs text-slate-400 mt-0.5">
             {leaves.length} Scheduled Leaves

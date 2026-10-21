@@ -19,7 +19,7 @@ export function AppSidebar() {
   const userData: IJwtPayload = liveUser ?? {
     userId: "1",
     fullName: "Colin Sterling",
-    email: "colin.sterling@fullguard24.com",
+    email: "colin.sterling@geminisecure.com",
     role: "Super Admin",
     phone: "+1 876 555-0100",
     profileImage: null,
@@ -42,7 +42,7 @@ export function AppSidebar() {
           </div>
           <div className="flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
             <span className="font-bold text-[15px] tracking-wide text-white leading-tight">
-              FULLGUARD24
+              GEMINI SECURE
             </span>
             <span className="text-[10px] font-semibold text-[#00c8e0] tracking-wider uppercase leading-none mt-1">
               SUPER ADMIN CORE

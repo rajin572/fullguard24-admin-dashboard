@@ -38,7 +38,7 @@ const GenerateInvoiceModal: React.FC<GenerateInvoiceModalProps> = ({
   const form = useForm<GenerateInvoiceFormValues>({
     resolver: zodResolver(generateInvoiceSchema),
     defaultValues: {
-      clientCommunity: "Phoenix Park Village 2",
+      clientCommunity: "Phoenix Park Village 1",
       billingPeriod: "October 2026",
       verifiedRegularHours: "4320",
       unarmedRate: "780",
@@ -126,7 +126,7 @@ const GenerateInvoiceModal: React.FC<GenerateInvoiceModalProps> = ({
               placeholder="Select community"
               triggerClassName="!bg-[#0b1329] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg"
             >
-              <SelectItem value="Phoenix Park Village 2">Phoenix Park Village 2</SelectItem>
+              <SelectItem value="Phoenix Park Village 1">Phoenix Park Village 1</SelectItem>
               <SelectItem value="St. Catherine Palms Estate">St. Catherine Palms Estate</SelectItem>
               <SelectItem value="Ocean Ridge Heights Estate">Ocean Ridge Heights Estate</SelectItem>
             </FormSelect>

@@ -19,7 +19,7 @@ const OperatorAccountsTab: React.FC<OperatorAccountsTabProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-bold text-white tracking-tight">
-            FullGuard Operator Accounts & Permissions
+            Gemini Secure Operator Accounts & Permissions
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
             {operators.length} Authorized Operator Accounts

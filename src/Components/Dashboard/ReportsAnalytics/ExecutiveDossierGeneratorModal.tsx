@@ -82,7 +82,7 @@ const ExecutiveDossierGeneratorModal: React.FC<ExecutiveDossierGeneratorModalPro
           </div>
           <div>
             <h2 className="text-base font-bold text-white tracking-tight">
-              FullGuard Executive Intelligence Dossier Generator
+              Gemini Secure Executive Intelligence Dossier Generator
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
               Comprehensive board-level operational, compliance, and telemetry audit
@@ -123,8 +123,8 @@ const ExecutiveDossierGeneratorModal: React.FC<ExecutiveDossierGeneratorModalPro
               <SelectItem value="All Managed Sites (Fleet-Wide)">
                 All Managed Sites (Fleet-Wide)
               </SelectItem>
-              <SelectItem value="Phoenix Park Village 2 Only">
-                Phoenix Park Village 2 Only
+              <SelectItem value="Phoenix Park Village 1 Only">
+                Phoenix Park Village 1 Only
               </SelectItem>
               <SelectItem value="Drax Hall Country Club Only">
                 Drax Hall Country Club Only
@@ -229,7 +229,7 @@ const ExecutiveDossierGeneratorModal: React.FC<ExecutiveDossierGeneratorModalPro
           <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-800">
             <div className="flex items-center gap-2 text-cyan-400 font-semibold text-[11px]">
               <ShieldAlert className="w-3.5 h-3.5" />
-              PREVIEW: FullGuard Operational Intelligence Dossier
+              PREVIEW: Gemini Secure Operational Intelligence Dossier
             </div>
             <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
               • CLASSIFIED CONFIDENTIAL
@@ -238,7 +238,7 @@ const ExecutiveDossierGeneratorModal: React.FC<ExecutiveDossierGeneratorModalPro
 
           <div className="font-mono text-[11px] text-slate-400 leading-relaxed space-y-1">
             <p>REPORTING WINDOW: September 2026 (Monthly)</p>
-            <p>JURISDICTION / SCOPE: FullGuard Protection Ltd • St. Catherine & Kingston Commands</p>
+            <p>JURISDICTION / SCOPE: Gemini Secure Protection Ltd • St. Catherine & Kingston Commands</p>
             <p>EMERGENCY SOS RESPONSE TIME: 1m 48s average (14.2% faster than contract SLA requirement)</p>
             <p>VIGILANCE PASS RATE: 98.3% across 118 challenges with 0 disciplinary infractions</p>
             <p>NFC PATROL ADHERENCE: 840 scheduled night rounds verified (98.6% completion)</p>

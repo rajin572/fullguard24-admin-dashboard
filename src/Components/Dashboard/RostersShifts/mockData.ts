@@ -7,7 +7,7 @@ import {
 export const DUMMY_SHIFTS: IRosterShiftItem[] = [
   {
     _id: "shift-1",
-    site: "Phoenix Park Village 2",
+    site: "Phoenix Park Village 1",
     post: "Main Gate 1 (Bravo) Controller",
     officerName: "Officer Dave Campbell",
     isUnfilled: false,
@@ -18,7 +18,7 @@ export const DUMMY_SHIFTS: IRosterShiftItem[] = [
   },
   {
     _id: "shift-2",
-    site: "Phoenix Park Village 2",
+    site: "Phoenix Park Village 1",
     post: "Mobile Armed Response Alpha",
     officerName: "Officer Jerome Sterling",
     isUnfilled: false,
@@ -31,7 +31,7 @@ export const DUMMY_SHIFTS: IRosterShiftItem[] = [
   },
   {
     _id: "shift-3",
-    site: "Phoenix Park Village 2",
+    site: "Phoenix Park Village 1",
     post: "Operations Supervisor",
     officerName: "Officer Beverley Taylor",
     isUnfilled: false,
@@ -42,7 +42,7 @@ export const DUMMY_SHIFTS: IRosterShiftItem[] = [
   },
   {
     _id: "shift-4",
-    site: "Phoenix Park Village 2",
+    site: "Phoenix Park Village 1",
     post: "Gate 2 Commercial Entry",
     officerName: "Officer Christopher Powell",
     isUnfilled: false,
@@ -79,7 +79,7 @@ export const DUMMY_LEAVES: ILeaveRecord[] = [
   {
     _id: "leave-1",
     guardName: "Officer Marcus Bennett",
-    site: "Phoenix Park Village 2",
+    site: "Phoenix Park Village 1",
     leaveType: "Vacation",
     startDate: "2026-10-05",
     endDate: "2026-10-19",
@@ -118,7 +118,7 @@ export const DUMMY_OVERTIME: IOvertimeRecord[] = [
   {
     _id: "ot-1",
     guardName: "Officer Jerome Sterling",
-    site: "Phoenix Park Village 2",
+    site: "Phoenix Park Village 1",
     date: "2026-10-02",
     scheduledShift: "18:00 - 06:00 (12 hrs)",
     extraHours: "+4 hrs",

@@ -38,7 +38,7 @@ const storage =
 
 // Configuration for persisting only the auth state (accessToken)
 const persistConfig = {
-  key: "fullguard_admin",
+  key: "gemini_secure_admin",
   storage,
   whitelist: ["auth"], // Persist only the `auth` slice (for accessToken)
   blacklist: ["baseApi"], // Do not persist the `baseApi` slice

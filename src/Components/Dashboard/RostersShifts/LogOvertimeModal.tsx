@@ -114,7 +114,7 @@ const LogOvertimeModal: React.FC<LogOvertimeModalProps> = ({
               triggerClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg"
             >
               <SelectItem value="Ocean Ridge Heights">Ocean Ridge Heights</SelectItem>
-              <SelectItem value="Phoenix Park Village 2">Phoenix Park Village 2</SelectItem>
+              <SelectItem value="Phoenix Park Village 1">Phoenix Park Village 1</SelectItem>
               <SelectItem value="St. Catherine Palms Estate">St. Catherine Palms Estate</SelectItem>
             </FormSelect>
           </div>

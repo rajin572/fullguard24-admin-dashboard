@@ -37,7 +37,7 @@ const EnrolOfficerModal: React.FC<EnrolOfficerModalProps> = ({
     defaultValues: {
       officerName: "",
       operationalRole: "Senior Armed Response",
-      assignedSite: "Phoenix Park Village 2",
+      assignedSite: "Phoenix Park Village 1",
       assignedPost: "",
       psraRegistrationNo: "",
       psraExpirationDate: "10/31/2027",
@@ -90,7 +90,7 @@ const EnrolOfficerModal: React.FC<EnrolOfficerModalProps> = ({
               Enrol Tactical Security Officer
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Onboard guard into FullGuard workforce roster and PSRA compliance registry
+              Onboard guard into Gemini Secure workforce roster and PSRA compliance registry
             </p>
           </div>
         </div>
@@ -142,7 +142,7 @@ const EnrolOfficerModal: React.FC<EnrolOfficerModalProps> = ({
               placeholder="Select site"
               triggerClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg"
             >
-              <SelectItem value="Phoenix Park Village 2">Phoenix Park Village 2</SelectItem>
+              <SelectItem value="Phoenix Park Village 1">Phoenix Park Village 1</SelectItem>
               <SelectItem value="St. Catherine Palms Estate">St. Catherine Palms Estate</SelectItem>
               <SelectItem value="Ocean Ridge Heights Estate">Ocean Ridge Heights Estate</SelectItem>
             </FormSelect>

@@ -93,7 +93,7 @@ const SlaComplianceCertificateModal: React.FC<SlaComplianceCertificateModalProps
 
         {/* Legal Regulatory Attestation Note */}
         <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-3.5 text-xs text-slate-400 leading-relaxed font-sans">
-          Certified by FullGuard Protection Ltd Operations Directorate in accordance with Private Security Regulation Authority (PSRA) standards.
+          Certified by Gemini Secure Protection Ltd Operations Directorate in accordance with Private Security Regulation Authority (PSRA) standards.
         </div>
 
         {/* Footer Actions */}

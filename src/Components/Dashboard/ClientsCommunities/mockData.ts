@@ -3,8 +3,8 @@ import { IClientCommunityItem } from "@/types";
 export const DUMMY_CLIENTS_COMMUNITIES: IClientCommunityItem[] = [
   {
     _id: "client-1",
-    communityName: "Phoenix Park Village 2",
-    legalEntity: "Phoenix Park Village 2 Executive Body Limited",
+    communityName: "Phoenix Park Village 1",
+    legalEntity: "Phoenix Park Village 1 Executive Body Limited",
     subscriptionTier: "SOVEREIGN",
     activeGuards: 14,
     monthlyBillingJmd: "$4.25M JMD",

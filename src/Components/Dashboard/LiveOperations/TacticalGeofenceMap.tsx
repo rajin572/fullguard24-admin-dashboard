@@ -210,7 +210,7 @@ const TacticalGeofenceMap: React.FC<TacticalGeofenceMapProps> = ({
         {/* Geofence Boundary Header Badge */}
         <div className="absolute top-12 bg-[#09152b]/95 border border-cyan-500/50 rounded-lg px-3.5 py-1 shadow-lg shadow-cyan-950/60 text-center z-10 backdrop-blur-xs">
           <span className="text-[11px] font-bold text-cyan-400 block tracking-tight">
-            GEOFENCE Phoenix Park Village 2
+            GEOFENCE Phoenix Park Village 1
           </span>
           <span className="text-[10px] text-slate-300 font-mono">2.0 km</span>
         </div>

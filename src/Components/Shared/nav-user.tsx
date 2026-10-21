@@ -26,7 +26,7 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
 
   const fullName = user?.fullName || "Colin Sterling";
   const role = user?.role || "Super Admin";
-  const email = user?.email || "colin.sterling@fullguard24.com";
+  const email = user?.email || "colin.sterling@geminisecure.com";
 
   const avatarFallback =
     fullName
@@ -37,7 +37,7 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
       .slice(0, 2) || "CS";
 
   const handleLogout = () => {
-    Cookies.remove("fullguard_admin_accessToken");
+    Cookies.remove("gemini_secure_admin_accessToken");
     navigate("/sign-in", { replace: true });
     window.location.reload();
   };

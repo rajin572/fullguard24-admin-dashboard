@@ -3,14 +3,14 @@ import Cookies from "js-cookie";
 import { decodedToken } from "../utils/jwt";
 import { IJwtPayload } from "../types";
 
-export const TOKEN_UPDATED_EVENT = "fullguard_admin_accessToken_updated";
+export const TOKEN_UPDATED_EVENT = "gemini_secure_admin_accessToken_updated";
 
 const subscribe = (callback: () => void) => {
   window.addEventListener(TOKEN_UPDATED_EVENT, callback);
   return () => window.removeEventListener(TOKEN_UPDATED_EVENT, callback);
 };
 
-const getSnapshot = () => Cookies.get("fullguard_admin_accessToken") ?? null;
+const getSnapshot = () => Cookies.get("gemini_secure_admin_accessToken") ?? null;
 
 const useUserData = (): IJwtPayload | null => {
   const token = useSyncExternalStore(subscribe, getSnapshot);

@@ -14,7 +14,7 @@ import { Link, useNavigate } from "react-router-dom";
 // import { toast } from "sonner";
 import { signInSchema, SignInFormValues } from "@/schemas/signIn";
 
-const inputClassName = "bg-primary-color! border-base-color/30!";
+const inputClassName = "bg-background-color! border-base-color/20!";
 
 const SignIn = () => {
     const form = useForm<SignInFormValues>({
@@ -40,10 +40,10 @@ const SignIn = () => {
     const onFinish = async (_data: SignInFormValues) => {
         // const res = await tryCatchWrapper(login, { body: _data }, { toastLoadingMessage: "Signing in..." });
         // if (res?.statusCode === 200 && res?.data?.user?.role === "admin") {
-        //     Cookies.remove("fullguard_admin_forgetToken");
-        //     Cookies.remove("fullguard_admin_forgetEmail");
-        //     Cookies.remove("fullguard_admin_forgetOtpMatchToken");
-        //     Cookies.set("fullguard_admin_accessToken", res?.data?.accessToken, {
+        //     Cookies.remove("gemini_secure_admin_forgetToken");
+        //     Cookies.remove("gemini_secure_admin_forgetEmail");
+        //     Cookies.remove("gemini_secure_admin_forgetOtpMatchToken");
+        //     Cookies.set("gemini_secure_admin_accessToken", res?.data?.accessToken, {
         //         path: "/",
         //         expires: 365,
         //         secure: false,
@@ -86,16 +86,16 @@ const SignIn = () => {
                     />
 
                     <div className="flex items-center justify-between">
-                        <label className="flex items-center gap-2 text-sm text-gray-500 cursor-pointer">
-                            <input type="checkbox" className="accent-secondary-color" />
+                        <label className="flex items-center gap-2 text-sm text-base-color/60 cursor-pointer">
+                            <input type="checkbox" className="accent-secondbase-color" />
                             Remember me
                         </label>
-                        <Link to="/forgot-password" className="text-sm text-secondary-color font-semibold">
+                        <Link to="/forgot-password" className="text-sm text-secondbase-color font-semibold">
                             Forgot password?
                         </Link>
                     </div>
 
-                    <Button variant="secondary" className="w-full" type="submit">
+                    <Button variant="secondary" className="w-full bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="submit">
                         Sign In
                     </Button>
                 </FieldGroup>

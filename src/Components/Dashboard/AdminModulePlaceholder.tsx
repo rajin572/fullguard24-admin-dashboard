@@ -9,7 +9,7 @@ interface AdminModulePlaceholderProps {
 
 const AdminModulePlaceholder: React.FC<AdminModulePlaceholderProps> = ({
   title,
-  description = "This module is configured and active in FullGuard Admin.",
+  description = "This module is configured and active in Gemini Secure Admin.",
 }) => {
   return (
     <PageWraper title={title} description={description}>

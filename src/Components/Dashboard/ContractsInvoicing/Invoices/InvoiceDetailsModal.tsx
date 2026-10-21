@@ -149,7 +149,7 @@ const InvoiceDetailsModal: React.FC<InvoiceDetailsModalProps> = ({
         {/* Modal footer */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#18233c]">
           <span className="text-[11px] text-slate-500">
-            FullGuard Protection Limited • TRN: {invoice.trn || "002-841-992"}
+            Gemini Secure Protection Limited • TRN: {invoice.trn || "002-841-992"}
           </span>
 
           <div className="flex items-center gap-2 self-end sm:self-auto">

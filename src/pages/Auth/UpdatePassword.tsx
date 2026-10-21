@@ -47,11 +47,11 @@ const UpdatePassword = () => {
         // );
         // if (res?.statusCode === 200) {
         //     form.reset();
-        //     Cookies.remove("fullguard_admin_forgetOtpMatchToken");
+        //     Cookies.remove("gemini_secure_admin_forgetOtpMatchToken");
         //     router("/sign-in");
         // }
         form.reset();
-        Cookies.remove("fullguard_admin_forgetOtpMatchToken");
+        Cookies.remove("gemini_secure_admin_forgetOtpMatchToken");
         router("/sign-in");
     };
     return (
@@ -68,7 +68,7 @@ const UpdatePassword = () => {
                         name="password"
                         label="New Password"
                         placeholder="Enter your password"
-                        inputClassName="bg-primary-color! border-base-color/30!"
+                        inputClassName="bg-background-color! border-base-color/20!"
                     />
                     <FormPassword
                         prefix={<MdPassword size={18} />}
@@ -76,9 +76,9 @@ const UpdatePassword = () => {
                         name="confirmPassword"
                         label="Confirm New Password"
                         placeholder="Enter your password"
-                        inputClassName="bg-primary-color! border-base-color/30!"
+                        inputClassName="bg-background-color! border-base-color/20!"
                     />
-                    <Button variant="secondary" className="w-full" type="submit">
+                    <Button variant="secondary" className="w-full bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="submit">
                         Reset Password
                     </Button>
                 </FieldGroup>
@@ -86,7 +86,7 @@ const UpdatePassword = () => {
 
             <Link
                 to="/sign-in"
-                className="flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-base-color transition-colors mt-6"
+                className="flex items-center justify-center gap-2 text-sm text-base-color/60 hover:text-base-color transition-colors mt-6"
             >
                 <FaArrowLeftLong className="size-3.5" />
                 Back to Login

@@ -21,7 +21,7 @@ const ClientsCommunitiesHeader: React.FC<ClientsCommunitiesHeaderProps> = ({
           Client Communities & Tenant Contracts
         </h1>
         <p className="text-xs text-slate-400 mt-1">
-          FullGuard Protection Limited client portfolio, SLA covenants, and executive council contacts
+          Gemini Secure Protection Limited client portfolio, SLA covenants, and executive council contacts
         </p>
       </div>
 

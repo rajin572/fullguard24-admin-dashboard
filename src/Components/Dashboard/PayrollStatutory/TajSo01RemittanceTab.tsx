@@ -25,7 +25,7 @@ const TajSo01RemittanceTab = () => {
             Tax Administration Jamaica (TAJ) SO01 Monthly Remittance
           </h3>
           <p className="text-xs text-slate-400 mt-1">
-            FullGuard Protection Limited / PPV2 Community Body • TRN: 002-841-992 • October 2026 Remittance
+            Gemini Secure Protection Limited / PPV1 Community Body • TRN: 002-841-992 • October 2026 Remittance
           </p>
         </div>
         <Button

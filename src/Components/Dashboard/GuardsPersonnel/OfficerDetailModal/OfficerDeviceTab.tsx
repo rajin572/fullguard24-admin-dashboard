@@ -9,7 +9,7 @@ const OfficerDeviceTab: React.FC<OfficerDeviceTabProps> = ({ officer }) => {
   return (
     <div className="bg-[#0b1329] border border-[#18233c] rounded-xl p-5 space-y-4">
       <h4 className="text-sm font-bold text-white tracking-tight">
-        FullGuard Issued Handheld Terminal
+        Gemini Secure Issued Handheld Terminal
       </h4>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-y-3.5 gap-x-6 text-xs">

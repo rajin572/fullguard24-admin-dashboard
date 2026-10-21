@@ -58,7 +58,7 @@ const CommandCentrePage = () => {
   const [isTacticalMapOpen, setIsTacticalMapOpen] = useState(false);
 
   // Dynamic dispatch target
-  const [dispatchSiteName, setDispatchSiteName] = useState("Phoenix Park Village 2");
+  const [dispatchSiteName, setDispatchSiteName] = useState("Phoenix Park Village 1");
   const [dispatchAlertTitle, setDispatchAlertTitle] = useState("Priority 1 Resident SOS (Lot 204)");
 
   // Handlers
@@ -78,13 +78,13 @@ const CommandCentrePage = () => {
   };
 
   const handleOpenEmergencyDispatch = () => {
-    setDispatchSiteName("Phoenix Park Village 2");
+    setDispatchSiteName("Phoenix Park Village 1");
     setDispatchAlertTitle("General Emergency Protocol");
     setIsEmergencyDispatchOpen(true);
   };
 
   const handleTakeDispatchControl = () => {
-    setDispatchSiteName("Phoenix Park Village 2");
+    setDispatchSiteName("Phoenix Park Village 1");
     setDispatchAlertTitle("Priority 1 Resident SOS — Lot 204 (Mrs. Cynthia Forbes)");
     setIsEmergencyDispatchOpen(true);
   };
@@ -131,7 +131,7 @@ const CommandCentrePage = () => {
             alerts={alerts}
             onDispatchAlert={handleDispatchAlert}
             onViewAllQueue={() => {
-              setDispatchSiteName("Phoenix Park Village 2");
+              setDispatchSiteName("Phoenix Park Village 1");
               setDispatchAlertTitle("Live Alert Escalation Queue");
               setIsEmergencyDispatchOpen(true);
             }}

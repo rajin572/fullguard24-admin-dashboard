@@ -12,7 +12,7 @@ const OfficerDeviceTab: React.FC<OfficerDeviceTabProps> = ({ device }) => {
       <div className="flex items-center gap-2 mb-2">
         <Smartphone className="w-4 h-4 text-cyan-400" />
         <h4 className="text-sm font-bold text-white tracking-tight">
-          FullGuard Issued Handheld Terminal
+          Gemini Secure Issued Handheld Terminal
         </h4>
       </div>
 

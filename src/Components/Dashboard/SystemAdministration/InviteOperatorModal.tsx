@@ -43,7 +43,7 @@ const InviteOperatorModal: React.FC<InviteOperatorModalProps> = ({
       corporateEmail: "",
       operatorRole: "Operations Manager",
       accessScope: "All Sites (Fleet-Wide)",
-      assignedSite: "Phoenix Park Village 2",
+      assignedSite: "Phoenix Park Village 1",
     },
   });
 
@@ -100,7 +100,7 @@ const InviteOperatorModal: React.FC<InviteOperatorModalProps> = ({
                 Invite Operator Account
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Provision FullGuard command centre staff credentials
+                Provision Gemini Secure command centre staff credentials
               </p>
             </div>
           </div>
@@ -131,7 +131,7 @@ const InviteOperatorModal: React.FC<InviteOperatorModalProps> = ({
           <FormInput
             control={form.control}
             name="corporateEmail"
-            placeholder="e.g. dclarke@fullguard.com.jm"
+            placeholder="e.g. dclarke@geminisecure.com.jm"
             inputClassName="!bg-[#040814] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg placeholder:!text-slate-600 focus:!border-cyan-500"
           />
         </div>
@@ -186,7 +186,7 @@ const InviteOperatorModal: React.FC<InviteOperatorModalProps> = ({
             placeholder="Select operational site"
             triggerClassName="!bg-[#040814] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg focus:!border-cyan-500"
           >
-            <SelectItem value="Phoenix Park Village 2">Phoenix Park Village 2</SelectItem>
+            <SelectItem value="Phoenix Park Village 1">Phoenix Park Village 1</SelectItem>
             <SelectItem value="St. Catherine Palms Estate">St. Catherine Palms Estate</SelectItem>
             <SelectItem value="Ocean Ridge Heights Estate">Ocean Ridge Heights Estate</SelectItem>
             <SelectItem value="All Contracted Sites">All Contracted Sites</SelectItem>

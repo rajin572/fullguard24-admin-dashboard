@@ -4,7 +4,7 @@ export const DUMMY_OPERATOR_ACCOUNTS: IOperatorAccount[] = [
   {
     _id: "op-1",
     name: "Commander Colin Sterling",
-    email: "c.sterling@fullguard24.com",
+    email: "c.sterling@geminisecure.com",
     role: "SUPER ADMIN",
     scope: "All Sites",
     assignedSites: "All Contracted Sites",
@@ -17,7 +17,7 @@ export const DUMMY_OPERATOR_ACCOUNTS: IOperatorAccount[] = [
   {
     _id: "op-2",
     name: "Keith Reynolds",
-    email: "k.reynolds@fullguard24.com",
+    email: "k.reynolds@geminisecure.com",
     role: "DIRECTOR",
     scope: "All Sites",
     assignedSites: "All Contracted Sites",
@@ -30,7 +30,7 @@ export const DUMMY_OPERATOR_ACCOUNTS: IOperatorAccount[] = [
   {
     _id: "op-3",
     name: "Hugh Sterling",
-    email: "h.sterling@fullguard24.com",
+    email: "h.sterling@geminisecure.com",
     role: "OPERATIONS MANAGER",
     scope: "All Sites",
     assignedSites: "All Contracted Sites",
@@ -43,10 +43,10 @@ export const DUMMY_OPERATOR_ACCOUNTS: IOperatorAccount[] = [
   {
     _id: "op-4",
     name: "Capt. Horatio Vance",
-    email: "h.vance@fullguard24.com",
+    email: "h.vance@geminisecure.com",
     role: "HEAD OF SECURITY",
     scope: "Assigned Sites",
-    assignedSites: "Phoenix Park Village 2",
+    assignedSites: "Phoenix Park Village 1",
     mfaStatus: "◎ Enforced",
     lastLogin: "Today, 02:10 AM",
     status: "ACTIVE",
@@ -56,7 +56,7 @@ export const DUMMY_OPERATOR_ACCOUNTS: IOperatorAccount[] = [
   {
     _id: "op-5",
     name: "Leighton Morgan",
-    email: "l.morgan@fullguard24.com",
+    email: "l.morgan@geminisecure.com",
     role: "DISPATCHER",
     scope: "All Sites",
     assignedSites: "All Contracted Sites",
@@ -69,7 +69,7 @@ export const DUMMY_OPERATOR_ACCOUNTS: IOperatorAccount[] = [
   {
     _id: "op-6",
     name: "Paulette Edwards",
-    email: "p.edwards@fullguard24.com",
+    email: "p.edwards@geminisecure.com",
     role: "ACCOUNTANT",
     scope: "All Sites",
     assignedSites: "All Contracted Sites",
@@ -82,7 +82,7 @@ export const DUMMY_OPERATOR_ACCOUNTS: IOperatorAccount[] = [
   {
     _id: "op-7",
     name: "Monique Sinclair",
-    email: "m.sinclair@fullguard24.com",
+    email: "m.sinclair@geminisecure.com",
     role: "ADMIN STAFF",
     scope: "All Sites",
     assignedSites: "All Contracted Sites",

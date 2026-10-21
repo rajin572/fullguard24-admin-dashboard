@@ -36,7 +36,7 @@ const BookLeaveModal: React.FC<BookLeaveModalProps> = ({
     resolver: zodResolver(bookLeaveSchema),
     defaultValues: {
       guardOfficer: "Delroy Barrett",
-      siteAssignment: "Phoenix Park Village 2",
+      siteAssignment: "Phoenix Park Village 1",
       leaveType: "Annual Leave",
       numberOfDays: "7",
       startDate: "10/15/2026",
@@ -114,7 +114,7 @@ const BookLeaveModal: React.FC<BookLeaveModalProps> = ({
               placeholder="Select site"
               triggerClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg"
             >
-              <SelectItem value="Phoenix Park Village 2">Phoenix Park Village 2</SelectItem>
+              <SelectItem value="Phoenix Park Village 1">Phoenix Park Village 1</SelectItem>
               <SelectItem value="St. Catherine Palms Estate">St. Catherine Palms Estate</SelectItem>
               <SelectItem value="Ocean Ridge Heights Estate">Ocean Ridge Heights Estate</SelectItem>
             </FormSelect>

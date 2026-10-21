@@ -9,7 +9,7 @@ const SiteMarginBreakdown: React.FC<SiteMarginBreakdownProps> = ({ items }) => {
   return (
     <div className="rounded-xl border border-slate-800 bg-[#0d1525]/90 p-5 space-y-4">
       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-        SITE MARGIN BREAKDOWN (FULLGUARD CONTRACT MARGIN)
+        SITE MARGIN BREAKDOWN (GEMINI SECURE CONTRACT MARGIN)
       </h3>
 
       <div className="space-y-3 pt-1">

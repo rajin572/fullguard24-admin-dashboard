@@ -46,7 +46,7 @@ const OfficerTranscriptModal: React.FC<OfficerTranscriptModalProps> = ({
       footer={
         <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 px-6 py-3 border-t border-[#18233c] bg-[#070e1e]">
           <span className="text-[11px] text-slate-500 font-medium">
-            Official FullGuard Protection Limited Compliance Document
+            Official Gemini Secure Protection Limited Compliance Document
           </span>
 
           <div className="flex items-center gap-2">

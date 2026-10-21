@@ -43,13 +43,13 @@ const ForgotPassword = () => {
         // );
         // if (res?.statusCode === 200) {
         //     form.reset();
-        //     Cookies?.remove("fullguard_admin_forgetOtpMatchToken")
-        //     Cookies.set("fullguard_admin_forgetToken", res.data.forgetToken, {
+        //     Cookies?.remove("gemini_secure_admin_forgetOtpMatchToken")
+        //     Cookies.set("gemini_secure_admin_forgetToken", res.data.forgetToken, {
         //         path: "/",
         //         expires: 1,
         //     });
         //     Cookies.set(
-        //         "fullguard_admin_forgetEmail",
+        //         "gemini_secure_admin_forgetEmail",
         //         JSON.stringify(_data.email),
         //         {
         //             path: "/",
@@ -75,9 +75,9 @@ const ForgotPassword = () => {
                         name="email"
                         label="Email Address"
                         placeholder="admin@dashboard.com"
-                        inputClassName="bg-primary-color! border-base-color/30!"
+                        inputClassName="bg-background-color! border-base-color/20!"
                     />
-                    <Button variant="secondary" className="w-full" type="submit">
+                    <Button variant="secondary" className="w-full bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="submit">
                         Send OTP Code
                     </Button>
                 </FieldGroup>
@@ -85,7 +85,7 @@ const ForgotPassword = () => {
 
             <Link
                 to="/sign-in"
-                className="flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-base-color transition-colors mt-6"
+                className="flex items-center justify-center gap-2 text-sm text-base-color/60 hover:text-base-color transition-colors mt-6"
             >
                 <FaArrowLeftLong className="size-3.5" />
                 Back to Login

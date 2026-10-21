@@ -7,9 +7,9 @@ const baseQuery = fetchBaseQuery({
   baseUrl: getBaseUrl(),
   credentials: "include",
   prepareHeaders: (headers) => {
-    const token = Cookies.get("fullguard_admin_accessToken");
-    const resendOtptoken = Cookies.get("fullguard_admin_forgetToken");
-    const resetPasswordToken = Cookies.get("fullguard_admin_forgetOtpMatchToken");
+    const token = Cookies.get("gemini_secure_admin_accessToken");
+    const resendOtptoken = Cookies.get("gemini_secure_admin_forgetToken");
+    const resetPasswordToken = Cookies.get("gemini_secure_admin_forgetOtpMatchToken");
 
     if (token) {
       headers.set("token", `${token}`);

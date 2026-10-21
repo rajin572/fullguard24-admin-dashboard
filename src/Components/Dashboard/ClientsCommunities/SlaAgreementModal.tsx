@@ -95,7 +95,7 @@ const SlaAgreementModal: React.FC<SlaAgreementModalProps> = ({
               1. 24/7 Gatehouse Access & Digital Clearance Covenants
             </h4>
             <p className="text-slate-400 leading-relaxed text-[11px]">
-              FullGuard 24 commits to continuous bi-directional vehicular and pedestrian verification utilizing QR FastGate and ANPR camera telemetry. Gate turnaround SLA is guaranteed below 120 seconds per non-resident vehicle.
+              Gemini Secure commits to continuous bi-directional vehicular and pedestrian verification utilizing QR FastGate and ANPR camera telemetry. Gate turnaround SLA is guaranteed below 120 seconds per non-resident vehicle.
             </p>
           </div>
 

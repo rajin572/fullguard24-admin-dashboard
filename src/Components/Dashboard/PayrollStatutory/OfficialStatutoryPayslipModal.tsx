@@ -225,7 +225,7 @@ const OfficialStatutoryPayslipModal: React.FC<OfficialStatutoryPayslipModalProps
         <div className="bg-[#0b1329] border border-[#18233c] rounded-xl p-4 text-xs">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
-              EMPLOYER STATUTORY CONTRIBUTIONS (PAID BY FULLGUARD / COMMUNITY — DOES NOT REDUCE EMPLOYEE NET PAY)
+              EMPLOYER STATUTORY CONTRIBUTIONS (PAID BY GEMINI SECURE / COMMUNITY — DOES NOT REDUCE EMPLOYEE NET PAY)
             </span>
             <span className="text-[10px] text-slate-400">Statutory Remittance</span>
           </div>
@@ -294,7 +294,7 @@ const OfficialStatutoryPayslipModal: React.FC<OfficialStatutoryPayslipModalProps
         {/* Legal Disclaimer */}
         <p className="text-[10px] text-slate-400 leading-relaxed italic border-t border-[#18233c]/60 pt-3">
           This payslip is an official electronic record generated under the Laws of Jamaica, the Holidays with
-          Pay Act, and the Income Tax Act. Calculations are verified by the FullGuard24 Jamaican Statutory
+          Pay Act, and the Income Tax Act. Calculations are verified by the Gemini Secure Jamaican Statutory
           Payroll Engine (Rule Version: Ministry of Finance & Planning 2026/2027 Gazetted Thresholds).
         </p>
 

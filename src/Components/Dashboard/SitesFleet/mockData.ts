@@ -8,7 +8,7 @@ import {
 export const DUMMY_SITES_FLEET: ISiteItem[] = [
   {
     _id: "site-1",
-    name: "Phoenix Park Village 2",
+    name: "Phoenix Park Village 1",
     address: "Phoenix Park Blvd, Bernard Lodge, St. Catherine, Jamaica",
     tier: "SOVEREIGN",
     guardsActive: 14,
@@ -63,7 +63,7 @@ export const DUMMY_SITES_FLEET: ISiteItem[] = [
 export const DUMMY_SITE_DETAILS: Record<string, ISiteDetail> = {
   "site-1": {
     _id: "site-1",
-    name: "Phoenix Park Village 2",
+    name: "Phoenix Park Village 1",
     address: "Phoenix Park Blvd, Bernard Lodge, St. Catherine, Jamaica",
     tier: "SOVEREIGN",
     contractStatus: "ACTIVE",
@@ -303,7 +303,7 @@ export const DUMMY_OFFICER_DETAILS: Record<string, ISiteOfficerDetail> = {
     initials: "JS",
     badge: "FG-1048",
     role: "Senior Armed Response",
-    site: "Phoenix Park Village 2",
+    site: "Phoenix Park Village 1",
     phone: "+1 (876) 555-0192",
     psraNumber: "PSRA-JM-2024-8841",
     psraActiveUntil: "Active until 2027-04-30",
@@ -345,7 +345,7 @@ export const DUMMY_OFFICER_DETAILS: Record<string, ISiteOfficerDetail> = {
         title: "SITE INDUCTION",
         tag: "INDUCTED",
         tagColor: "blue",
-        primaryValue: "Phoenix Park Village 2",
+        primaryValue: "Phoenix Park Village 1",
         detail1Label: "Geofence Check",
         detail1Value: "Certified (≤2m)",
         detail2Label: "Standing Orders",
@@ -358,28 +358,28 @@ export const DUMMY_OFFICER_DETAILS: Record<string, ISiteOfficerDetail> = {
         title: "First Aid CPR",
         status: "ACTIVE",
         level: "Level: Professional",
-        assessor: "Assessor: FullGuard Command",
+        assessor: "Assessor: Gemini Secure Command",
       },
       {
         _id: "b-2",
         title: "Armed Response Level 4",
         status: "ACTIVE",
         level: "Level: Professional",
-        assessor: "Assessor: FullGuard Command",
+        assessor: "Assessor: Gemini Secure Command",
       },
       {
         _id: "b-3",
         title: "Defensive Tactical Driving",
         status: "ACTIVE",
         level: "Level: Professional",
-        assessor: "Assessor: FullGuard Command",
+        assessor: "Assessor: Gemini Secure Command",
       },
       {
         _id: "b-4",
         title: "Baton & Restraint",
         status: "ACTIVE",
         level: "Level: Professional",
-        assessor: "Assessor: FullGuard Command",
+        assessor: "Assessor: Gemini Secure Command",
       },
     ],
     handheldDevice: {
@@ -430,7 +430,7 @@ export const DUMMY_OFFICER_TRANSCRIPT: ITranscriptRecord = {
     },
     {
       _id: "m-5",
-      name: "FullGuard NFC & Telemetry Gatehouse Induction",
+      name: "Gemini Secure NFC & Telemetry Gatehouse Induction",
       score: "Score: 100%",
       status: "PASSED",
     },

@@ -33,7 +33,7 @@ const RateCardsView: React.FC<RateCardsViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#18233c] pb-4">
           <div>
             <h2 className="text-sm font-semibold text-white tracking-tight">
-              FullGuard Standard Rate Schedule (Jamaica 2026)
+              Gemini Secure Standard Rate Schedule (Jamaica 2026)
             </h2>
             <p className="text-xs text-slate-400 mt-1">
               Baseline tariff covenants for residential community security service

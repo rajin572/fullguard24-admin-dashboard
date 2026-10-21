@@ -9,7 +9,7 @@ const SiteContractTab: React.FC<SiteContractTabProps> = ({ contract }) => {
   return (
     <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-5 space-y-4">
       <h4 className="text-sm font-bold text-white tracking-wide">
-        FullGuard Protection Limited Master Service Agreement
+        Gemini Secure Protection Limited Master Service Agreement
       </h4>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8 pt-2 text-xs">

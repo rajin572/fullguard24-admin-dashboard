@@ -15,7 +15,7 @@ const OTPVerify = () => {
   const [otp, setOtp] = useState("");
 
   const forgottenEmail = JSON.parse(
-    Cookies.get("fullguard_admin_forgetEmail") || "null"
+    Cookies.get("gemini_secure_admin_forgetEmail") || "null"
   ) ?? "admin@dashboard.com";
 
   // const [otpMatch] = useForgetOtpVerifyMutation();
@@ -34,10 +34,10 @@ const OTPVerify = () => {
     //   { toastLoadingMessage: "Verifying OTP..." }
     // );
     // if (res?.statusCode === 200) {
-    //   Cookies.remove("fullguard_admin_forgetToken");
-    //   Cookies.remove("fullguard_admin_forgetEmail");
+    //   Cookies.remove("gemini_secure_admin_forgetToken");
+    //   Cookies.remove("gemini_secure_admin_forgetEmail");
     //   Cookies.set(
-    //     "fullguard_admin_forgetOtpMatchToken",
+    //     "gemini_secure_admin_forgetOtpMatchToken",
     //     res.data,
     //     {
     //       path: "/",
@@ -69,7 +69,7 @@ const OTPVerify = () => {
       cardDescription={`Enter the ${OTP_LENGTH}-digit code sent to your email`}
     >
       <div className="text-center">
-        <p className="text-sm text-gray-500">We sent a {OTP_LENGTH}-digit code to:</p>
+        <p className="text-sm text-base-color/60">We sent a {OTP_LENGTH}-digit code to:</p>
         <p className="text-sm font-bold text-base-color mt-1">{forgottenEmail}</p>
       </div>
 
@@ -86,23 +86,23 @@ const OTPVerify = () => {
         </div>
       </div>
 
-      <p className="text-sm text-gray-500 text-center mt-4">
+      <p className="text-sm text-base-color/60 text-center mt-4">
         Didn't receive the code?{" "}
         <span
           onClick={handleResendOtp}
-          className="text-secondary-color font-semibold cursor-pointer hover:underline"
+          className="text-secondbase-color font-semibold cursor-pointer hover:underline"
         >
           Resend OTP
         </span>
       </p>
 
-      <Button onClick={handleOTPSubmit} variant="secondary" className="w-full mt-5" type="button">
+      <Button onClick={handleOTPSubmit} variant="secondary" className="w-full mt-5 bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="button">
         Verify OTP
       </Button>
 
       <Link
         to="/forgot-password"
-        className="flex items-center justify-center text-sm font-medium text-base-color hover:text-secondary-color transition-colors mt-4"
+        className="flex items-center justify-center text-sm font-medium text-base-color hover:text-secondbase-color transition-colors mt-4"
       >
         Change Email
       </Link>
