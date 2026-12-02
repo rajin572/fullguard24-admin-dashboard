@@ -1,13 +1,15 @@
-import React, { useState } from "react";
-import { Phone } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import { Button } from "@/Components/ui/button";
 import OfficerOverviewTab from "./OfficerOverviewTab";
 import OfficerQualificationsTab from "./OfficerQualificationsTab";
 import OfficerDeviceTab from "./OfficerDeviceTab";
 import OfficerPerformanceTab from "./OfficerPerformanceTab";
+import { OfficerAvatar, SfTabNav } from "../shared/SitesFleetShared";
+import { SF_MODAL, SF_BTN_SECONDARY, SF_DIVIDER, SF_TEXT_CYAN } from "../sitesFleetStyles";
 import { ISiteOfficerDetail } from "@/types";
 import { DUMMY_OFFICER_DETAILS } from "../mockData";
+import { cn } from "@/lib/utils";
 // import { useGetOfficerDetailQuery } from "@/redux/features/sitesFleet/sitesFleetApi";
 
 interface OfficerDetailModalProps {
@@ -19,6 +21,13 @@ interface OfficerDetailModalProps {
 
 type TabKey = "overview" | "qualifications" | "device" | "performance";
 
+const TABS: { value: TabKey; label: string }[] = [
+  { value: "overview", label: "Overview" },
+  { value: "qualifications", label: "Qualifications" },
+  { value: "device", label: "Device" },
+  { value: "performance", label: "Performance" },
+];
+
 const OfficerDetailModal: React.FC<OfficerDetailModalProps> = ({
   open,
   onClose,
@@ -27,119 +36,97 @@ const OfficerDetailModal: React.FC<OfficerDetailModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
 
-  // Verified integration hook prepared for real API
+  useEffect(() => {
+    if (open) setActiveTab("overview");
+  }, [open, officerId]);
+
   // TODO: wire to useGetOfficerDetailQuery once the endpoint exists.
   /*
-  const { data: apiData } = useGetOfficerDetailQuery(officerId ?? "", {
+  const { data: apiData, isFetching } = useGetOfficerDetailQuery(officerId ?? "", {
     skip: !open || !officerId,
     refetchOnMountOrArgChange: true,
   });
   const officer = apiData?.data;
+  if (isFetching || !officer) return null;
   */
 
   // Design-only fallback:
-  const officer: ISiteOfficerDetail =
-    officerId && DUMMY_OFFICER_DETAILS[officerId]
-      ? DUMMY_OFFICER_DETAILS[officerId]
-      : DUMMY_OFFICER_DETAILS["off-1"];
+  const officer: ISiteOfficerDetail | undefined = officerId ? DUMMY_OFFICER_DETAILS[officerId] : undefined;
 
   if (!officer) return null;
-
-  const tabs: { key: TabKey; label: string }[] = [
-    { key: "overview", label: "Overview" },
-    { key: "qualifications", label: "Qualifications" },
-    { key: "device", label: "Device" },
-    { key: "performance", label: "Performance" },
-  ];
 
   return (
     <ReusableModal
       open={open}
       onOpenChange={(isOpen) => !isOpen && onClose()}
-      maxWidth="max-w-3xl sm:max-w-3xl"
-      className="bg-[#070e1e] border border-[#1e2d4d] text-white p-0 gap-0 overflow-hidden"
-      bodyClassName="p-5 overflow-y-auto max-h-[80vh]"
+      maxWidth={cn(
+        "max-w-[calc(100%-2rem)]",
+        activeTab === "qualifications" ? "sm:max-w-[682px]" : "sm:max-w-[671px]"
+      )}
+      className={cn(SF_MODAL, "max-h-[92vh]")}
+      headerClassName="gap-0 text-left"
+      titleClassName="text-base font-normal"
+      closeButtonClassName="top-7 right-7 text-slate-300 hover:text-white opacity-100 [&_svg]:size-5"
+      bodyClassName="px-5 sm:px-6 py-4"
+      footerClassName="px-5 sm:px-6 pb-5 pt-0"
       title={
-        <div className="flex items-center gap-3.5 pt-3 px-5">
-          <div className="w-12 h-12 rounded-full bg-[#182747] border border-[#233863] flex items-center justify-center text-cyan-400 font-bold text-base shrink-0">
-            {officer.initials}
-          </div>
-
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-lg font-bold text-white tracking-tight">
-                {officer.name}
-              </h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-950/70 text-cyan-400 border border-cyan-800">
-                {officer.badge}
-              </span>
+        <div className="px-5 sm:px-6 pt-7">
+          <div className="flex items-center gap-3.5 pr-8">
+            <OfficerAvatar
+              initials={officer.initials}
+              avatarUrl={officer.avatarUrl}
+              size="lg"
+              ring
+              toneIndex={0}
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h3 className="text-lg font-semibold text-white leading-tight">{officer.name}</h3>
+                <span
+                  className={cn(
+                    "text-[11px] font-semibold px-1.5 py-0.5 rounded border border-[#0d465c]",
+                    SF_TEXT_CYAN
+                  )}
+                >
+                  {officer.badge}
+                </span>
+              </div>
+              <p className="text-sm text-slate-300 mt-1">
+                {officer.role} • {officer.site}
+              </p>
+              <a
+                href={`tel:${officer.phone.replace(/[^\d+]/g, "")}`}
+                className={cn("inline-block font-mono text-xs font-semibold mt-1.5 hover:underline", SF_TEXT_CYAN)}
+              >
+                {officer.phone}
+              </a>
             </div>
-
-            <p className="text-xs text-slate-400 mt-0.5">
-              {officer.role} • {officer.site}
-            </p>
-
-            <a
-              href={`tel:${officer.phone}`}
-              className="inline-flex items-center gap-1.5 text-xs text-cyan-400 hover:text-cyan-300 mt-0.5 font-mono font-medium transition-colors"
-            >
-              <Phone className="w-3 h-3" />
-              {officer.phone}
-            </a>
           </div>
+
+          <SfTabNav
+            className="mt-5"
+            options={TABS}
+            value={activeTab}
+            onChange={(v) => setActiveTab(v as TabKey)}
+          />
         </div>
       }
       footer={
-        <div className="w-full flex items-center justify-end px-5 py-3 border-t border-[#18233c] bg-[#070e1e]">
-          <Button
-            onClick={onClose}
-            variant="outline"
-            size="sm"
-            className="bg-[#10192e] hover:bg-[#182747] border-[#1f2e4d] text-slate-200 hover:text-white text-xs h-8 px-4"
-          >
+        <div className={cn("w-full flex justify-end border-t pt-3", SF_DIVIDER)}>
+          <Button type="button" onClick={onClose} className={SF_BTN_SECONDARY}>
             Close View
           </Button>
         </div>
       }
     >
-      <div className="space-y-4">
-        {/* Tab Navigation */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#0b1426] border border-[#18233c] rounded-xl">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                type="button"
-                className={`text-xs font-semibold px-4 py-1.5 rounded-lg transition-all ${
-                  isActive
-                    ? "bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20"
-                    : "text-slate-400 hover:text-white hover:bg-[#101b33]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Tab Content Panels */}
-        {activeTab === "overview" && <OfficerOverviewTab officer={officer} />}
-        {activeTab === "qualifications" && (
-          <OfficerQualificationsTab
-            officer={officer}
-            onOpenTranscript={onOpenTranscript}
-          />
-        )}
-        {activeTab === "device" && <OfficerDeviceTab officer={officer} />}
-        {activeTab === "performance" && (
-          <OfficerPerformanceTab officer={officer} />
-        )}
-      </div>
+      {activeTab === "overview" && <OfficerOverviewTab officer={officer} />}
+      {activeTab === "qualifications" && (
+        <OfficerQualificationsTab officer={officer} onOpenTranscript={onOpenTranscript} />
+      )}
+      {activeTab === "device" && <OfficerDeviceTab officer={officer} />}
+      {activeTab === "performance" && <OfficerPerformanceTab officer={officer} />}
     </ReusableModal>
   );
 };
 
 export default OfficerDetailModal;
-

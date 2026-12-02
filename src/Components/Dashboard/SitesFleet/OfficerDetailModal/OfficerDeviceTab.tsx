@@ -1,6 +1,7 @@
 import React from "react";
-import { Smartphone, BatteryCharging, Radio } from "lucide-react";
 import { ISiteOfficerDetail } from "@/types";
+import { SF_PANEL, SF_TEXT_CYAN, SF_TEXT_EMERALD } from "../sitesFleetStyles";
+import { cn } from "@/lib/utils";
 
 interface OfficerDeviceTabProps {
   officer: ISiteOfficerDetail;
@@ -9,56 +10,23 @@ interface OfficerDeviceTabProps {
 const OfficerDeviceTab: React.FC<OfficerDeviceTabProps> = ({ officer }) => {
   const device = officer.handheldDevice;
 
+  const rows = [
+    { label: "Hardware Model", value: device.model, valueClassName: "font-semibold text-white" },
+    { label: "Device Asset ID", value: device.assetId, valueClassName: cn("font-semibold", SF_TEXT_CYAN) },
+    { label: "IMEI Number", value: device.imei, valueClassName: "text-slate-200" },
+    { label: "Battery State", value: device.battery, valueClassName: cn("font-semibold", SF_TEXT_EMERALD) },
+    { label: "Telemetry Heartbeat", value: device.heartbeat, valueClassName: "font-semibold text-white" },
+  ];
+
   return (
-    <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-5 space-y-4">
-      <div className="flex items-center gap-2.5 pb-3 border-b border-[#18233c]">
-        <Smartphone className="w-4 h-4 text-cyan-400" />
-        <h4 className="text-sm font-bold text-white">
-          Gemini Secure Issued Handheld Terminal
-        </h4>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <div>
-          <span className="text-slate-400 block mb-1">Hardware Model:</span>
-          <span className="text-sm font-bold text-white block">
-            {device.model}
-          </span>
-        </div>
-
-        <div>
-          <span className="text-slate-400 block mb-1">Device Asset ID:</span>
-          <span className="text-sm font-mono font-bold text-cyan-400 block">
-            {device.assetId}
-          </span>
-        </div>
-
-        <div>
-          <span className="text-slate-400 block mb-1">IMEI Number:</span>
-          <span className="text-sm font-mono text-slate-200 block">
-            {device.imei}
-          </span>
-        </div>
-
-        <div>
-          <span className="text-slate-400 block mb-1">Battery State:</span>
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <BatteryCharging className="w-4 h-4 text-emerald-400" />
-            <span className="text-sm font-bold text-emerald-400">
-              {device.battery}
-            </span>
-          </div>
-        </div>
-
-        <div className="md:col-span-2 pt-2 border-t border-[#18233c] flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-slate-400">
-            <Radio className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
-            <span>Telemetry Heartbeat:</span>
-          </div>
-          <span className="text-xs font-semibold text-white">
-            {device.heartbeat}
-          </span>
-        </div>
+    <div className={cn(SF_PANEL, "border-[#29384f] px-4 py-4 mb-3")}>
+      <h4 className="text-[15px] font-semibold text-white">{device.title}</h4>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-4 mt-5">
+        {rows.map((row) => (
+          <p key={row.label} className="text-[13px] text-slate-300">
+            {row.label}: <span className={row.valueClassName}>{row.value}</span>
+          </p>
+        ))}
       </div>
     </div>
   );

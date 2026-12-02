@@ -1,114 +1,76 @@
 import React from "react";
-import { Target, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { ISiteDetail } from "@/types";
+import { SfStatCard } from "../shared/SitesFleetShared";
+import { SF_PANEL, SF_CHIP, SF_TEXT_CYAN, SF_TEXT_EMERALD, SF_TEXT_AMBER } from "../sitesFleetStyles";
+import { cn } from "@/lib/utils";
 
 interface SiteOverviewTabProps {
   site: ISiteDetail;
 }
 
 const SiteOverviewTab: React.FC<SiteOverviewTabProps> = ({ site }) => {
+  const officers = [
+    { label: "Community Admin:", value: site.communityAdmin },
+    { label: "Head of Security:", value: site.headOfSecurity },
+    { label: "Operations Supervisor:", value: site.operationsSupervisor },
+    { label: "Geofence Radius:", value: site.geofenceRadius, highlight: true },
+  ];
+
   return (
     <div className="space-y-4">
-      {/* 4 Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>On-Duty Guards</span>
-            <Target className="w-3.5 h-3.5 text-cyan-500/70" />
-          </div>
-          <div className="mt-2.5">
-            <span className="text-2xl font-bold text-emerald-400">
-              {site.onDutyGuards}
-            </span>
-            <p className="text-[11px] text-slate-400 mt-0.5">{site.guardShiftRotation}</p>
-          </div>
-        </div>
-
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Contract SLA Score</span>
-            <Target className="w-3.5 h-3.5 text-cyan-500/70" />
-          </div>
-          <div className="mt-2.5">
-            <span className="text-2xl font-bold text-cyan-400">
-              {site.contractSlaScore}
-            </span>
-            <p className="text-[11px] text-slate-400 mt-0.5">{site.slaTarget}</p>
-          </div>
-        </div>
-
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Open Incidents (24h)</span>
-            <Target className="w-3.5 h-3.5 text-cyan-500/70" />
-          </div>
-          <div className="mt-2.5">
-            <span className="text-2xl font-bold text-amber-400">
-              {site.openIncidents24h}
-            </span>
-            <p className="text-[11px] text-slate-400 mt-0.5">{site.incidentsInvestigation}</p>
-          </div>
-        </div>
-
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Contract Term</span>
-            <Target className="w-3.5 h-3.5 text-cyan-500/70" />
-          </div>
-          <div className="mt-2.5">
-            <span className="text-2xl font-bold text-white tracking-tight">
-              {site.contractTerm}
-            </span>
-            <p className="text-[11px] text-slate-400 mt-0.5">{site.contractBilling}</p>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <SfStatCard
+          label="On-Duty Guards"
+          value={site.onDutyGuards}
+          valueClassName={SF_TEXT_EMERALD}
+          description={site.guardShiftRotation}
+        />
+        <SfStatCard
+          label="Contract SLA Score"
+          value={site.contractSlaScore}
+          valueClassName={SF_TEXT_EMERALD}
+          description={site.slaTarget}
+        />
+        <SfStatCard
+          label="Open Incidents (24h)"
+          value={site.openIncidents24h}
+          valueClassName={SF_TEXT_AMBER}
+          description={site.incidentsInvestigation}
+        />
+        <SfStatCard
+          label="Contract Term"
+          value={site.contractTerm}
+          valueClassName="text-white"
+          description={site.contractBilling}
+        />
       </div>
 
-      {/* 2 Bottom Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Officers Card */}
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-4">
-          <h4 className="text-xs font-bold text-slate-300 tracking-wider uppercase mb-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <div className={cn(SF_PANEL, "border-[#1d2b43] px-4 py-3.5")}>
+          <h4 className="text-sm font-semibold text-white uppercase tracking-wide mb-3">
             Assigned Site Command Officers
           </h4>
-
-          <div className="space-y-2.5 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-slate-400">Head of Security:</span>
-              <span className="text-white font-medium">
-                {site.headOfSecurity}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-slate-400">Operations Supervisor:</span>
-              <span className="text-white font-medium">
-                {site.operationsSupervisor}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-slate-400">Geofence Radius:</span>
-              <span className="text-cyan-400 font-semibold">
-                {site.geofenceRadius}
-              </span>
-            </div>
+          <div className="space-y-1">
+            {officers.map((row) => (
+              <div key={row.label} className="flex items-center justify-between gap-3 text-[13px]">
+                <span className="text-slate-300">{row.label}</span>
+                <span className={cn("font-semibold text-right", row.highlight ? SF_TEXT_CYAN : "text-white")}>
+                  {row.value}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* Deployments Card */}
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-4">
-          <h4 className="text-xs font-bold text-slate-300 tracking-wider uppercase mb-3">
-            Contract Scope & Special Deployments
+        <div className={cn(SF_PANEL, "border-[#1d2b43] px-4 py-3.5")}>
+          <h4 className="text-sm font-semibold text-white uppercase tracking-wide mb-3">
+            Contract Scope &amp; Special Deployments
           </h4>
-
-          <div className="flex flex-wrap gap-2">
-            {site.contractScopeDeployments.map((deployment, idx) => (
-              <span
-                key={idx}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#101b33] border border-[#1e2f52] text-slate-200"
-              >
-                <Check className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="flex flex-wrap gap-1.5">
+            {site.contractScopeDeployments.map((deployment) => (
+              <span key={deployment} className={cn(SF_CHIP, "px-2 py-1.5 text-xs")}>
+                <Check className="w-3 h-3 text-slate-200" />
                 {deployment}
               </span>
             ))}
@@ -120,4 +82,3 @@ const SiteOverviewTab: React.FC<SiteOverviewTabProps> = ({ site }) => {
 };
 
 export default SiteOverviewTab;
-

@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Shield, Plus, X, Target, Check } from "lucide-react";
+import { FlaskConical, Plus, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/Components/ui/button";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
@@ -15,6 +15,27 @@ import {
   RecordFleetQualificationFormValues,
 } from "@/schemas/sitesFleet.schema";
 import { ISiteQualificationItem, ISiteDetail } from "@/types";
+import {
+  OfficerAvatar,
+  SfInlineFormShell,
+  SfSectionBanner,
+  SfStatCard,
+} from "../shared/SitesFleetShared";
+import {
+  SF_BADGE_AMBER,
+  SF_BADGE_EMERALD_OUTLINE,
+  SF_BTN_CYAN_OUTLINE,
+  SF_BTN_SECONDARY,
+  SF_INLINE_INPUT,
+  SF_INLINE_LABEL,
+  SF_INLINE_SELECT,
+  SF_SELECT_CONTENT,
+  SF_TEXT_CYAN,
+  SF_TEXT_EMERALD,
+  SF_TEXT_AMBER,
+} from "../sitesFleetStyles";
+import { SITE_OFFICER_OPTIONS } from "../mockData";
+import { cn } from "@/lib/utils";
 // import { useCreateSiteQualificationMutation } from "@/redux/features/sitesFleet/sitesFleetApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
@@ -22,6 +43,13 @@ interface SiteQualificationsTabProps {
   site: ISiteDetail;
   onViewOfficerDetails: (officerId: string) => void;
 }
+
+const QUALIFICATION_FILTERS = [
+  { value: "all", label: "All Qualifications" },
+  { value: "armed", label: "Armed L4" },
+  { value: "unarmed", label: "Unarmed" },
+  { value: "firstAid", label: "First Aid Certified" },
+];
 
 const SiteQualificationsTab: React.FC<SiteQualificationsTabProps> = ({
   site,
@@ -36,124 +64,131 @@ const SiteQualificationsTab: React.FC<SiteQualificationsTabProps> = ({
   const form = useForm<RecordFleetQualificationFormValues>({
     resolver: zodResolver(recordFleetQualificationSchema),
     defaultValues: {
-      officerId: "off-1",
+      officerId: SITE_OFFICER_OPTIONS[0]?.value ?? "",
       qualificationName: "",
-      certifyingInstitution: "",
+      certifyingInstitution: "PSRA Training Academy",
     },
   });
 
-  const onSubmit = async (_values: RecordFleetQualificationFormValues) => {
-    // Verified integration call prepared for real API
-    // TODO: wire to useCreateSiteQualificationMutation once the endpoint exists.
-    /*
-    const res = await tryCatchWrapper(
-      createQualificationMutation,
-      {
-        siteId: site._id,
-        body: _values,
-      },
-      { toastLoadingMessage: "Recording qualification..." }
-    );
-    if (res?.success) {
-      toast.success("Training credential recorded successfully");
-      setShowAddForm(false);
-      form.reset();
-    }
-    */
-
-    // Design-only fallback:
-    toast.success("Training credential recorded to personnel file");
+  const closeForm = () => {
     setShowAddForm(false);
     form.reset();
   };
 
-  const filteredQualifications = site.qualifications.filter((item) => {
-    const matchesSearch =
-      searchTerm.length === 0 ||
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.psraNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.assignedPost.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSearch;
-  });
+  const onSubmit = async (values: RecordFleetQualificationFormValues) => {
+    // TODO: wire to useCreateSiteQualificationMutation once the endpoint exists.
+    /*
+    const res = await tryCatchWrapper(
+      createQualificationMutation,
+      { siteId: site._id, body: values },
+      {
+        toastLoadingMessage: "Recording qualification...",
+        toastSuccessMessage: "Training credential saved to personnel file",
+      }
+    );
+    if (res?.success) closeForm();
+    */
+
+    // Design-only fallback:
+    toast.success(`"${values.qualificationName}" saved to personnel file`);
+    closeForm();
+  };
+
+  // Client-side filtering for the design build — swap for API query params later.
+  const filteredQualifications = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return site.qualifications.filter((item) => {
+      const matchesSearch =
+        !term ||
+        item.name.toLowerCase().includes(term) ||
+        item.badgeNumber.toLowerCase().includes(term) ||
+        item.psraNumber.toLowerCase().includes(term) ||
+        item.verifiedSkills.some((s) => s.toLowerCase().includes(term));
+      const matchesFilter =
+        filterType === "all" ||
+        (filterType === "armed" && item.armedStatus !== "Unarmed") ||
+        (filterType === "unarmed" && item.armedStatus === "Unarmed") ||
+        (filterType === "firstAid" && item.firstAidCertified);
+      return matchesSearch && matchesFilter;
+    });
+  }, [site.qualifications, searchTerm, filterType]);
 
   const columns: Column<ISiteQualificationItem>[] = [
     {
-      header: "OFFICER & ID",
+      header: "Officer & ID",
       accessorKey: "name",
-      render: (_, row) => (
+      width: 205,
+      render: (_, row, idx) => (
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#182747] border border-[#233863] flex items-center justify-center text-cyan-400 font-bold text-xs shrink-0">
-            {row.initials}
-          </div>
+          <OfficerAvatar initials={row.initials} avatarUrl={row.avatarUrl} size="sm" toneIndex={idx} />
           <div>
-            <h5
+            <button
+              type="button"
               onClick={() => onViewOfficerDetails(row.officerId)}
-              className="text-xs font-semibold text-white hover:text-cyan-300 transition-colors cursor-pointer"
+              className="text-left text-[13px] font-semibold text-white hover:text-[#00cde8] transition-colors leading-snug"
             >
               {row.name}
-            </h5>
-            <p className="text-[11px] text-slate-400">{row.officerId.toUpperCase()}</p>
+            </button>
+            <p className="text-[11px] text-slate-300 mt-0.5">{row.badgeNumber}</p>
           </div>
         </div>
       ),
     },
     {
-      header: "ASSIGNED POST",
+      header: "Assigned Post",
       accessorKey: "assignedPost",
+      width: 175,
       render: (val) => (
-        <span className="text-xs text-slate-300 font-medium">{String(val)}</span>
+        <span className="text-[13px] font-semibold text-white leading-snug">{String(val)}</span>
       ),
     },
     {
-      header: "PSRA NUMBER & EXPIRY",
+      header: "PSRA Number & Expiry",
       accessorKey: "psraNumber",
+      width: 140,
       render: (_, row) => (
         <div>
-          <span className="text-xs font-medium text-white block">
+          <span className="block text-[13px] font-semibold text-white leading-snug break-words">
             {row.psraNumber}
           </span>
-          <span className="text-[11px] text-emerald-400">{row.psraStatusText}</span>
+          <span className={cn("text-[11px]", SF_TEXT_EMERALD)}>{row.psraStatusText}</span>
         </div>
       ),
     },
     {
-      header: "ARMED STATUS",
+      header: "Armed Status",
       accessorKey: "armedStatus",
-      render: (val) => {
-        const armed = String(val);
-        const isArmed = armed.includes("ARMED");
-        return isArmed ? (
-          <span className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-400 border border-amber-800">
-            {armed}
-          </span>
-        ) : (
-          <span className="text-xs text-slate-400 font-medium">Unarmed</span>
-        );
-      },
-    },
-    {
-      header: "FIRST AID",
-      accessorKey: "firstAidCertified",
+      width: 90,
       render: (val) =>
-        val ? (
-          <span className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-400 border border-emerald-800">
-            CERTIFIED
-          </span>
+        String(val) === "Unarmed" ? (
+          <span className="text-[13px] text-slate-200">Unarmed</span>
         ) : (
-          <span className="text-xs text-slate-400">None</span>
+          <span className={SF_BADGE_AMBER}>{String(val)}</span>
         ),
     },
     {
-      header: "VERIFIED SKILLS",
+      header: "First Aid",
+      accessorKey: "firstAidCertified",
+      width: 74,
+      render: (val) =>
+        val ? (
+          <span className={SF_BADGE_EMERALD_OUTLINE}>Certified</span>
+        ) : (
+          <span className="text-[13px] text-slate-400">None</span>
+        ),
+    },
+    {
+      header: "Verified Skills",
       accessorKey: "verifiedSkills",
+      width: 210,
       render: (_, row) => (
-        <div className="flex flex-wrap gap-1">
-          {row.verifiedSkills.map((skill, sIdx) => (
+        <div className="flex flex-col items-start gap-1">
+          {row.verifiedSkills.map((skill) => (
             <span
-              key={sIdx}
-              className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded bg-[#101b33] border border-[#1e2f52] text-slate-300"
+              key={skill}
+              className="inline-flex items-center gap-1 text-[10px] text-slate-200 px-1.5 py-0.5 rounded bg-[#152135] border border-[#34445c]"
             >
-              <Check className="w-2.5 h-2.5 text-cyan-400" />
+              <Check className="w-2.5 h-2.5" />
               {skill}
             </span>
           ))}
@@ -161,14 +196,14 @@ const SiteQualificationsTab: React.FC<SiteQualificationsTabProps> = ({
       ),
     },
     {
-      header: "ACTIONS",
+      header: "Actions",
       accessorKey: "_id",
+      width: 70,
       render: (_, row) => (
         <Button
+          type="button"
           onClick={() => onViewOfficerDetails(row.officerId)}
-          variant="outline"
-          size="sm"
-          className="h-7 text-xs border-[#1e2f52] bg-[#0b1426] text-cyan-400 hover:bg-cyan-950 hover:text-cyan-300"
+          className={cn(SF_BTN_CYAN_OUTLINE, "h-7 px-3 border-[#014f65]")}
         >
           Details
         </Button>
@@ -176,185 +211,134 @@ const SiteQualificationsTab: React.FC<SiteQualificationsTabProps> = ({
     },
   ];
 
+  const summary = site.qualificationSummary;
+
   return (
     <div className="space-y-4">
-      {/* Top Banner */}
-      <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <div className="p-2 rounded-lg bg-[#101b33] border border-[#1e2f52] text-cyan-400 shrink-0 mt-0.5">
-            <Shield className="w-5 h-5" />
-          </div>
-          <div>
-            <h4 className="text-sm font-bold text-white">
-              Site Security Staff Qualifications & PSRA Compliance Matrix
-            </h4>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Active licensing, tactical combat proficiencies, and weapon accreditations for {site.name} deployed fleet
-            </p>
-          </div>
-        </div>
+      <SfSectionBanner
+        icon={<FlaskConical className="w-3.5 h-3.5 text-white" />}
+        title="Site Security Staff Qualifications & PSRA Compliance Matrix"
+        description={`Active licensing, tactical combat proficiencies, and weapon accreditations for ${site.name} deployed fleet`}
+        actions={
+          <Button
+            type="button"
+            onClick={() => setShowAddForm((prev) => !prev)}
+            className={cn(SF_BTN_CYAN_OUTLINE, "gap-1")}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Record Qualification
+          </Button>
+        }
+      />
 
-        <Button
-          onClick={() => setShowAddForm(!showAddForm)}
-          size="sm"
-          className="h-8 text-xs bg-cyan-600 hover:bg-cyan-500 text-white font-medium self-start sm:self-auto shrink-0 gap-1.5"
-        >
-          {showAddForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-          Record Qualification
-        </Button>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <SfStatCard
+          label="PSRA Licensing Rate"
+          value={summary.psraLicensingRate}
+          valueClassName={SF_TEXT_EMERALD}
+          description={summary.psraLicensingDesc}
+          className="pb-4"
+        />
+        <SfStatCard
+          label="Armed Tactical Level 4"
+          value={summary.armedLevel4}
+          valueClassName={SF_TEXT_AMBER}
+          description={summary.armedLevel4Desc}
+          className="pb-4"
+        />
+        <SfStatCard
+          label="First Aid & CPR Trauma"
+          value={summary.firstAidRate}
+          valueClassName={SF_TEXT_CYAN}
+          description={summary.firstAidDesc}
+          className="pb-4"
+        />
+        <SfStatCard
+          label="Site Tactical Induction"
+          value={summary.tacticalInductionRate}
+          valueClassName="text-white"
+          description={summary.tacticalInductionDesc}
+          className="pb-4"
+        />
       </div>
 
-      {/* 4 Stat Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>PSRA Licensing Rate</span>
-            <Target className="w-3.5 h-3.5 text-cyan-500/70" />
-          </div>
-          <div className="mt-2">
-            <span className="text-2xl font-bold text-emerald-400">100%</span>
-            <p className="text-[11px] text-slate-400 mt-0.5">4 of 4 Valid</p>
-          </div>
-        </div>
-
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Armed Tactical Level 4</span>
-            <Target className="w-3.5 h-3.5 text-cyan-500/70" />
-          </div>
-          <div className="mt-2">
-            <span className="text-2xl font-bold text-amber-400">2 / 4</span>
-            <p className="text-[11px] text-slate-400 mt-0.5">Ministry Certified Weapons</p>
-          </div>
-        </div>
-
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>First Aid & CPR Trauma</span>
-            <Target className="w-3.5 h-3.5 text-cyan-500/70" />
-          </div>
-          <div className="mt-2">
-            <span className="text-2xl font-bold text-cyan-400">100%</span>
-            <p className="text-[11px] text-slate-400 mt-0.5">St. John Ambulance Jamaica</p>
-          </div>
-        </div>
-
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
-            <span>Site Tactical Induction</span>
-            <Target className="w-3.5 h-3.5 text-cyan-500/70" />
-          </div>
-          <div className="mt-2">
-            <span className="text-2xl font-bold text-white">100%</span>
-            <p className="text-[11px] text-slate-400 mt-0.5">≤2m Geofence Certified</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Inline Form with ReuseableForm */}
       {showAddForm && (
-        <div className="bg-[#0d172c] border border-cyan-800/70 rounded-xl p-4 shadow-xl animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#1f2e4d]">
-            <h4 className="text-xs font-bold text-cyan-400 tracking-wider uppercase">
-              Record New Training Credential for Guard Fleet
-            </h4>
-            <button
-              onClick={() => setShowAddForm(false)}
-              className="text-slate-400 hover:text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
+        <SfInlineFormShell title="Record New Training Credential for Guard Fleet" onClose={closeForm}>
           <ReuseableForm form={form} onSubmit={onSubmit}>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-start">
               <FormSelect
                 control={form.control}
                 name="officerId"
-                label={<span className="text-xs text-slate-300">Select Officer</span>}
+                className="gap-2"
+                label={<span className={SF_INLINE_LABEL}>Select Officer</span>}
+                triggerClassName={SF_INLINE_SELECT}
               >
-                <SelectItem value="off-1">Officer Jerome Sterling (FG-1048)</SelectItem>
-                <SelectItem value="off-2">Officer Dave Campbell (FG-1052)</SelectItem>
-                <SelectItem value="off-3">Officer Beverley Taylor (FG-1065)</SelectItem>
-                <SelectItem value="off-4">Officer Christopher Powell (FG-1077)</SelectItem>
+                {SITE_OFFICER_OPTIONS.map((opt) => (
+                  <SelectItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </SelectItem>
+                ))}
               </FormSelect>
 
               <FormInput
                 control={form.control}
                 name="qualificationName"
-                label={<span className="text-xs text-slate-300">Qualification / Certificate Name</span>}
+                className="gap-2"
+                label={<span className={SF_INLINE_LABEL}>Qualification / Certificate Name</span>}
                 placeholder="e.g. Tactical Combat Casualty Care, Crowd Control"
-                className="!bg-[#10192e] !border-[#1f2e4d] !text-slate-200 placeholder:!text-slate-500"
+                inputClassName={SF_INLINE_INPUT}
               />
 
               <FormInput
                 control={form.control}
                 name="certifyingInstitution"
-                label={<span className="text-xs text-slate-300">Certifying Institution</span>}
+                className="gap-2"
+                label={<span className={SF_INLINE_LABEL}>Certifying Institution</span>}
                 placeholder="PSRA Training Academy"
-                className="!bg-[#10192e] !border-[#1f2e4d] !text-slate-200 placeholder:!text-slate-500"
+                inputClassName={SF_INLINE_INPUT}
               />
             </div>
 
-            <div className="flex justify-end gap-2 mt-4 pt-3 border-t border-[#1f2e4d]">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setShowAddForm(false)}
-                className="border-[#1f2e4d] bg-[#0b1426] text-slate-300 hover:bg-[#14213d] text-xs h-8"
-              >
+            <div className="flex justify-end gap-2.5 mt-5">
+              <Button type="button" onClick={closeForm} className={SF_BTN_SECONDARY}>
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                size="sm"
-                className="bg-cyan-600 hover:bg-cyan-500 text-white text-xs h-8 font-medium"
-              >
+              <Button type="submit" className={SF_BTN_CYAN_OUTLINE}>
                 Save to Personnel File
               </Button>
             </div>
           </ReuseableForm>
-        </div>
+        </SfInlineFormShell>
       )}
 
-      {/* Filter Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <div className="w-full sm:w-80">
-          <ReuseSearchInput
-            placeholder="Filter officers by name, ID, or qualification..."
-            setSearch={setSearchTerm}
-            className="w-full"
-            inputClassName="!h-9 !bg-[#0b1426] !border-[#18233c] text-xs !text-slate-200 placeholder:!text-slate-500 focus:!border-cyan-500 rounded-lg"
-          />
-        </div>
-
-        <div className="w-full sm:w-48">
-          <ReuseFilterSelect
-            options={[
-              { value: "all", label: "All Qualifications" },
-              { value: "armed", label: "Armed L4" },
-              { value: "firstAid", label: "First Aid Certified" },
-            ]}
-            value={filterType}
-            onChange={setFilterType}
-            placeholder="All Qualifications"
-            triggerClassName="!h-9 !bg-[#0b1426] !border-[#18233c] text-xs !text-slate-200 rounded-lg w-full"
-            contentClassName="!bg-[#0b1426] !border-[#18233c] !text-slate-200"
-          />
-        </div>
+      {/* Filter bar */}
+      <div className="bg-[#05091b] border border-[#26354e] rounded-xl px-1 py-1.5 flex flex-col sm:flex-row sm:items-center gap-2">
+        <ReuseSearchInput
+          placeholder="Filter officers by name, ID, or qualification..."
+          setSearch={setSearchTerm}
+          debounceDelay={250}
+          className="flex-1"
+          inputClassName="!h-9 !bg-transparent !border-transparent !text-sm !text-slate-200 placeholder:!text-slate-400 focus-visible:!ring-0 !shadow-none"
+        />
+        <ReuseFilterSelect
+          options={QUALIFICATION_FILTERS}
+          value={filterType}
+          onChange={setFilterType}
+          className="sm:w-[150px] px-1 sm:px-0 sm:pr-1"
+          triggerClassName="!h-[30px] !min-w-0 !w-full !bg-[#05091b] !border-[#34435c] !text-white !text-sm !rounded-lg !px-3"
+          contentClassName={SF_SELECT_CONTENT}
+        />
       </div>
 
-      {/* Qualifications Table */}
-      <div className="border border-[#18233c] rounded-xl overflow-hidden bg-[#0b1426]">
+      {/* Qualifications table */}
+      <div className="bg-[#121c30] border border-[#26354d] rounded-xl overflow-hidden">
         <ReusableTable<ISiteQualificationItem>
           data={filteredQualifications}
           columns={columns}
-          pagination={false}
-          currentPage={1}
-          setCurrentPage={() => { }}
-          limit={10}
-          total={filteredQualifications.length}
+          scroll={false}
+          headerRowClassName="bg-[#121c30] hover:bg-[#121c30] border-b border-[#26354d]"
+          rowClassName="bg-[#05091b] hover:bg-[#070d22] border-b border-[#26354d] last:border-b-0"
+          containerClassName="overflow-x-auto [&_table]:min-w-[960px] [&_th]:text-[10px] [&_th]:font-medium [&_th]:text-slate-300 [&_th]:px-2 [&_th]:py-2.5 [&_th]:leading-tight [&_th]:whitespace-normal [&_td]:px-2 [&_td]:py-2.5"
         />
       </div>
     </div>
@@ -362,4 +346,3 @@ const SiteQualificationsTab: React.FC<SiteQualificationsTabProps> = ({
 };
 
 export default SiteQualificationsTab;
-

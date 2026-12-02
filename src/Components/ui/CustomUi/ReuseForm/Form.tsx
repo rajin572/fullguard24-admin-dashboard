@@ -343,12 +343,15 @@ export const FormMultiSelect: FormControlFunc<{
 
 
 
-export const FormCheckbox: FormControlFunc = (props) => {
+export const FormCheckbox: FormControlFunc<{ checkboxClassName?: string }> = ({
+  checkboxClassName,
+  ...props
+}) => {
   return (
     <FormBase {...props} horizontal controlFirst>
       {({ onChange, value, ...field }) => (
         <Checkbox
-          className="border-secondary-color placeholder:text-base-color/50! bg-base-color/5"
+          className={cn("border-secondary-color placeholder:text-base-color/50! bg-base-color/5", checkboxClassName)}
           {...field}
           checked={value}
           onCheckedChange={onChange}

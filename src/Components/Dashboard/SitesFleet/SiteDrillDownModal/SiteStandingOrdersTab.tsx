@@ -1,23 +1,32 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText, Plus, Download, X } from "lucide-react";
+import { SquareDot, Plus, ArrowDownToLine } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/Components/ui/button";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
-import {
-  FormInput,
-  FormSelect,
-  FormTextarea,
-  FormCheckbox,
-} from "@/Components/ui/CustomUi/ReuseForm/Form";
+import { FormInput, FormSelect, FormTextarea, FormCheckbox } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
 import {
   addStandingOrderAmendmentSchema,
   AddStandingOrderAmendmentFormValues,
 } from "@/schemas/sitesFleet.schema";
 import { ISiteSignatureAudit, ISiteDetail } from "@/types";
+import { SfInlineFormShell, SfSectionBanner } from "../shared/SitesFleetShared";
+import {
+  SF_BADGE_CYAN,
+  SF_BADGE_EMERALD,
+  SF_BTN_CYAN_OUTLINE,
+  SF_BTN_SECONDARY,
+  SF_INLINE_INPUT,
+  SF_INLINE_LABEL,
+  SF_INLINE_SELECT,
+  SF_INLINE_TEXTAREA,
+  SF_PANEL,
+  SF_TEXT_EMERALD,
+} from "../sitesFleetStyles";
+import { cn } from "@/lib/utils";
 // import { useAddStandingOrderAmendmentMutation } from "@/redux/features/sitesFleet/sitesFleetApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
@@ -25,315 +34,253 @@ interface SiteStandingOrdersTabProps {
   site: ISiteDetail;
 }
 
+/** Bumps "v4.2" → "v4.3" for the default new version. */
+const nextVersion = (version: string) => {
+  const match = version.match(/^v(\d+)\.(\d+)$/);
+  return match ? `v${match[1]}.${Number(match[2]) + 1}` : version;
+};
+
 const SiteStandingOrdersTab: React.FC<SiteStandingOrdersTabProps> = ({ site }) => {
   const [showAddForm, setShowAddForm] = useState(false);
+  const orders = site.standingOrders;
 
   // const [addAmendmentMutation] = useAddStandingOrderAmendmentMutation();
 
+  const defaultValues: AddStandingOrderAmendmentFormValues = {
+    directiveToAmend: orders.directives[0]?._id ?? "",
+    newVersion: nextVersion(orders.version),
+    legalReviewer: "Capt. Horatio Vance",
+    amendmentTitle: "",
+    amendedInstructions: "",
+    requireAcknowledgement: true,
+  };
+
   const form = useForm<AddStandingOrderAmendmentFormValues>({
     resolver: zodResolver(addStandingOrderAmendmentSchema),
-    defaultValues: {
-      directiveToAmend: "dir-1",
-      newVersion: "v4.3",
-      legalReviewer: "Capt. Horatio Vance",
-      amendmentTitle: "",
-      amendedInstructions: "",
-      requireAcknowledgement: true,
-    },
+    defaultValues,
   });
 
-  const onSubmit = async (_values: AddStandingOrderAmendmentFormValues) => {
-    // Verified integration call prepared for real API
+  const closeForm = () => {
+    setShowAddForm(false);
+    form.reset(defaultValues);
+  };
+
+  const onSubmit = async (values: AddStandingOrderAmendmentFormValues) => {
     // TODO: wire to useAddStandingOrderAmendmentMutation once the endpoint exists.
     /*
     const res = await tryCatchWrapper(
       addAmendmentMutation,
+      { siteId: site._id, body: values },
       {
-        siteId: site._id,
-        body: _values,
-      },
-      { toastLoadingMessage: "Publishing amendment..." }
+        toastLoadingMessage: "Publishing amendment...",
+        toastSuccessMessage: "Standing order amendment published to guard terminals",
+      }
     );
-    if (res?.success) {
-      toast.success("Standing order amendment published successfully");
-      setShowAddForm(false);
-      form.reset();
-    }
+    if (res?.success) closeForm();
     */
 
     // Design-only fallback:
-    toast.success("Standing order amendment published and dispatched to terminals");
-    setShowAddForm(false);
-    form.reset();
+    toast.success(`Amendment ${values.newVersion} published to guard terminals`);
+    closeForm();
   };
 
   const handleDownloadPdf = () => {
-    toast.info("Generating SOP PDF...");
-    setTimeout(() => {
-      toast.success("SOP Directive PDF downloaded");
-    }, 800);
+    // TODO: replace with the SOP PDF export endpoint once available.
+    toast.success(`${site.name} SOP ${orders.version} PDF download started`);
   };
+
+  const statusCards = [
+    { title: "PSRA Act Compliant", desc: orders.psraActCompliant },
+    { title: `Sign-Off Rate: ${orders.signOffRate}`, desc: orders.signOffRateDesc },
+    { title: "Command Approver", desc: orders.commandApprover },
+  ];
 
   const auditColumns: Column<ISiteSignatureAudit>[] = [
     {
-      header: "GUARD NAME",
+      header: "Guard Name",
       accessorKey: "guardName",
-      render: (val) => (
-        <span className="text-xs font-semibold text-white">{String(val)}</span>
-      ),
+      width: "26%",
+      render: (val) => <span className="text-[13px] font-semibold text-slate-200">{String(val)}</span>,
     },
     {
-      header: "POST LOCATION",
+      header: "Post Location",
       accessorKey: "postLocation",
-      render: (val) => (
-        <span className="text-xs text-slate-300 font-medium">{String(val)}</span>
-      ),
+      width: "26%",
+      render: (val) => <span className="text-[13px] text-slate-200">{String(val)}</span>,
     },
     {
-      header: "VERSION SIGNED",
+      header: "Version Signed",
       accessorKey: "versionSigned",
-      render: (val) => (
-        <span className="text-xs font-mono text-cyan-400">{String(val)}</span>
-      ),
+      width: "15%",
+      render: (val) => <span className="text-[13px] text-slate-200">{String(val)}</span>,
     },
     {
-      header: "TIMESTAMP",
+      header: "Timestamp",
       accessorKey: "timestamp",
-      render: (val) => (
-        <span className="text-xs text-slate-400">{String(val)}</span>
-      ),
+      width: "19%",
+      render: (val) => <span className="text-[13px] text-slate-200">{String(val)}</span>,
     },
     {
-      header: "VERIFICATION",
+      header: "Verification",
       accessorKey: "verification",
-      render: (val) => (
-        <span className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-400 border border-emerald-800">
-          {String(val)}
-        </span>
-      ),
+      width: "14%",
+      render: (val) => <span className={cn(SF_BADGE_EMERALD, "font-medium")}>{String(val)}</span>,
     },
   ];
 
   return (
     <div className="space-y-4">
-      {/* Top Banner */}
-      <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <div className="p-2 rounded-lg bg-[#101b33] border border-[#1e2f52] text-cyan-400 shrink-0 mt-0.5">
-            <FileText className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-sm font-bold text-white">
-                Post Standing Orders & SOP Directives
-              </h4>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-cyan-950/70 text-cyan-400 border border-cyan-800">
-                {site.standingOrders.version}
-              </span>
-            </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Legally binding post orders for {site.name}. All on-duty officers must digitally sign and comply.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-          <Button
-            onClick={() => setShowAddForm(!showAddForm)}
-            size="sm"
-            className="h-8 text-xs bg-cyan-600 hover:bg-cyan-500 text-white font-medium gap-1.5"
-          >
-            {showAddForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-            Add Amendment
-          </Button>
-
-          <Button
-            onClick={handleDownloadPdf}
-            variant="outline"
-            size="sm"
-            className="h-8 text-xs border-[#18233c] bg-[#101b33] text-slate-300 hover:text-white hover:bg-[#152342] gap-1.5"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-400" />
-            Download SOP PDF
-          </Button>
-        </div>
-      </div>
-
-      {/* Inline Form with ReuseableForm */}
-      {showAddForm && (
-        <div className="bg-[#0d172c] border border-cyan-800/70 rounded-xl p-4 shadow-xl animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#1f2e4d]">
-            <h4 className="text-xs font-bold text-cyan-400 tracking-wider uppercase">
-              Add Standing Order Amendment
-            </h4>
-            <button
-              onClick={() => setShowAddForm(false)}
-              className="text-slate-400 hover:text-white"
+      <SfSectionBanner
+        icon={<SquareDot className="w-3.5 h-3.5 text-white" />}
+        title={
+          <>
+            Post Standing Orders &amp; SOP Directives
+            <span className={cn(SF_BADGE_CYAN, "ml-2 normal-case font-medium")}>{orders.version}</span>
+          </>
+        }
+        description={`Legally binding post orders for ${site.name}. All on-duty officers must digitally sign and comply.`}
+        actions={
+          <>
+            <Button
+              type="button"
+              onClick={() => setShowAddForm((prev) => !prev)}
+              className={cn(SF_BTN_CYAN_OUTLINE, "gap-1")}
             >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+              <Plus className="w-3.5 h-3.5" />
+              Add Amendment
+            </Button>
+            <Button type="button" onClick={handleDownloadPdf} className={cn(SF_BTN_SECONDARY, "gap-1")}>
+              <ArrowDownToLine className="w-3 h-3" />
+              Download SOP PDF
+            </Button>
+          </>
+        }
+      />
 
+      {showAddForm && (
+        <SfInlineFormShell title="Add Standing Order Amendment" onClose={closeForm} className="pt-6">
           <ReuseableForm form={form} onSubmit={onSubmit}>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-start">
               <FormSelect
                 control={form.control}
                 name="directiveToAmend"
-                label={<span className="text-xs text-slate-300">Directive to Amend</span>}
+                className="gap-2"
+                label={<span className={SF_INLINE_LABEL}>Directive to Amend</span>}
+                triggerClassName={SF_INLINE_SELECT}
               >
-                <SelectItem value="dir-1">1. Precision Presence & Geo-fence Protocols</SelectItem>
-                <SelectItem value="dir-2">2. Gatehouse Access Control & Visitor Verification</SelectItem>
-                <SelectItem value="dir-3">3. Night Watch Vigilance & Anti-Sleep Liveness Directives</SelectItem>
-                <SelectItem value="dir-4">4. Lethal Force & Firearm Regulations</SelectItem>
+                {orders.directives.map((d) => (
+                  <SelectItem key={d._id} value={d._id}>
+                    {d.directiveNumber}. {d.title.replace(/\s*\(.*\)$/, "")}
+                  </SelectItem>
+                ))}
               </FormSelect>
 
               <FormInput
                 control={form.control}
                 name="newVersion"
-                label={<span className="text-xs text-slate-300">New Version</span>}
+                className="gap-2"
+                label={<span className={SF_INLINE_LABEL}>New Version</span>}
                 placeholder="v4.3"
-                className="!bg-[#10192e] !border-[#1f2e4d] !text-slate-200 placeholder:!text-slate-500"
+                inputClassName={SF_INLINE_INPUT}
               />
 
               <FormInput
                 control={form.control}
                 name="legalReviewer"
-                label={<span className="text-xs text-slate-300">Legal / Command Reviewer</span>}
+                className="gap-2"
+                label={<span className={SF_INLINE_LABEL}>Legal / Command Reviewer</span>}
                 placeholder="Capt. Horatio Vance"
-                className="!bg-[#10192e] !border-[#1f2e4d] !text-slate-200 placeholder:!text-slate-500"
+                inputClassName={SF_INLINE_INPUT}
               />
             </div>
 
-            <div className="mt-3">
-              <FormInput
-                control={form.control}
-                name="amendmentTitle"
-                label={<span className="text-xs text-slate-300">Amendment Title</span>}
-                placeholder="e.g. Revised commercial vehicle verification procedure"
-                className="!bg-[#10192e] !border-[#1f2e4d] !text-slate-200 placeholder:!text-slate-500"
-              />
-            </div>
+            <FormInput
+              control={form.control}
+              name="amendmentTitle"
+              className="gap-2 mt-4"
+              label={<span className={SF_INLINE_LABEL}>Amendment Title</span>}
+              placeholder="e.g. Revised commercial vehicle verification procedure"
+              inputClassName={SF_INLINE_INPUT}
+            />
 
-            <div className="mt-3">
-              <FormTextarea
-                control={form.control}
-                name="amendedInstructions"
-                label={<span className="text-xs text-slate-300">Amended Operational Instructions</span>}
-                placeholder="Enter the revised legally binding post instructions and rules of engagement..."
-                rows={3}
-                className="!bg-[#10192e] !border-[#1f2e4d] !text-slate-200 placeholder:!text-slate-500"
-              />
-            </div>
+            <FormTextarea
+              control={form.control}
+              name="amendedInstructions"
+              className="gap-2 mt-4"
+              label={<span className={SF_INLINE_LABEL}>Amended Operational Instructions</span>}
+              placeholder="Enter the revised legally binding post instructions and rules of engagement..."
+              rows={3}
+              inputClassName={SF_INLINE_TEXTAREA}
+            />
 
-            <div className="mt-3">
+            <div className="mt-5 bg-[#111a2d] border border-[#26354d] rounded-xl px-5 py-3.5">
               <FormCheckbox
                 control={form.control}
                 name="requireAcknowledgement"
+                className="items-center gap-3"
+                checkboxClassName="size-4 rounded-[3px] border-[#00a9c7] bg-transparent data-[state=checked]:bg-[#00a9c7] data-[state=checked]:border-[#00a9c7] data-[state=checked]:text-white"
                 label={
-                  <span className="text-xs text-slate-300">
+                  <span className="text-sm font-normal text-slate-200">
                     Require digital acknowledgement from all on-duty officers
                   </span>
                 }
               />
             </div>
 
-            <div className="flex justify-end gap-2 mt-4 pt-3 border-t border-[#1f2e4d]">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setShowAddForm(false)}
-                className="border-[#1f2e4d] bg-[#0b1426] text-slate-300 hover:bg-[#14213d] text-xs h-8"
-              >
+            <div className="flex justify-end gap-2.5 mt-5">
+              <Button type="button" onClick={closeForm} className={SF_BTN_SECONDARY}>
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                size="sm"
-                className="bg-cyan-600 hover:bg-cyan-500 text-white text-xs h-8 font-medium"
-              >
+              <Button type="submit" className={SF_BTN_CYAN_OUTLINE}>
                 Publish Amendment
               </Button>
             </div>
           </ReuseableForm>
-        </div>
+        </SfInlineFormShell>
       )}
 
-      {/* 3 Status Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5 flex items-center gap-3">
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-          <div>
-            <h5 className="text-xs font-bold text-white">PSRA Act Compliant</h5>
-            <p className="text-[11px] text-slate-400">{site.standingOrders.psraActCompliant}</p>
-          </div>
-        </div>
-
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5 flex items-center gap-3">
-          <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0" />
-          <div>
-            <h5 className="text-xs font-bold text-white">Sign-Off Rate: 100%</h5>
-            <p className="text-[11px] text-slate-400">{site.standingOrders.signOffRate}</p>
-          </div>
-        </div>
-
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5 flex items-center gap-3">
-          <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0" />
-          <div>
-            <h5 className="text-xs font-bold text-white">Command Approver</h5>
-            <p className="text-[11px] text-slate-400">{site.standingOrders.commandApprover}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Directives List */}
-      <div className="space-y-2.5">
-        {site.standingOrders.directives.map((directive) => (
-          <div
-            key={directive._id}
-            className="bg-[#0b1426] border border-[#18233c] rounded-xl p-4 space-y-2"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-white shrink-0" />
-                <h5 className="text-xs font-bold text-white">
-                  {directive.title}
-                </h5>
-              </div>
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold text-emerald-400">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                {directive.enforcement}
-              </div>
-            </div>
-
-            <p className="text-xs text-slate-300 leading-relaxed pl-4">
-              {directive.content}
-            </p>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        {statusCards.map((card) => (
+          <div key={card.title} className={cn(SF_PANEL, "px-3 py-3")}>
+            <span className="block w-2 h-2 rounded-full bg-[#00d199]" />
+            <h5 className="text-xs font-bold text-white mt-1.5">{card.title}</h5>
+            <p className="text-[11px] text-slate-400 mt-1 pl-5">{card.desc}</p>
           </div>
         ))}
       </div>
 
-      {/* Signature Audit Log Table */}
-      <div className="space-y-2">
-        <h4 className="text-xs font-bold text-slate-300 tracking-wider uppercase">
-          Guard Terminal Digital Signature Audit Log ({site.name.toUpperCase()})
-        </h4>
+      <div className="space-y-3.5">
+        {orders.directives.map((directive) => (
+          <div key={directive._id} className={cn(SF_PANEL, "px-4 py-4")}>
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1.5">
+              <h5 className="flex items-center gap-1.5 text-xs font-bold text-white">
+                <span className="w-2 h-2 rounded-full bg-white shrink-0" />
+                {directive.directiveNumber}. {directive.title}
+              </h5>
+              <span className={cn("flex items-center gap-1.5 font-mono text-[10px] shrink-0", SF_TEXT_EMERALD)}>
+                <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                {directive.enforcement}
+              </span>
+            </div>
+            <p className="text-[13px] text-slate-200 mt-3 leading-relaxed">{directive.content}</p>
+          </div>
+        ))}
+      </div>
 
-        <div className="border border-[#18233c] rounded-xl overflow-hidden bg-[#0b1426]">
-          <ReusableTable<ISiteSignatureAudit>
-            data={site.standingOrders.auditLogs}
-            columns={auditColumns}
-            pagination={false}
-            currentPage={1}
-            setCurrentPage={() => {}}
-            limit={10}
-            total={site.standingOrders.auditLogs.length}
-          />
-        </div>
+      <div className={cn(SF_PANEL, "px-4 pt-4 pb-4")}>
+        <h4 className="text-sm font-semibold text-white uppercase tracking-wide mb-3">
+          Guard Terminal Digital Signature Audit Log ({site.name})
+        </h4>
+        <ReusableTable<ISiteSignatureAudit>
+          data={orders.auditLogs}
+          columns={auditColumns}
+          headerRowClassName="bg-[#111a2c] hover:bg-[#111a2c] border-b-0"
+          rowClassName="border-b border-[#253249] hover:bg-white/[0.02]"
+          containerClassName="[&_table]:min-w-[720px] [&_th]:text-[10px] [&_th]:font-medium [&_th]:text-slate-300 [&_th]:px-2.5 [&_th]:py-2 [&_td]:px-2.5 [&_td]:py-2"
+        />
       </div>
     </div>
   );
 };
 
 export default SiteStandingOrdersTab;
-

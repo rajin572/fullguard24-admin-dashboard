@@ -4,6 +4,7 @@ import {
   IGetSiteDetailResponse,
   IGetOfficerDetailResponse,
   IGetTranscriptResponse,
+  ICreateSiteCommunityPayload,
 } from "@/types";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
@@ -41,6 +42,15 @@ const sitesFleetApi = baseApi.injectEndpoints({
         method: "GET",
       }),
       providesTags: [tagTypes.sitesFleet],
+    }),
+
+    createSiteCommunity: builder.mutation({
+      query: (req: { body: ICreateSiteCommunityPayload }) => ({
+        url: "/admin/sites-fleet",
+        method: "POST",
+        body: req.body,
+      }),
+      invalidatesTags: [tagTypes.sitesFleet],
     }),
 
     createSiteQualification: builder.mutation({
@@ -86,6 +96,7 @@ export const {
   useGetSiteDetailQuery,
   useGetOfficerDetailQuery,
   useGetOfficerTranscriptQuery,
+  useCreateSiteCommunityMutation,
   useCreateSiteQualificationMutation,
   useLogSiteIncidentMutation,
   useAddStandingOrderAmendmentMutation,

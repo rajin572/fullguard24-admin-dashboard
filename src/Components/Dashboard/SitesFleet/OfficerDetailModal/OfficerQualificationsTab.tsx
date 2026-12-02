@@ -1,19 +1,29 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Shield, Plus, X, Check, Download, Eye } from "lucide-react";
+import { format } from "date-fns";
+import { FlaskConical, Plus, Check, ArrowDownToLine, CircleDot } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/Components/ui/button";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
-import {
-  FormInput,
-  FormDatePicker,
-} from "@/Components/ui/CustomUi/ReuseForm/Form";
+import { FormInput, FormDatePicker } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import {
   recordOfficerCredentialSchema,
   RecordOfficerCredentialFormValues,
 } from "@/schemas/sitesFleet.schema";
 import { ISiteOfficerDetail } from "@/types";
+import { SfInlineFormShell, SfSectionBanner } from "../shared/SitesFleetShared";
+import {
+  SF_BADGE_EMERALD_OUTLINE,
+  SF_BTN_CYAN_OUTLINE,
+  SF_BTN_SECONDARY,
+  SF_COMPACT_INPUT,
+  SF_COMPACT_LABEL,
+  SF_PANEL,
+  SF_TEXT_CYAN,
+  SF_TEXT_EMERALD,
+} from "../sitesFleetStyles";
+import { cn } from "@/lib/utils";
 // import { useCreateOfficerCredentialMutation } from "@/redux/features/sitesFleet/sitesFleetApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
@@ -21,6 +31,13 @@ interface OfficerQualificationsTabProps {
   officer: ISiteOfficerDetail;
   onOpenTranscript: () => void;
 }
+
+const DEFAULT_VALUES: RecordOfficerCredentialFormValues = {
+  qualificationName: "",
+  certifyingInstitution: "PSRA Training Academy",
+  certificateNumber: "",
+  expiryDate: new Date(2027, 11, 31),
+};
 
 const OfficerQualificationsTab: React.FC<OfficerQualificationsTabProps> = ({
   officer,
@@ -32,220 +49,168 @@ const OfficerQualificationsTab: React.FC<OfficerQualificationsTabProps> = ({
 
   const form = useForm<RecordOfficerCredentialFormValues>({
     resolver: zodResolver(recordOfficerCredentialSchema),
-    defaultValues: {
-      qualificationName: "",
-      certifyingInstitution: "",
-      certificateNumber: "",
-      expiryDate: "2027-12-31",
-    },
+    defaultValues: DEFAULT_VALUES,
   });
 
-  const onSubmit = async (_values: RecordOfficerCredentialFormValues) => {
-    // Verified integration call prepared for real API
+  const closeForm = () => {
+    setShowAddForm(false);
+    form.reset(DEFAULT_VALUES);
+  };
+
+  const onSubmit = async (values: RecordOfficerCredentialFormValues) => {
+    const body = { ...values, expiryDate: format(values.expiryDate, "yyyy-MM-dd") };
+
     // TODO: wire to useCreateOfficerCredentialMutation once the endpoint exists.
     /*
     const res = await tryCatchWrapper(
       createCredentialMutation,
+      { officerId: officer._id, body },
       {
-        officerId: officer.officerId,
-        body: _values,
-      },
-      { toastLoadingMessage: "Saving credential..." }
+        toastLoadingMessage: "Saving credential...",
+        toastSuccessMessage: "Credential added to officer record",
+      }
     );
-    if (res?.success) {
-      toast.success("Credential added successfully");
-      setShowAddForm(false);
-      form.reset();
-    }
+    if (res?.success) closeForm();
     */
 
     // Design-only fallback:
-    toast.success("Credential added to officer qualification record");
-    setShowAddForm(false);
-    form.reset();
+    toast.success(`"${body.qualificationName}" added to ${officer.name}'s record`);
+    closeForm();
   };
 
   const handleDownloadPdf = () => {
-    toast.info("Generating Officer Credential Dossier...");
-    setTimeout(() => {
-      toast.success("Officer Dossier PDF downloaded");
-    }, 800);
+    // TODO: replace with the officer credential dossier PDF endpoint once available.
+    toast.success(`${officer.name} credential dossier download started`);
   };
 
   return (
     <div className="space-y-4">
-      {/* Top Banner */}
-      <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <div className="p-2 rounded-lg bg-[#101b33] border border-[#1e2f52] text-cyan-400 shrink-0 mt-0.5">
-            <Shield className="w-5 h-5" />
-          </div>
-          <div>
-            <h4 className="text-sm font-bold text-white">
-              Regulatory Licensing & Professional Credentials
-            </h4>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Private Security Regulation Authority (PSRA) certified credentials and operational combat qualifications
-            </p>
-          </div>
-        </div>
+      <SfSectionBanner
+        icon={<FlaskConical className="w-3.5 h-3.5 text-white" />}
+        title="Regulatory Licensing & Professional Credentials"
+        description={
+          <>
+            Private Security Regulation Authority (PSRA) certified
+            <br className="hidden sm:block" /> credentials and operational combat qualifications
+          </>
+        }
+        actions={
+          <Button
+            type="button"
+            onClick={() => setShowAddForm((prev) => !prev)}
+            className={cn(SF_BTN_CYAN_OUTLINE, "gap-1")}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add Credential
+          </Button>
+        }
+      />
 
-        <Button
-          onClick={() => setShowAddForm(!showAddForm)}
-          size="sm"
-          className="h-8 text-xs bg-cyan-600 hover:bg-cyan-500 text-white font-medium self-start sm:self-auto shrink-0 gap-1.5"
-        >
-          {showAddForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-          Add Credential
-        </Button>
-      </div>
-
-      {/* Inline Form with ReuseableForm */}
       {showAddForm && (
-        <div className="bg-[#0d172c] border border-cyan-800/70 rounded-xl p-4 shadow-xl animate-in fade-in duration-200">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#1f2e4d]">
-            <h4 className="text-xs font-bold text-cyan-400 tracking-wider uppercase">
-              Record New Training Credential
-            </h4>
-            <button
-              onClick={() => setShowAddForm(false)}
-              className="text-slate-400 hover:text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
+        <SfInlineFormShell
+          title="Record New Training Credential"
+          onClose={closeForm}
+          className="px-3 pt-3.5 pb-3 rounded-xl"
+          headerClassName="border-b-0 pb-0 mb-3 [&_h4]:text-[13px]"
+        >
           <ReuseableForm form={form} onSubmit={onSubmit}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-2.5 items-start">
               <FormInput
                 control={form.control}
                 name="qualificationName"
-                label={<span className="text-xs text-slate-300">Qualification Name</span>}
+                className="gap-1.5"
+                label={<span className={SF_COMPACT_LABEL}>Qualification Name</span>}
                 placeholder="e.g. Tactical Combat Casualty Care, Crowd Control"
-                className="!bg-[#10192e] !border-[#1f2e4d] !text-slate-200 placeholder:!text-slate-500"
+                inputClassName={SF_COMPACT_INPUT}
               />
-
               <FormInput
                 control={form.control}
                 name="certifyingInstitution"
-                label={<span className="text-xs text-slate-300">Certifying Institution</span>}
+                className="gap-1.5"
+                label={<span className={SF_COMPACT_LABEL}>Certifying Institution</span>}
                 placeholder="PSRA Training Academy"
-                className="!bg-[#10192e] !border-[#1f2e4d] !text-slate-200 placeholder:!text-slate-500"
+                inputClassName={SF_COMPACT_INPUT}
               />
-
               <FormInput
                 control={form.control}
                 name="certificateNumber"
-                label={<span className="text-xs text-slate-300">Certificate Number</span>}
+                className="gap-1.5"
+                label={<span className={SF_COMPACT_LABEL}>Certificate Number</span>}
                 placeholder="e.g. CERT-2026-9021"
-                className="!bg-[#10192e] !border-[#1f2e4d] !text-slate-200 placeholder:!text-slate-500"
+                inputClassName={SF_COMPACT_INPUT}
               />
-
               <FormDatePicker
                 control={form.control}
                 name="expiryDate"
-                label={<span className="text-xs text-slate-300">Expiry / Renewal Date</span>}
-                placeholder="12/31/2027"
-                className="!bg-[#10192e] !border-[#1f2e4d] !text-slate-200"
+                className="gap-1.5"
+                label={<span className={SF_COMPACT_LABEL}>Expiry / Renewal Date</span>}
+                placeholder="MM/DD/YYYY"
+                formatString="MM/dd/yyyy"
+                showIcon={false}
+                triggerClassName="h-[34px] px-3 rounded-md bg-[#05091b] border-[#2b3b54] text-sm text-slate-200 shadow-none focus:border-[#08a4cb]"
               />
             </div>
 
-            <div className="flex justify-end gap-2 mt-4 pt-3 border-t border-[#1f2e4d]">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setShowAddForm(false)}
-                className="border-[#1f2e4d] bg-[#0b1426] text-slate-300 hover:bg-[#14213d] text-xs h-8"
-              >
+            <div className="flex justify-end gap-2 mt-2.5">
+              <Button type="button" onClick={closeForm} className={SF_BTN_SECONDARY}>
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                size="sm"
-                className="bg-cyan-600 hover:bg-cyan-500 text-white text-xs h-8 font-medium"
-              >
+              <Button type="submit" className={SF_BTN_CYAN_OUTLINE}>
                 Save Credential
               </Button>
             </div>
           </ReuseableForm>
-        </div>
+        </SfInlineFormShell>
       )}
 
-      {/* 3 Status Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {/* Credential status cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
         {officer.credentials.map((cred) => (
-          <div
-            key={cred._id}
-            className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5 space-y-2"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-slate-400">
-                {cred.title}
-              </span>
-              <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded tracking-wide ${
-                  cred.tagColor === "green"
-                    ? "bg-emerald-950/70 text-emerald-400 border border-emerald-800"
-                    : "bg-cyan-950/70 text-cyan-400 border border-cyan-800"
-                }`}
-              >
-                {cred.tag}
-              </span>
+          <div key={cred._id} className={cn(SF_PANEL, "px-3 pt-3 pb-3.5")}>
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-[10px] text-slate-300 uppercase mt-1">{cred.title}</span>
+              <span className={SF_BADGE_EMERALD_OUTLINE}>{cred.tag}</span>
             </div>
-
-            <h5 className="text-sm font-bold text-white">{cred.primaryValue}</h5>
-
-            <div className="text-[11px] space-y-0.5 pt-1 border-t border-[#18233c]">
-              <div className="flex justify-between text-slate-400">
-                <span>{cred.detail1Label}:</span>
-                <span className="text-slate-200 font-medium">
-                  {cred.detail1Value}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-400">
-                <span>{cred.detail2Label}:</span>
-                <span className="text-emerald-400 font-medium">
-                  {cred.detail2Value}
-                </span>
-              </div>
+            <h5 className="text-[15px] font-semibold text-white mt-2">{cred.primaryValue}</h5>
+            <div className="mt-3.5 space-y-0.5">
+              {cred.details.map((d) => (
+                <p key={d.label} className="text-[11px] text-slate-300">
+                  {d.label}:{" "}
+                  <span className={d.highlight ? SF_TEXT_EMERALD : "font-semibold text-white"}>{d.value}</span>
+                </p>
+              ))}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Verified Skill Badges & Tactical Accreditations */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h4 className="text-xs font-bold text-slate-300 tracking-wider uppercase">
-            Verified Skill Badges & Tactical Accreditations
+      {/* Verified skill badges */}
+      <div className={cn(SF_PANEL, "px-3 py-3.5")}>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <h4 className="text-sm font-medium text-white uppercase tracking-wide">
+            Verified Skill Badges &amp; Tactical Accreditations
           </h4>
-          <span className="text-[11px] font-semibold text-cyan-400">
-            {officer.badges.length} BADGES EARNED
+          <span className={cn("text-[9px] font-bold uppercase shrink-0", SF_TEXT_CYAN)}>
+            {officer.badges.length} Badges Earned
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {officer.badges.map((badge) => (
             <div
               key={badge._id}
-              className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5 flex items-start gap-3"
+              className="bg-[#142036] border border-[#25354d] rounded-lg px-2.5 py-2.5 flex items-start gap-3"
             >
-              <div className="w-5 h-5 rounded-full bg-cyan-950/80 border border-cyan-700/80 flex items-center justify-center text-cyan-400 shrink-0 mt-0.5">
-                <Check className="w-3 h-3" />
-              </div>
-
+              <span className="w-5 h-5 mt-1 rounded bg-[#07394a] flex items-center justify-center shrink-0">
+                <Check className={cn("w-3 h-3", SF_TEXT_CYAN)} strokeWidth={3} />
+              </span>
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <h5 className="text-xs font-bold text-white truncate">
-                    {badge.title}
-                  </h5>
-                  <span className="text-[10px] font-bold text-emerald-400">
-                    {badge.status}
-                  </span>
+                <div className="flex items-start justify-between gap-2">
+                  <h5 className="text-[15px] font-semibold text-white">{badge.title}</h5>
+                  <span className={cn("text-[9px] font-medium uppercase", SF_TEXT_EMERALD)}>{badge.status}</span>
                 </div>
-                <p className="text-[11px] text-slate-400 mt-0.5">
-                  {badge.level} • {badge.assessor}
+                <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                  Level: {badge.level} • Assessor: {badge.assessor}
                 </p>
               </div>
             </div>
@@ -253,29 +218,23 @@ const OfficerQualificationsTab: React.FC<OfficerQualificationsTabProps> = ({
         </div>
       </div>
 
-      {/* Action Footer */}
-      <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="text-[11px] text-slate-400">
-          First Aid CPR: <span className="text-emerald-400 font-semibold">Certified</span> • Armed Response: <span className="text-emerald-400 font-semibold">Authorized Firearm</span> • Driving Endorsement: <span className="text-emerald-400 font-semibold">Commercial Valid</span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            onClick={onOpenTranscript}
-            size="sm"
-            className="h-8 text-xs bg-cyan-600 hover:bg-cyan-500 text-white font-medium gap-1.5"
-          >
-            <Eye className="w-3.5 h-3.5" />
+      {/* Transcript actions */}
+      <div className={cn(SF_PANEL, "px-3 py-3.5")}>
+        <p className="text-[9px] text-slate-300">
+          {officer.endorsements.map((e, idx) => (
+            <React.Fragment key={e.label}>
+              {idx > 0 && " • "}
+              {e.label}: <span className={cn("font-semibold", SF_TEXT_EMERALD)}>{e.value}</span>
+            </React.Fragment>
+          ))}
+        </p>
+        <div className="flex flex-wrap items-center gap-3 mt-3">
+          <Button type="button" onClick={onOpenTranscript} className={cn(SF_BTN_CYAN_OUTLINE, "gap-1")}>
+            <CircleDot className="w-3 h-3" strokeWidth={3} />
             View Official Transcript
           </Button>
-
-          <Button
-            onClick={handleDownloadPdf}
-            variant="outline"
-            size="sm"
-            className="h-8 text-xs border-[#18233c] bg-[#101b33] text-slate-300 hover:text-white hover:bg-[#152342] gap-1.5"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-400" />
+          <Button type="button" onClick={handleDownloadPdf} className={cn(SF_BTN_CYAN_OUTLINE, "gap-1")}>
+            <ArrowDownToLine className="w-3 h-3" />
             Download PDF
           </Button>
         </div>

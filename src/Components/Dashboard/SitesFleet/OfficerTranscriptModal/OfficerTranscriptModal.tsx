@@ -1,10 +1,21 @@
 import React from "react";
-import { UserCheck, Printer, Download, CheckCircle2 } from "lucide-react";
+import { UserRound, Printer, ArrowDownToLine, CircleDot } from "lucide-react";
 import { toast } from "sonner";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import { Button } from "@/Components/ui/button";
 import { DUMMY_OFFICER_TRANSCRIPT } from "../mockData";
 import { ITranscriptRecord } from "@/types";
+import {
+  SF_MODAL,
+  SF_BTN_SECONDARY,
+  SF_BTN_CYAN_OUTLINE,
+  SF_DIVIDER,
+  SF_PANEL,
+  SF_PANEL_ELEVATED,
+  SF_TEXT_CYAN,
+  SF_TEXT_EMERALD,
+} from "../sitesFleetStyles";
+import { cn } from "@/lib/utils";
 // import { useGetOfficerTranscriptQuery } from "@/redux/features/sitesFleet/sitesFleetApi";
 
 interface OfficerTranscriptModalProps {
@@ -13,167 +24,125 @@ interface OfficerTranscriptModalProps {
   officerId?: string | null;
 }
 
-const OfficerTranscriptModal: React.FC<OfficerTranscriptModalProps> = ({
-  open,
-  onClose,
-  // officerId,
-}) => {
-  // Verified integration hook prepared for real API
+const OfficerTranscriptModal: React.FC<OfficerTranscriptModalProps> = ({ open, onClose /*, officerId */ }) => {
   // TODO: wire to useGetOfficerTranscriptQuery once the endpoint exists.
   /*
-  const { data: apiData } = useGetOfficerTranscriptQuery(officerId ?? "", {
+  const { data: apiData, isFetching } = useGetOfficerTranscriptQuery(officerId ?? "", {
     skip: !open || !officerId,
     refetchOnMountOrArgChange: true,
   });
   const transcript = apiData?.data;
+  if (isFetching || !transcript) return null;
   */
 
   // Design-only fallback:
   const transcript: ITranscriptRecord = DUMMY_OFFICER_TRANSCRIPT;
 
-  const handlePrint = () => {
-    window.print();
-  };
+  const handlePrint = () => window.print();
 
   const handleDownloadPdf = () => {
-    toast.info("Generating Transcript PDF...");
-    setTimeout(() => {
-      toast.success("Transcript PDF downloaded");
-    }, 800);
+    // TODO: replace with the transcript PDF export endpoint once available.
+    toast.success(`Transcript ${transcript.transcriptNumber} PDF download started`);
   };
+
+  const summary = [
+    { label: "Officer Name", value: transcript.officerName },
+    { label: "Employee ID", value: transcript.employeeId },
+    { label: "PSRA License", value: transcript.psraLicense },
+    { label: "License Status", value: transcript.licenseStatus },
+  ];
 
   return (
     <ReusableModal
       open={open}
       onOpenChange={(isOpen) => !isOpen && onClose()}
-      maxWidth="max-w-2xl sm:max-w-2xl"
-      className="bg-[#070e1e] border border-[#1e2d4d] text-white p-0 gap-0 overflow-hidden"
-      bodyClassName="p-5 overflow-y-auto max-h-[80vh]"
+      maxWidth="max-w-[calc(100%-2rem)] sm:max-w-[671px]"
+      className={cn(SF_MODAL, "max-h-[92vh]")}
+      headerClassName="gap-0 text-left"
+      titleClassName="text-base font-normal"
+      closeButtonClassName="top-7 right-7 text-slate-300 hover:text-white opacity-100 [&_svg]:size-5"
+      bodyClassName="px-5 sm:px-6 py-4"
+      footerClassName="px-5 sm:px-6 pb-6 pt-0"
       title={
-        <div className="flex items-center gap-3.5 pt-3 px-5">
-          <div className="w-11 h-11 rounded-full bg-emerald-950/70 border border-emerald-600/70 flex items-center justify-center text-emerald-400 shrink-0">
-            <UserCheck className="w-6 h-6" />
-          </div>
-
-          <div>
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-cyan-950/70 text-cyan-400 border border-cyan-800 uppercase tracking-wider inline-block mb-1">
-              PSRA TRANSCRIPT #TRN-FG-1048-2026
-            </span>
-            <h3 className="text-base font-bold text-white tracking-tight">
-              Official Regulatory Training Transcript
-            </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Private Security Regulation Authority (PSRA) Certified Competency File
-            </p>
+        <div className="px-5 sm:px-6 pt-6">
+          <div className={cn("flex items-start gap-3.5 pb-4 pr-8 border-b", SF_DIVIDER)}>
+            <div className="w-11 h-11 mt-3.5 rounded-xl bg-[#07383d] border border-[#026166] flex items-center justify-center shrink-0">
+              <UserRound className={cn("w-5 h-5", SF_TEXT_EMERALD)} />
+            </div>
+            <div className="min-w-0">
+              <span
+                className={cn(
+                  "inline-block text-[11px] font-medium uppercase px-1.5 py-0.5 rounded-sm border border-[#075f73]",
+                  SF_TEXT_CYAN
+                )}
+              >
+                PSRA Transcript #{transcript.transcriptNumber}
+              </span>
+              <h3 className="text-lg font-semibold text-white mt-2 leading-tight">
+                Official Regulatory Training Transcript
+              </h3>
+              <p className="text-sm text-slate-300 mt-1">
+                Private Security Regulation Authority (PSRA) Certified Competency File
+              </p>
+            </div>
           </div>
         </div>
       }
       footer={
-        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-[#18233c] bg-[#070e1e]">
-          <span className="text-[11px] text-slate-400">
-            Official Gemini Secure Protection Limited Compliance Document
-          </span>
-
+        <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-[10px] text-slate-400">{transcript.complianceFooter}</span>
           <div className="flex items-center gap-2 self-end sm:self-auto">
-            <Button
-              onClick={handlePrint}
-              variant="outline"
-              size="sm"
-              className="h-8 text-xs border-[#18233c] bg-[#101b33] text-slate-300 hover:text-white hover:bg-[#152342] gap-1.5"
-            >
-              <Printer className="w-3.5 h-3.5 text-slate-400" />
+            <Button type="button" onClick={handlePrint} className={cn(SF_BTN_SECONDARY, "gap-1")}>
+              <Printer className="w-3 h-3" />
               Print
             </Button>
-
-            <Button
-              onClick={handleDownloadPdf}
-              size="sm"
-              className="h-8 text-xs bg-cyan-600 hover:bg-cyan-500 text-white font-medium gap-1.5"
-            >
-              <Download className="w-3.5 h-3.5" />
+            <Button type="button" onClick={handleDownloadPdf} className={cn(SF_BTN_CYAN_OUTLINE, "gap-1")}>
+              <ArrowDownToLine className="w-3 h-3" />
               Download PDF
             </Button>
-
-            <Button
-              onClick={onClose}
-              variant="outline"
-              size="sm"
-              className="h-8 text-xs border-[#18233c] bg-[#101b33] text-slate-300 hover:text-white hover:bg-[#152342]"
-            >
+            <Button type="button" onClick={onClose} className={SF_BTN_SECONDARY}>
               Close
             </Button>
           </div>
         </div>
       }
     >
-      <div className="space-y-4">
-        {/* Officer Summary 4-Col Grid */}
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-          <div>
-            <span className="text-slate-400 block mb-0.5 text-[11px]">Officer Name</span>
-            <span className="font-bold text-white">{transcript.officerName}</span>
-          </div>
-
-          <div>
-            <span className="text-slate-400 block mb-0.5 text-[11px]">Employee ID</span>
-            <span className="font-bold font-mono text-cyan-400">{transcript.employeeId}</span>
-          </div>
-
-          <div>
-            <span className="text-slate-400 block mb-0.5 text-[11px]">PSRA License</span>
-            <span className="font-bold text-white">{transcript.psraLicense}</span>
-          </div>
-
-          <div>
-            <span className="text-slate-400 block mb-0.5 text-[11px]">License Status</span>
-            <span className="font-bold text-emerald-400">{transcript.licenseStatus}</span>
-          </div>
+      <div className={cn(SF_PANEL, "border-[#26354d] px-3.5 pt-4 pb-3.5")}>
+        <div className={cn("grid grid-cols-2 sm:grid-cols-[1fr_0.95fr_1fr_1.2fr] gap-3 pb-3.5 border-b", SF_DIVIDER)}>
+          {summary.map((s) => (
+            <div key={s.label}>
+              <span className="block text-[10px] text-slate-300">{s.label}</span>
+              <span className="block text-xs font-bold text-white mt-1.5">{s.value}</span>
+            </div>
+          ))}
         </div>
 
-        {/* Modules List */}
-        <div className="space-y-2">
-          <h4 className="text-xs font-bold text-slate-300 tracking-wider uppercase">
-            Accreditation & Training Modules Completed
-          </h4>
+        <h4 className="text-sm font-semibold text-white uppercase tracking-wide mt-4 mb-1">
+          Accreditation &amp; Training Modules Completed
+        </h4>
 
-          <div className="divide-y divide-[#18233c] border border-[#18233c] rounded-xl bg-[#0b1426] overflow-hidden">
-            {transcript.modules.map((mod) => (
-              <div
-                key={mod._id}
-                className="p-3 sm:px-4 flex items-center justify-between hover:bg-[#101b33] transition-colors text-xs"
-              >
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span className="font-medium text-white">{mod.name}</span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span className="text-slate-400 font-mono text-[11px]">{mod.score}</span>
-                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider bg-emerald-950/70 border border-emerald-800 px-2 py-0.5 rounded">
-                    {mod.status}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className={cn("divide-y border-b", "divide-[#253249]", SF_DIVIDER)}>
+          {transcript.modules.map((mod) => (
+            <div key={mod._id} className="flex items-center justify-between gap-3 py-2.5">
+              <span className="flex items-center gap-1.5 text-[11px] font-bold text-white">
+                <CircleDot className="w-2.5 h-2.5 text-slate-300 shrink-0" />
+                {mod.name}
+              </span>
+              <span className="font-mono text-[10px] text-slate-300 shrink-0">
+                {mod.score} <span className={cn("font-bold", SF_TEXT_EMERALD)}>{mod.status}</span>
+              </span>
+            </div>
+          ))}
         </div>
 
-        {/* Training Director Certification Card */}
-        <div className="bg-[#0b1426] border border-[#18233c] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className={cn(SF_PANEL_ELEVATED, "mt-3.5 px-3 py-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2")}>
           <div>
-            <span className="text-slate-400 block mb-0.5 text-[11px]">
-              Training Director Certification:
-            </span>
-            <span className="font-bold text-white">
-              {transcript.trainingDirector}
-            </span>
+            <span className="block text-[10px] text-slate-400">Training Director Certification:</span>
+            <span className="block text-[10px] font-bold text-white mt-2">{transcript.trainingDirector}</span>
           </div>
-
           <div className="sm:text-right">
-            <span className="text-slate-400 block mb-0.5 text-[11px]">
-              Digital Verification Hash:
-            </span>
-            <span className="font-mono font-bold text-cyan-400 text-xs">
+            <span className="block text-[10px] text-slate-400">Digital Verification Hash:</span>
+            <span className={cn("block font-mono text-[10px] font-bold mt-2", SF_TEXT_CYAN)}>
               {transcript.verificationHash}
             </span>
           </div>
@@ -184,4 +153,3 @@ const OfficerTranscriptModal: React.FC<OfficerTranscriptModalProps> = ({
 };
 
 export default OfficerTranscriptModal;
-

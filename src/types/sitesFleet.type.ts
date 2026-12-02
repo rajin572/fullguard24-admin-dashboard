@@ -1,17 +1,21 @@
 import { IMeta } from "./common.type";
 
+export type TSiteTier = "SENTINEL" | "FORTRESS" | "SOVEREIGN" | "CITADEL" | "VANGUARD";
+export type TSiteContractStatus = "ACTIVE" | "PENDING" | "EXPIRED";
+
+// ===================== Sites list =====================
 export interface ISiteItem {
   _id: string;
   name: string;
   address: string;
-  tier: "SOVEREIGN" | "FORTRESS" | "CITADEL" | "VANGUARD";
+  tier: TSiteTier;
   guardsActive: number;
   guardsRequired: number;
   gatesCount: number;
   slaScore: string;
   openIncidentsCount: number;
   headOfSecurity: string;
-  contractStatus: "ACTIVE" | "PENDING" | "EXPIRED";
+  contractStatus: TSiteContractStatus;
 }
 
 export interface ISitesFleetQueryArgs {
@@ -32,11 +36,14 @@ export interface IGetSitesFleetListResponse {
   };
 }
 
+// ===================== Site detail =====================
 export interface ISiteGuardItem {
   _id: string;
   officerId: string;
+  badgeNumber: string;
   name: string;
   initials: string;
+  avatarUrl?: string;
   designation: string;
   assignedPost: string;
   onDuty: boolean;
@@ -45,15 +52,28 @@ export interface ISiteGuardItem {
 export interface ISiteQualificationItem {
   _id: string;
   officerId: string;
+  badgeNumber: string;
   name: string;
   initials: string;
+  avatarUrl?: string;
   assignedPost: string;
   psraNumber: string;
   psraExpiry: string;
   psraStatusText: string;
-  armedStatus: "ARMED L4" | "Unarmed" | "ARMED L3";
+  armedStatus: "ARMED L4" | "ARMED L3" | "Unarmed";
   firstAidCertified: boolean;
   verifiedSkills: string[];
+}
+
+export interface ISiteQualificationSummary {
+  psraLicensingRate: string;
+  psraLicensingDesc: string;
+  armedLevel4: string;
+  armedLevel4Desc: string;
+  firstAidRate: string;
+  firstAidDesc: string;
+  tacticalInductionRate: string;
+  tacticalInductionDesc: string;
 }
 
 export interface ISiteIncidentItem {
@@ -65,11 +85,19 @@ export interface ISiteIncidentItem {
   timestamp: string;
   narrative: string;
   audioTelemetry?: string;
-  tags?: string[];
+  /** Evidence attachments (thumbnail label + optional image url) */
+  evidence?: { _id: string; label: string; thumbnailUrl?: string }[];
   assignedUnit: string;
   location: string;
   status: string;
   slaRemaining: string;
+}
+
+export interface ISiteIncidentSummary {
+  recorded: number;
+  underInvestigation: number;
+  avgResponseSla: string;
+  policeDispatcherLogged: string;
 }
 
 export interface ISiteSopDirective {
@@ -90,6 +118,7 @@ export interface ISiteSignatureAudit {
 }
 
 export interface ISiteContractInfo {
+  agreementTitle: string;
   contractStart: string;
   contractExpiry: string;
   regularHourlyRate: string;
@@ -102,8 +131,8 @@ export interface ISiteDetail {
   _id: string;
   name: string;
   address: string;
-  tier: "SOVEREIGN" | "FORTRESS";
-  contractStatus: "ACTIVE" | "PENDING";
+  tier: TSiteTier;
+  contractStatus: TSiteContractStatus;
   onDutyGuards: string;
   guardShiftRotation: string;
   contractSlaScore: string;
@@ -112,17 +141,21 @@ export interface ISiteDetail {
   incidentsInvestigation: string;
   contractTerm: string;
   contractBilling: string;
+  communityAdmin: string;
   headOfSecurity: string;
   operationsSupervisor: string;
   geofenceRadius: string;
   contractScopeDeployments: string[];
   guards: ISiteGuardItem[];
+  qualificationSummary: ISiteQualificationSummary;
   qualifications: ISiteQualificationItem[];
+  incidentSummary: ISiteIncidentSummary;
   incidents: ISiteIncidentItem[];
   standingOrders: {
     version: string;
     psraActCompliant: string;
     signOffRate: string;
+    signOffRateDesc: string;
     commandApprover: string;
     directives: ISiteSopDirective[];
     auditLogs: ISiteSignatureAudit[];
@@ -137,16 +170,13 @@ export interface IGetSiteDetailResponse {
   data: ISiteDetail;
 }
 
+// ===================== Officer detail =====================
 export interface IOfficerCredentialDetail {
   _id: string;
   title: string;
   tag: string;
-  tagColor: "green" | "blue" | "amber";
   primaryValue: string;
-  detail1Label: string;
-  detail1Value: string;
-  detail2Label: string;
-  detail2Value: string;
+  details: { label: string; value: string; highlight?: boolean }[];
 }
 
 export interface IOfficerSkillBadge {
@@ -162,6 +192,7 @@ export interface ISiteOfficerDetail {
   officerId: string;
   name: string;
   initials: string;
+  avatarUrl?: string;
   badge: string;
   role: string;
   site: string;
@@ -175,7 +206,9 @@ export interface ISiteOfficerDetail {
   verifiedCompetencies: string[];
   credentials: IOfficerCredentialDetail[];
   badges: IOfficerSkillBadge[];
+  endorsements: { label: string; value: string }[];
   handheldDevice: {
+    title: string;
     model: string;
     assetId: string;
     imei: string;
@@ -197,6 +230,7 @@ export interface IGetOfficerDetailResponse {
   data: ISiteOfficerDetail;
 }
 
+// ===================== Transcript =====================
 export interface ITranscriptModuleItem {
   _id: string;
   name: string;
@@ -205,6 +239,7 @@ export interface ITranscriptModuleItem {
 }
 
 export interface ITranscriptRecord {
+  transcriptNumber: string;
   officerName: string;
   employeeId: string;
   psraLicense: string;
@@ -212,6 +247,7 @@ export interface ITranscriptRecord {
   modules: ITranscriptModuleItem[];
   trainingDirector: string;
   verificationHash: string;
+  complianceFooter: string;
 }
 
 export interface IGetTranscriptResponse {
@@ -221,3 +257,50 @@ export interface IGetTranscriptResponse {
   data: ITranscriptRecord;
 }
 
+// ===================== Add Community wizard =====================
+export interface ISubscriptionTierOption {
+  value: "SENTINEL" | "FORTRESS" | "SOVEREIGN";
+  badge: string;
+  title: string;
+  price: string;
+}
+
+export interface ICreateSiteCommunityPayload {
+  basicIdentity: {
+    communityName: string;
+    legalEntityName: string;
+    siteIdentifier: string;
+    classification: string;
+    parish: string;
+    city?: string;
+    streetAddress: string;
+    officialEmail: string;
+    officePhone: string;
+  };
+  siteDetails: {
+    totalLots: number;
+    activeGatehouses: number;
+    gatehouseDesignations?: string;
+    deploymentFeatures: string[];
+  };
+  adminAccount: {
+    fullName: string;
+    email: string;
+    phone: string;
+    temporaryPassword: string;
+  };
+  planContract: {
+    tier: "SENTINEL" | "FORTRESS" | "SOVEREIGN";
+    contractStart: string;
+    contractEnd: string;
+    monthlyRetainer: number;
+    slaTarget: number;
+  };
+  securityFleet: {
+    rosterGuardFleet: number;
+    headOfSecurity: string;
+    fieldSupervisor?: string;
+    minimumPostArming: string;
+    antiSleepChallengeRate: string;
+  };
+}

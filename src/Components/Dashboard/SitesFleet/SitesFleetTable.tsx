@@ -1,6 +1,7 @@
 import React from "react";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import { ISiteItem } from "@/types";
+import { SF_BADGE_CYAN, SF_BADGE_EMERALD } from "./sitesFleetStyles";
 
 interface SitesFleetTableProps {
   data: ISiteItem[];
@@ -17,124 +18,90 @@ const SitesFleetTable: React.FC<SitesFleetTableProps> = ({
   currentPage,
   setCurrentPage,
   limit = 10,
-  total = 4,
+  total = 0,
 }) => {
   const columns: Column<ISiteItem>[] = [
     {
-      header: "SITE NAME & PARISH",
+      header: "Site Name & Parish",
       accessorKey: "name",
       width: 250,
       render: (_, row) => (
-        <div className="flex flex-col py-0.5">
-          <span
-            className="font-semibold text-slate-100 text-xs sm:text-sm tracking-tight hover:text-cyan-400 transition-colors cursor-pointer"
+        <div className="flex flex-col">
+          <button
+            type="button"
             onClick={() => onDrillDown(row)}
+            className="text-left text-[13px] font-semibold text-white hover:text-[#00cde8] transition-colors"
           >
             {row.name}
-          </span>
-          <span className="text-[11px] text-slate-400 line-clamp-1 mt-0.5 font-normal">
-            {row.address}
-          </span>
+          </button>
+          <span className="text-[11px] text-slate-400 mt-1">{row.address}</span>
         </div>
       ),
     },
     {
-      header: "SUBSCRIPTION TIER",
+      header: "Subscription Tier",
       accessorKey: "tier",
       width: 120,
-      render: (val) => {
-        const tier = String(val);
-        const isSovereign = tier === "SOVEREIGN";
-        return (
-          <span
-            className={`inline-flex items-center text-[10px] font-bold tracking-wider px-2 py-0.5 rounded uppercase border ${
-              isSovereign
-                ? "border-cyan-500/40 bg-cyan-950/40 text-cyan-400"
-                : "border-teal-500/40 bg-teal-950/40 text-teal-300"
-            }`}
-          >
-            {tier}
-          </span>
-        );
-      },
+      render: (val) => <span className={SF_BADGE_CYAN}>{String(val)}</span>,
     },
     {
-      header: "GUARDS (ACTIVE / REQ)",
+      header: "Guards (Active / Req)",
       accessorKey: "guardsActive",
       width: 130,
       render: (_, row) => (
-        <span className="text-xs font-medium text-slate-300">
+        <span className="text-[13px] text-slate-200">
           {row.guardsActive} / {row.guardsRequired}
         </span>
       ),
     },
     {
-      header: "GATES",
+      header: "Gates",
       accessorKey: "gatesCount",
-      width: 80,
-      render: (val) => (
-        <span className="text-xs text-slate-300 font-medium">
-          {val} Gates
-        </span>
-      ),
+      width: 70,
+      render: (val) => <span className="text-[13px] text-slate-200">{val} Gates</span>,
     },
     {
-      header: "SLA SCORE",
+      header: "SLA Score",
       accessorKey: "slaScore",
-      width: 85,
-      render: (val) => (
-        <span className="text-xs font-medium text-slate-200">
-          {String(val)}
-        </span>
-      ),
+      width: 80,
+      render: (val) => <span className="text-[13px] text-slate-200">{String(val)}</span>,
     },
     {
-      header: "INCIDENTS",
+      header: "Incidents",
       accessorKey: "openIncidentsCount",
-      width: 90,
-      render: (val) => {
-        const count = Number(val);
-        if (count > 0) {
-          return (
-            <span className="inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded border border-amber-500/40 bg-amber-950/50 text-amber-400">
-              {count} Open
-            </span>
-          );
-        }
-        return <span className="text-xs text-slate-400">None</span>;
-      },
+      width: 80,
+      render: (val) =>
+        Number(val) > 0 ? (
+          <span className="inline-flex items-center text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#4a3400] text-[#f5b000]">
+            {Number(val)} Open
+          </span>
+        ) : (
+          <span className="text-[13px] text-slate-200">None</span>
+        ),
     },
     {
-      header: "HEAD OF SECURITY",
+      header: "Head of Security",
       accessorKey: "headOfSecurity",
       width: 160,
       render: (val) => (
-        <span className="text-xs font-medium text-slate-200">
-          {String(val)}
-        </span>
+        <span className="text-[13px] font-semibold text-slate-200">{String(val)}</span>
       ),
     },
     {
-      header: "CONTRACT STATUS",
+      header: "Contract Status",
       accessorKey: "contractStatus",
-      width: 100,
-      render: (val) => {
-        const status = String(val);
-        return (
-          <span className="inline-flex items-center text-[10px] font-bold tracking-wider px-2 py-0.5 rounded uppercase border border-emerald-500/40 bg-emerald-950/50 text-emerald-400">
-            {status}
-          </span>
-        );
-      },
+      width: 120,
+      render: (val) => <span className={SF_BADGE_EMERALD}>{String(val)}</span>,
     },
     {
-      header: "ACTIONS",
+      header: "Actions",
       accessorKey: "_id",
-      width: 100,
+      width: 90,
       render: (_, row) => (
         <button
+          type="button"
           onClick={() => onDrillDown(row)}
-          className="inline-flex items-center justify-center text-xs font-semibold px-3 py-1.5 rounded-lg border border-cyan-800/80 bg-[#0d2238]/60 hover:bg-cyan-950/80 text-cyan-400 hover:text-cyan-300 transition-colors"
+          className="inline-flex items-center justify-center text-xs font-medium px-2.5 py-1.5 rounded-md border border-[#02667c] bg-[#07465a] hover:bg-[#0a5870] text-[#37d4ef] transition-colors"
         >
           Drill Down
         </button>
@@ -143,19 +110,22 @@ const SitesFleetTable: React.FC<SitesFleetTableProps> = ({
   ];
 
   return (
-    <div className="bg-[#0c1427]/90 border border-[#1b253d] rounded-xl overflow-hidden shadow-xl">
+    <div className="bg-[#10192c] border border-[#1f2d46] rounded-2xl overflow-hidden">
       <ReusableTable<ISiteItem>
         data={data}
         columns={columns}
-        pagination={false}
+        pagination={total > limit}
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
         limit={limit}
         total={total}
+        scroll={false}
+        headerRowClassName="bg-[#070d20] hover:bg-[#070d20] border-b border-[#1f2d46]"
+        rowClassName="border-b border-[#1f2d46] last:border-b-0 hover:bg-white/[0.02]"
+        containerClassName="[&_table]:min-w-[1040px] [&_th]:text-[10px] [&_th]:font-medium [&_th]:text-slate-300 [&_th]:py-3 [&_th]:px-2.5 [&_td]:px-2.5 [&_td]:py-3 [&_td:not(:first-child)]:whitespace-nowrap"
       />
     </div>
   );
 };
 
 export default SitesFleetTable;
-

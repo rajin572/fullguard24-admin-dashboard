@@ -11,9 +11,21 @@ interface ReuseTabsProps {
   value: string;
   onChange: (value: string) => void;
   className?: string;
+  /** Optional overrides (all non-breaking) */
+  itemClassName?: string;
+  activeItemClassName?: string;
+  inactiveItemClassName?: string;
 }
 
-const ReuseTabs: React.FC<ReuseTabsProps> = ({ options, value, onChange, className }) => {
+const ReuseTabs: React.FC<ReuseTabsProps> = ({
+  options,
+  value,
+  onChange,
+  className,
+  itemClassName,
+  activeItemClassName,
+  inactiveItemClassName,
+}) => {
   return (
     <div className={cn("inline-flex items-center gap-1 rounded-full bg-background-color p-1", className)}>
       {options.map((option) => (
@@ -23,9 +35,10 @@ const ReuseTabs: React.FC<ReuseTabsProps> = ({ options, value, onChange, classNa
           onClick={() => onChange(option.value)}
           className={cn(
             "flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer",
+            itemClassName,
             value === option.value
-              ? "bg-primary-color text-base-color shadow-sm"
-              : "text-secondbase-color hover:text-base-color"
+              ? cn("bg-primary-color text-base-color shadow-sm", activeItemClassName)
+              : cn("text-secondbase-color hover:text-base-color", inactiveItemClassName)
           )}
         >
           {option.label}

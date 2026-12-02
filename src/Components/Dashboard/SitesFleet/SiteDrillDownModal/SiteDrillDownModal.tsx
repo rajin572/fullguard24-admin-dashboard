@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import { Button } from "@/Components/ui/button";
 import SiteOverviewTab from "./SiteOverviewTab";
@@ -7,145 +7,122 @@ import SiteQualificationsTab from "./SiteQualificationsTab";
 import SiteIncidentsTab from "./SiteIncidentsTab";
 import SiteStandingOrdersTab from "./SiteStandingOrdersTab";
 import SiteContractTab from "./SiteContractTab";
-import { ISiteDetail, ISiteGuardItem } from "@/types";
-import { DUMMY_SITE_DETAILS } from "../mockData";
+import { SfTabNav } from "../shared/SitesFleetShared";
+import { SF_MODAL, SF_BADGE_CYAN, SF_BTN_SECONDARY, SF_DIVIDER } from "../sitesFleetStyles";
+import { ISiteDetail, ISiteGuardItem, ISiteItem } from "@/types";
+import { DUMMY_SITE_DETAILS, buildSiteDetail } from "../mockData";
+import { cn } from "@/lib/utils";
 // import { useGetSiteDetailQuery } from "@/redux/features/sitesFleet/sitesFleetApi";
 
 interface SiteDrillDownModalProps {
   open: boolean;
   onClose: () => void;
   siteId: string | null;
+  /** List row of the selected site (design-only fallback for rows without mock detail). */
+  siteSummary?: ISiteItem;
   onSelectGuard: (guard: ISiteGuardItem) => void;
   onViewOfficerDetails: (officerId: string) => void;
 }
 
-type TabKey =
-  | "overview"
-  | "guards"
-  | "qualifications"
-  | "incidents"
-  | "standing-orders"
-  | "contract";
+type TabKey = "overview" | "guards" | "qualifications" | "incidents" | "standing-orders" | "contract";
+
+const TABS: { value: TabKey; label: string }[] = [
+  { value: "overview", label: "Overview" },
+  { value: "guards", label: "Guards" },
+  { value: "qualifications", label: "Qualifications" },
+  { value: "incidents", label: "Incidents" },
+  { value: "standing-orders", label: "Standing Orders" },
+  { value: "contract", label: "Contract" },
+];
+
+// Data-heavy tabs render in the wider frame (per design)
+const WIDE_TABS: TabKey[] = ["qualifications", "incidents", "standing-orders"];
 
 const SiteDrillDownModal: React.FC<SiteDrillDownModalProps> = ({
   open,
   onClose,
   siteId,
+  siteSummary,
   onSelectGuard,
   onViewOfficerDetails,
 }) => {
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
 
-  // Verified integration hook prepared for real API
+  useEffect(() => {
+    if (open) setActiveTab("overview");
+  }, [open, siteId]);
+
   // TODO: wire to useGetSiteDetailQuery once the endpoint exists.
   /*
-  const { data: apiData } = useGetSiteDetailQuery(siteId ?? "", {
+  const { data: apiData, isFetching } = useGetSiteDetailQuery(siteId ?? "", {
     skip: !open || !siteId,
     refetchOnMountOrArgChange: true,
   });
   const site = apiData?.data;
+  if (isFetching || !site) return null;
   */
 
   // Design-only fallback:
-  const site: ISiteDetail =
-    siteId && DUMMY_SITE_DETAILS[siteId]
-      ? DUMMY_SITE_DETAILS[siteId]
-      : DUMMY_SITE_DETAILS["site-1"];
+  const site: ISiteDetail | undefined =
+    (siteId && DUMMY_SITE_DETAILS[siteId]) || (siteSummary ? buildSiteDetail(siteSummary) : undefined);
 
   if (!site) return null;
 
-  const tabs: { key: TabKey; label: string }[] = [
-    { key: "overview", label: "Overview" },
-    { key: "guards", label: "Guards" },
-    { key: "qualifications", label: "Qualifications" },
-    { key: "incidents", label: "Incidents" },
-    { key: "standing-orders", label: "Standing Orders" },
-    { key: "contract", label: "Contract" },
-  ];
+  const isWide = WIDE_TABS.includes(activeTab);
 
   return (
     <ReusableModal
       open={open}
       onOpenChange={(isOpen) => !isOpen && onClose()}
-      maxWidth="max-w-4xl sm:max-w-4xl"
-      className="bg-[#070e1e] border border-[#1e2d4d] text-white p-0 gap-0 overflow-hidden"
-      bodyClassName="p-5 overflow-y-auto max-h-[80vh]"
+      maxWidth={cn(
+        "max-w-[calc(100%-2rem)]",
+        isWide ? "sm:max-w-[1032px]" : "sm:max-w-[896px]"
+      )}
+      className={cn(SF_MODAL, "max-h-[92vh] transition-[max-width] duration-200")}
+      headerClassName="gap-0 text-left"
+      titleClassName="text-base font-normal"
+      closeButtonClassName="top-6 right-7 text-slate-300 hover:text-white opacity-100 [&_svg]:size-5"
+      bodyClassName="px-5 sm:px-[26px] py-5"
+      footerClassName="px-5 sm:px-[26px] pb-5 pt-0"
       title={
-        <div className="space-y-1.5 pt-4 px-5">
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-cyan-400 bg-cyan-950/70 border border-cyan-800/80 px-2 py-0.5 rounded uppercase">
-              {site.tier} PACKAGE
-            </span>
-            <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/70 border border-emerald-800/80 px-2 py-0.5 rounded uppercase">
-              CONTRACT {site.contractStatus}
+        <div className="px-5 sm:px-[26px] pt-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={SF_BADGE_CYAN}>{site.tier} Package</span>
+            <span className="inline-flex items-center text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded bg-[#073b3e] text-[#01bf8e]">
+              Contract {site.contractStatus}
             </span>
           </div>
-          <h3 className="text-xl font-bold text-white tracking-tight">
-            {site.name}
-          </h3>
-          <p className="text-xs text-slate-400 font-normal">
-            {site.address}
-          </p>
+          <h3 className="text-lg font-semibold text-white mt-3 leading-tight">{site.name}</h3>
+          <p className="text-sm text-slate-300 mt-1.5">{site.address}</p>
+
+          <SfTabNav
+            className="mt-4"
+            options={TABS}
+            value={activeTab}
+            onChange={(v) => setActiveTab(v as TabKey)}
+          />
         </div>
       }
       footer={
-        <div className="w-full flex items-center justify-end px-5 py-3 border-t border-[#18233c] bg-[#070e1e]">
-          <Button
-            onClick={onClose}
-            variant="outline"
-            size="sm"
-            className="bg-[#10192e] hover:bg-[#182747] border-[#1f2e4d] text-slate-200 hover:text-white text-xs h-8 px-4"
-          >
+        <div className={cn("w-full flex justify-end border-t pt-3", SF_DIVIDER)}>
+          <Button type="button" onClick={onClose} className={SF_BTN_SECONDARY}>
             Close View
           </Button>
         </div>
       }
     >
-      <div className="space-y-4">
-        {/* Tab Navigation */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#0b1426] border border-[#18233c] rounded-xl overflow-x-auto scrollbar-none">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                type="button"
-                className={`text-xs font-semibold px-4 py-1.5 rounded-lg transition-all shrink-0 ${isActive
-                  ? "bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20"
-                  : "text-slate-400 hover:text-white hover:bg-[#101b33]"
-                  }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Tab Content Panels */}
-        {activeTab === "overview" && <SiteOverviewTab site={site} />}
-        {activeTab === "guards" && (
-          <SiteGuardsTab
-            guards={site.guards}
-            siteName={site.name}
-            onSelectGuard={onSelectGuard}
-          />
-        )}
-        {activeTab === "qualifications" && (
-          <SiteQualificationsTab
-            site={site}
-            onViewOfficerDetails={onViewOfficerDetails}
-          />
-        )}
-        {activeTab === "incidents" && <SiteIncidentsTab site={site} />}
-        {activeTab === "standing-orders" && (
-          <SiteStandingOrdersTab site={site} />
-        )}
-        {activeTab === "contract" && <SiteContractTab contract={site.contract} />}
-      </div>
+      {activeTab === "overview" && <SiteOverviewTab site={site} />}
+      {activeTab === "guards" && (
+        <SiteGuardsTab guards={site.guards} siteName={site.name} onSelectGuard={onSelectGuard} />
+      )}
+      {activeTab === "qualifications" && (
+        <SiteQualificationsTab site={site} onViewOfficerDetails={onViewOfficerDetails} />
+      )}
+      {activeTab === "incidents" && <SiteIncidentsTab site={site} />}
+      {activeTab === "standing-orders" && <SiteStandingOrdersTab site={site} />}
+      {activeTab === "contract" && <SiteContractTab contract={site.contract} />}
     </ReusableModal>
   );
 };
 
 export default SiteDrillDownModal;
-
