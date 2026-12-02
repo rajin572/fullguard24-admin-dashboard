@@ -126,7 +126,7 @@ const RecordOperatingExpenseModal: React.FC<RecordOperatingExpenseModalProps> = 
             name="amountJmd"
             label={<span className="text-xs text-slate-300 font-medium">Amount (JMD)</span>}
             placeholder="e.g. 145000"
-            inputClassName="bg-slate-900 border-slate-700 text-white text-xs py-2 h-9"
+            inputClassName="bg-slate-900! border-slate-700! text-white! placeholder:text-slate-500! focus-visible:border-cyan-500/60!"
           />
 
           <FormInput
@@ -134,7 +134,7 @@ const RecordOperatingExpenseModal: React.FC<RecordOperatingExpenseModalProps> = 
             name="invoiceReceiptRef"
             label={<span className="text-xs text-slate-300 font-medium">Invoice / Receipt Ref</span>}
             placeholder="e.g. INV-2026-9921"
-            inputClassName="bg-slate-900 border-slate-700 text-white text-xs py-2 h-9"
+            inputClassName="bg-slate-900! border-slate-700! text-white! placeholder:text-slate-500! focus-visible:border-cyan-500/60!"
           />
         </div>
 
@@ -145,7 +145,7 @@ const RecordOperatingExpenseModal: React.FC<RecordOperatingExpenseModalProps> = 
             name="vendorPayee"
             label={<span className="text-xs text-slate-300 font-medium">Vendor / Payee</span>}
             placeholder="e.g. TotalEnergies Jamaica"
-            inputClassName="bg-slate-900 border-slate-700 text-white text-xs py-2 h-9"
+            inputClassName="bg-slate-900! border-slate-700! text-white! placeholder:text-slate-500! focus-visible:border-cyan-500/60!"
           />
 
           <FormSelect
