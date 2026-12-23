@@ -1,13 +1,15 @@
 export interface IPriorityAlert {
   _id: string;
   eventCode: string;
-  type: "RESIDENT SOS" | "GUARD PANIC" | "FAILED VIGILANCE" | "OVERDUE TOUR";
+  type: "RESIDENT SOS" | "INCIDENT";
+  incidentId?: number;
+  isClosed?: boolean;
+  assignedOfficer?: string;
   siteName: string;
   location: string;
   description: string;
-  status: "Responding" | "Assigned" | "Acknowledged" | "Active" | "Resolved";
+  status: string;
   timeAgo: string;
-  coordinates: { lat: number; lng: number };
   severity: "critical" | "high" | "warning";
 }
 
@@ -57,20 +59,6 @@ export interface IActiveIncidentDossier {
   auditLogs: IDispatchLogEntry[];
 }
 
-export interface ILiveOperationsData {
-  alerts: IPriorityAlert[];
-  activeIncident: IActiveIncidentDossier;
-  activeIncidentsCount: number;
-  coordinatesGrid: string;
-}
-
-export interface IGetLiveOperationsResponse {
-  success: boolean;
-  statusCode: number;
-  message: string;
-  data: ILiveOperationsData;
-}
-
 export interface ISignoffEmergencyRequest {
   eventId: string;
   voiceCheckCompleted: boolean;
@@ -83,9 +71,4 @@ export interface IAddDispatcherLogRequest {
   logMessage: string;
 }
 
-export interface IAssignResponderRequest {
-  incidentId: string;
-  responderId: string;
-  notes?: string;
-}
 

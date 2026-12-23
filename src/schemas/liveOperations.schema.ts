@@ -14,11 +14,16 @@ export const dispatcherLogSchema = z.object({
 
 export type DispatcherLogFormValues = z.infer<typeof dispatcherLogSchema>;
 
-export const assignResponderSchema = z.object({
-  incidentId: z.string().min(1, "Incident ID is required"),
-  responderId: z.string().min(1, "Responder ID is required"),
-  notes: z.string().optional(),
+export const assignGuardSchema = z.object({
+  guardId: z.string().min(1, "Select a guard"),
+  assignedUnit: z.string().trim().min(1, "Unit is required"),
+  assignedOfficer: z.string().trim().min(1, "Officer name is required"),
+  assignedOfficerNumber: z
+    .string()
+    .trim()
+    .min(1, "Officer phone is required")
+    .regex(/^\+?[\d\s-]{6,20}$/, "Enter a valid phone number"),
 });
 
-export type AssignResponderFormValues = z.infer<typeof assignResponderSchema>;
+export type AssignGuardFormValues = z.infer<typeof assignGuardSchema>;
 

@@ -9,7 +9,7 @@ import {
   IVerifyOtpRequest,
   IVerifyOtpResponse,
 } from "@/types";
-import { toFormData } from "@/utils/authSession";
+import { toFormData } from "@/utils/toFormData";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 

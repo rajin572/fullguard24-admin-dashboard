@@ -6,6 +6,7 @@ interface LiveOperationsHeaderProps {
   mapMode: "vector" | "satellite";
   setMapMode: (mode: "vector" | "satellite") => void;
   onSearchClick?: () => void;
+  showMapControls?: boolean;
 }
 
 const LiveOperationsHeader: React.FC<LiveOperationsHeaderProps> = ({
@@ -13,6 +14,7 @@ const LiveOperationsHeader: React.FC<LiveOperationsHeaderProps> = ({
   mapMode,
   setMapMode,
   onSearchClick,
+  showMapControls = true,
 }) => {
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-1">
@@ -35,28 +37,30 @@ const LiveOperationsHeader: React.FC<LiveOperationsHeaderProps> = ({
 
       <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
         {/* Map View Mode Switch */}
-        <div className="flex items-center p-0.5 bg-[#0b1426] border border-[#1f2e4d] rounded-lg">
-          <button
-            type="button"
-            onClick={() => setMapMode("vector")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${mapMode === "vector"
-              ? "bg-cyan-600 text-white shadow-sm"
-              : "text-slate-400 hover:text-white"
-              }`}
-          >
-            Vector Dark
-          </button>
-          <button
-            type="button"
-            onClick={() => setMapMode("satellite")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${mapMode === "satellite"
-              ? "bg-cyan-600 text-white shadow-sm"
-              : "text-slate-400 hover:text-white"
-              }`}
-          >
-            Satellite
-          </button>
-        </div>
+        {showMapControls && (
+          <div className="flex items-center p-0.5 bg-[#0b1426] border border-[#1f2e4d] rounded-lg">
+            <button
+              type="button"
+              onClick={() => setMapMode("vector")}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${mapMode === "vector"
+                ? "bg-cyan-600 text-white shadow-sm"
+                : "text-slate-400 hover:text-white"
+                }`}
+            >
+              Vector Dark
+            </button>
+            <button
+              type="button"
+              onClick={() => setMapMode("satellite")}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all ${mapMode === "satellite"
+                ? "bg-cyan-600 text-white shadow-sm"
+                : "text-slate-400 hover:text-white"
+                }`}
+            >
+              Satellite
+            </button>
+          </div>
+        )}
 
         {/* Search button */}
         <button

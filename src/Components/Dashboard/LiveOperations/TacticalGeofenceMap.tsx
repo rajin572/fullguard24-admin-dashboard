@@ -16,15 +16,7 @@ const TacticalGeofenceMap: React.FC<TacticalGeofenceMapProps> = ({
   const isSatellite = mapMode === "satellite";
 
   // Target callout label
-  const targetLabel = activeAlert
-    ? activeAlert.type === "RESIDENT SOS"
-      ? "Lot 204 • Mrs. Cynthia Forbes"
-      : activeAlert.type === "GUARD PANIC"
-      ? "Gate 2 Bravo • Commercial Desk"
-      : activeAlert.type === "FAILED VIGILANCE"
-      ? "Sector Checkpoint 3 • Marcus Sterling"
-      : "Marine Gate • Tour Delta"
-    : "Lot 204 • Mrs. Cynthia Forbes";
+  const targetLabel = activeAlert?.location ?? "";
 
   return (
     <div className="bg-[#081022] border border-[#18233c] rounded-xl flex flex-col h-full overflow-hidden shadow-xl relative min-h-[600px] lg:min-h-[720px]">
@@ -225,23 +217,28 @@ const TacticalGeofenceMap: React.FC<TacticalGeofenceMapProps> = ({
             </div>
 
             {/* Target Callout Card */}
-            <div className="mt-1 bg-red-950/95 border border-red-700 rounded-lg px-2.5 py-1 shadow-xl flex items-center gap-1.5 whitespace-nowrap">
+            <div
+              className="mt-1 bg-red-950/95 border border-red-700 rounded-lg px-2.5 py-1 shadow-xl flex items-center gap-1.5 whitespace-nowrap max-w-[300px]"
+              title={targetLabel}
+            >
               <Zap className="w-3.5 h-3.5 text-red-400 fill-red-400 shrink-0" />
-              <span className="text-xs font-bold text-white tracking-tight">
+              <span className="text-xs font-bold text-white tracking-tight truncate">
                 {targetLabel}
               </span>
             </div>
           </div>
 
-          {/* Assigned Responder Unit (Officer Jerome Sterling - 0.3km) */}
-          <div className="absolute left-[58%] top-[56%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-25 pointer-events-auto">
-            <div className="w-3.5 h-3.5 rounded-full bg-cyan-400 border-2 border-white shadow-md shadow-cyan-400/60 animate-pulse" />
-            <div className="mt-1 bg-[#0b2438]/95 border border-cyan-500/80 rounded-lg px-2.5 py-0.5 shadow-lg whitespace-nowrap">
-              <span className="text-[11px] font-bold text-cyan-300 font-mono">
-                Officer Jerome Sterling (0.3km)
-              </span>
+          {/* Assigned Responder Unit */}
+          {activeAlert?.assignedOfficer && (
+            <div className="absolute left-[58%] top-[56%] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center z-25 pointer-events-auto">
+              <div className="w-3.5 h-3.5 rounded-full bg-cyan-400 border-2 border-white shadow-md shadow-cyan-400/60 animate-pulse" />
+              <div className="mt-1 bg-[#0b2438]/95 border border-cyan-500/80 rounded-lg px-2.5 py-0.5 shadow-lg whitespace-nowrap">
+                <span className="text-[11px] font-bold text-cyan-300 font-mono">
+                  {activeAlert.assignedOfficer}
+                </span>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Gate 2 Post Marker */}
           <div className="absolute left-[64%] top-[65%] z-20 flex items-center gap-1">
@@ -269,16 +266,14 @@ const TacticalGeofenceMap: React.FC<TacticalGeofenceMapProps> = ({
             title="Guard On-Duty (Roving Alpha)"
           />
 
-          {/* Pink/Red Dot: Guard Panic */}
+          {/* Amber Dots: Incidents */}
           <div
-            className="absolute left-[29%] top-[39%] w-3 h-3 rounded-full bg-pink-500 border border-white shadow animate-pulse pointer-events-auto cursor-pointer"
-            title="Guard Panic (Commercial Kiosk)"
+            className="absolute left-[29%] top-[39%] w-3 h-3 rounded-full bg-amber-400 border border-white shadow animate-pulse pointer-events-auto cursor-pointer"
+            title="Incident (Commercial Kiosk)"
           />
-
-          {/* Amber Dot: Failed Vigilance */}
           <div
             className="absolute left-[44%] top-[58%] w-2.5 h-2.5 rounded-full bg-amber-400 border border-white shadow pointer-events-auto cursor-pointer"
-            title="Failed Vigilance (Sector 3)"
+            title="Incident (Sector 3)"
           />
         </div>
       </div>
@@ -300,13 +295,8 @@ const TacticalGeofenceMap: React.FC<TacticalGeofenceMapProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 text-[11px] text-slate-300">
-          <span className="w-2.5 h-2.5 rounded-full bg-pink-500 inline-block shadow-sm shadow-pink-500/50" />
-          <span>Guard Panic</span>
-        </div>
-
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-300">
           <span className="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block shadow-sm shadow-amber-400/50" />
-          <span>Failed Vigilance</span>
+          <span>Incident</span>
         </div>
       </div>
     </div>

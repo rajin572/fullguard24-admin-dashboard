@@ -34,3 +34,5 @@ export * from "./payrollStatutory.type";
 export * from "./operatorFinance.type";
 export * from "./systemAdministration.type";
 
+export * from "./incident.type";
+export * from "./guard.type";

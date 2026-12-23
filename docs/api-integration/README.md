@@ -1,12 +1,12 @@
 # API Integration Log
 
-One file per module. A module's file is created (or updated) as soon as any of its pages is wired to the real backend.
+One file per module. A module's file is created (or updated) as soon as any of its pages is wired to the real backend, or as soon as the user sets rules for that module. A module file's rules override the general design rules in AGENTS.md for that module.
 
 | Module | File | Status |
 |---|---|---|
 | Auth | [auth.md](auth.md) | ✅ Done. Contract-mock tested end to end; one manual login on the real backend pending |
 | Command Centre | — | ⏳ Not started (design-only, dummy data) |
-| Live Operations | — | ⏳ Not started (design-only, dummy data) |
+| Live Operations ("Incidents" in the backend) | [live-operations.md](live-operations/live-operations.md) | 🔶 **Incidents ✅ live and tested on the real backend** (list + status/search/paging, detail + timeline, assign guard, mark completed, guard list). SOS ⏳ still dummy, waiting for the SOS list endpoint. Backend bug: `counts` always 0 |
 | Sites & Fleet Scope | — | ⏳ Not started (design-only, dummy data) |
 | Guards & Personnel | — | ⏳ Not started (design-only, dummy data) |
 | Rosters & Duty Shifts | — | ⏳ Not started (design-only, dummy data) |
@@ -50,7 +50,7 @@ One file per module. A module's file is created (or updated) as soon as any of i
 
 ## Cross-module open items
 
-- [ ] **Commented-out stubs don't match the real backend.** The parked integration code in all 12 design-only modules assumes `/admin/...` paths (no `/v1`), JSON bodies, and a `statusCode` + `data.data`/`data.meta` envelope (33 type files). The real backend uses `/v1/...`, form-data, and `status_code` + top-level `meta`. The search param name is also inconsistent: `searchTerm` ×43 vs `searchParams` ×26, and AGENTS.md states both. → Re-check each module's stub against Postman before uncommenting it.
+- [ ] **Commented-out stubs don't match the real backend.** The parked integration code in all 12 design-only modules assumes `/admin/...` paths (no `/v1`), JSON bodies, and a `statusCode` + `data.data`/`data.meta` envelope (33 type files). The real backend uses `/v1/...`, form-data, and `status_code` + top-level `meta`. The search param name is also inconsistent: `searchTerm` ×43 vs `searchParams` ×26, and AGENTS.md states both. **The real backend uses `search`** (seen on the incident and guard lists, with `per_page` for page size). → Re-check each module's stub against Postman before uncommenting it.
 - [ ] **Unused API files** (nothing imports them): `amenity`, `dashboard`, `finance`, `governance`, `household`, `lot`, `maintenance`, `payroll`, `security`, `settings`, `verification`, `visitor` (`user` has 1 reference). Leftovers from an earlier template; delete once confirmed unneeded.
 - [ ] **Stale reference docs.** `PROJECT_GUIDE.md` still has content from an older project (`beyond_main_*` cookies, `pianofesta` persist key, Pro Users/Clients endpoints), and AGENTS.md §9 lists features that don't exist here. Only the auth sections have been corrected.
 - [ ] **`authSlice`** (persisted via redux-persist) is unused because tokens live in cookies. Left in place.

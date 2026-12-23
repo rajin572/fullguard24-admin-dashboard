@@ -1,37 +1,51 @@
 import {
-  IGetLiveOperationsResponse,
-  ISignoffEmergencyRequest,
   IAddDispatcherLogRequest,
-  IAssignResponderRequest,
+  IAssignGuardRequest,
+  IGetAdminIncidentsArgs,
+  IGetAdminIncidentsResponse,
+  IGetLiveIncidentResponse,
+  IMessageResponse,
+  ISignoffEmergencyRequest,
 } from "@/types";
+import { toFormData } from "@/utils/toFormData";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 
 const liveOperationsApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getLiveOperationsData: builder.query<IGetLiveOperationsResponse, void>({
-      query: () => ({
-        url: "/admin/live-operations",
-        method: "GET",
-      }),
-      providesTags: [tagTypes.liveOperations],
-    }),
-
-    getActiveAlerts: builder.query<IGetLiveOperationsResponse, { type?: string } | void>({
+    getAdminIncidents: builder.query<IGetAdminIncidentsResponse, IGetAdminIncidentsArgs>({
       query: (params) => ({
-        url: "/admin/live-operations/alerts",
+        url: "/v1/admin/incident",
         method: "GET",
-        params: params || {},
+        params,
       }),
       providesTags: [tagTypes.liveOperations],
     }),
 
-    getIncidentDossier: builder.query<IGetLiveOperationsResponse, string>({
-      query: (incidentId) => ({
-        url: `/admin/live-operations/incidents/${incidentId}`,
+    getIncidentDetail: builder.query<IGetLiveIncidentResponse, number>({
+      query: (id) => ({
+        url: `/v1/incident/${id}`,
         method: "GET",
       }),
-      providesTags: [tagTypes.liveOperations],
+      providesTags: (_result, _error, id) => [{ type: tagTypes.liveOperations, id }],
+    }),
+
+    assignIncidentGuard: builder.mutation<IMessageResponse, { params: { id: number }; body: IAssignGuardRequest }>({
+      query: (req) => ({
+        url: `/v1/admin/${req.params.id}/assign`,
+        method: "POST",
+        body: toFormData({ ...req.body, _method: "PUT" }),
+      }),
+      invalidatesTags: [tagTypes.liveOperations],
+    }),
+
+    resolveIncident: builder.mutation<IMessageResponse, { params: { id: number } }>({
+      query: (req) => ({
+        url: `/v1/incident/${req.params.id}/resolve`,
+        method: "POST",
+        body: toFormData({ _method: "PUT" }),
+      }),
+      invalidatesTags: [tagTypes.liveOperations],
     }),
 
     signoffEmergency: builder.mutation<void, { body: ISignoffEmergencyRequest }>({
@@ -51,26 +65,16 @@ const liveOperationsApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: [tagTypes.liveOperations],
     }),
-
-    assignResponder: builder.mutation<void, { body: IAssignResponderRequest }>({
-      query: (req) => ({
-        url: `/admin/live-operations/assign`,
-        method: "POST",
-        body: req.body,
-      }),
-      invalidatesTags: [tagTypes.liveOperations],
-    }),
   }),
 });
 
 export const {
-  useGetLiveOperationsDataQuery,
-  useGetActiveAlertsQuery,
-  useGetIncidentDossierQuery,
+  useGetAdminIncidentsQuery,
+  useGetIncidentDetailQuery,
+  useAssignIncidentGuardMutation,
+  useResolveIncidentMutation,
   useSignoffEmergencyMutation,
   useAddDispatcherLogMutation,
-  useAssignResponderMutation,
 } = liveOperationsApi;
 
 export default liveOperationsApi;
-
