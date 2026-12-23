@@ -1,76 +1,79 @@
+import {
+  IChangePasswordRequest,
+  IForgotPasswordRequest,
+  ILoginRequest,
+  ILoginResponse,
+  IMeResponse,
+  IMessageResponse,
+  IResetPasswordRequest,
+  IVerifyOtpRequest,
+  IVerifyOtpResponse,
+} from "@/types";
+import { toFormData } from "@/utils/authSession";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 
-const auth_url = "/auth";
+const auth_url = "/v1/auth";
 
 const authApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
-    login: build.mutation({
+    login: build.mutation<ILoginResponse, { body: ILoginRequest }>({
       query: (req) => ({
         url: `${auth_url}/login`,
         method: "POST",
-        body: req.body,
+        body: toFormData(req.body),
       }),
-      invalidatesTags: [tagTypes.auth],
     }),
-    forgetPassword: build.mutation({
-      query: (req) => {
-        return {
-          url: `${auth_url}/forgot-password-otpByEmail`,
-          method: "POST",
-          body: req.body,
-        };
-      },
-      invalidatesTags: [tagTypes.auth],
+    getMe: build.query<IMeResponse, void>({
+      query: () => ({
+        url: `${auth_url}/me`,
+        method: "GET",
+      }),
+      providesTags: [tagTypes.auth],
     }),
-    resendForgetOTP: build.mutation({
-      query: (req) => {
-        return {
-          url: `/otp/resend-email-otp`,
-          method: "PATCH",
-          body: req.body,
-        };
-      },
-      invalidatesTags: [tagTypes.auth],
+    logout: build.mutation<IMessageResponse, void>({
+      query: () => ({
+        url: `${auth_url}/logout`,
+        method: "POST",
+      }),
     }),
-    forgetOtpVerify: build.mutation({
-      query: (req) => {
-        return {
-          url: `${auth_url}/forgot-password-otp-match`,
-          method: "PATCH",
-          body: req.body,
-        };
-      },
-      invalidatesTags: [tagTypes.auth],
+    forgotPassword: build.mutation<IMessageResponse, { body: IForgotPasswordRequest }>({
+      query: (req) => ({
+        url: `${auth_url}/forgot-password`,
+        method: "POST",
+        body: toFormData(req.body),
+      }),
     }),
-    resetPassword: build.mutation({
-      query: (req) => {
-        return {
-          url: `${auth_url}/forgot-password-reset`,
-          method: "PATCH",
-          body: req.body,
-        };
-      },
-      invalidatesTags: [tagTypes.auth],
+    verifyOtp: build.mutation<IVerifyOtpResponse, { body: IVerifyOtpRequest }>({
+      query: (req) => ({
+        url: `${auth_url}/verify-otp`,
+        method: "POST",
+        body: toFormData(req.body),
+      }),
     }),
-    changePassword: build.mutation({
-      query: (req) => {
-        return {
-          url: `${auth_url}/change-password`,
-          method: "PATCH",
-          body: req.body,
-        };
-      },
-      invalidatesTags: [tagTypes.auth],
+    resetPassword: build.mutation<IMessageResponse, { body: IResetPasswordRequest }>({
+      query: (req) => ({
+        url: `${auth_url}/reset-password`,
+        method: "POST",
+        body: toFormData(req.body),
+      }),
+    }),
+    changePassword: build.mutation<IMessageResponse, { body: IChangePasswordRequest }>({
+      query: (req) => ({
+        url: `${auth_url}/change-password`,
+        method: "POST",
+        body: toFormData(req.body),
+      }),
     }),
   }),
 });
 
 export const {
   useLoginMutation,
-  useForgetPasswordMutation,
-  useResendForgetOTPMutation,
-  useForgetOtpVerifyMutation,
+  useGetMeQuery,
+  useLogoutMutation,
+  useForgotPasswordMutation,
+  useVerifyOtpMutation,
   useResetPasswordMutation,
   useChangePasswordMutation,
 } = authApi;

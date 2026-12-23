@@ -9,21 +9,11 @@ import { NavGroup } from "./nav-group";
 import { NavUser } from "./nav-user";
 import { adminRoutes } from "@/Routes/admin.route";
 import useUserData from "@/hooks/useUserData";
-import { IJwtPayload } from "@/types";
 import { Link } from "react-router-dom";
 import { Shield } from "lucide-react";
 
 export function AppSidebar() {
-  const liveUser = useUserData();
-
-  const userData: IJwtPayload = liveUser ?? {
-    userId: "1",
-    fullName: "Colin Sterling",
-    email: "colin.sterling@geminisecure.com",
-    role: "Super Admin",
-    phone: "+1 876 555-0100",
-    profileImage: null,
-  };
+  const { user } = useUserData();
 
   return (
     <Sidebar
@@ -61,7 +51,7 @@ export function AppSidebar() {
 
       {/* SIDEBAR FOOTER - PROFILE */}
       <SidebarFooter className="p-3 pt-2 border-t border-[#18233c]/60">
-        <NavUser user={userData} />
+        <NavUser user={user} />
       </SidebarFooter>
 
       <SidebarRail />

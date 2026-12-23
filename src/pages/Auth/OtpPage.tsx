@@ -1,25 +1,28 @@
-"use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import OTPInput from "react-otp-input";
 import { Link, useNavigate } from "react-router-dom";
-import Cookies from "js-cookie";
 import { toast } from "sonner";
 import AuthLayout from "@/Components/Shared/AuthLayout";
 import { Button } from "@/Components/ui/button";
 import { OTP_LENGTH, otpSchema } from "@/schemas/otp";
-// import { useForgetOtpVerifyMutation, useResendForgetOTPMutation } from "@/redux/features/auth/authApi";
-// import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { useForgotPasswordMutation, useVerifyOtpMutation } from "@/redux/features/auth/authApi";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { getForgotEmail, setResetToken } from "@/utils/authSession";
+import { IVerifyOtpResponse } from "@/types";
 
 const OTPVerify = () => {
   const router = useNavigate();
   const [otp, setOtp] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [forgottenEmail] = useState(getForgotEmail);
 
-  const forgottenEmail = JSON.parse(
-    Cookies.get("gemini_secure_admin_forgetEmail") || "null"
-  ) ?? "admin@dashboard.com";
+  const [verifyOtp] = useVerifyOtpMutation();
+  const [forgotPassword] = useForgotPasswordMutation();
 
-  // const [otpMatch] = useForgetOtpVerifyMutation();
-  // const [resendOtp] = useResendForgetOTPMutation();
+  useEffect(() => {
+    if (!forgottenEmail) router("/forgot-password", { replace: true });
+  }, [forgottenEmail, router]);
 
   const handleOTPSubmit = async () => {
     const parsed = otpSchema.safeParse({ otp });
@@ -27,39 +30,27 @@ const OTPVerify = () => {
       toast.error(parsed.error.issues[0].message);
       return;
     }
+    if (!forgottenEmail) return;
 
-    // const res = await tryCatchWrapper(
-    //   otpMatch,
-    //   { body: { otp: parsed.data.otp } },
-    //   { toastLoadingMessage: "Verifying OTP..." }
-    // );
-    // if (res?.statusCode === 200) {
-    //   Cookies.remove("gemini_secure_admin_forgetToken");
-    //   Cookies.remove("gemini_secure_admin_forgetEmail");
-    //   Cookies.set(
-    //     "gemini_secure_admin_forgetOtpMatchToken",
-    //     res.data,
-    //     {
-    //       path: "/",
-    //       expires: 1,
-    //     }
-    //   );
+    const res = (await tryCatchWrapper(
+      verifyOtp,
+      { body: { email: forgottenEmail, otp: parsed.data.otp, action: "reset_password" } },
+      { toastLoadingMessage: "Verifying OTP...", setLoading: setIsSubmitting }
+    )) as IVerifyOtpResponse;
+    if (!res?.success || !res.data?.reset_token) return;
 
+    setResetToken(res.data.reset_token);
     setOtp("");
     router("/update-password");
-    // }
   };
 
   const handleResendOtp = async () => {
-    // await tryCatchWrapper(
-    //   resendOtp,
-    //   {
-    //     body: {
-    //       purpose: "forget-password",
-    //     },
-    //   },
-    //   { toastLoadingMessage: "Resending OTP..." }
-    // );
+    if (!forgottenEmail || isResending) return;
+    await tryCatchWrapper(
+      forgotPassword,
+      { body: { email: forgottenEmail } },
+      { toastLoadingMessage: "Resending OTP...", setLoading: setIsResending }
+    );
   };
 
   return (
@@ -96,7 +87,7 @@ const OTPVerify = () => {
         </span>
       </p>
 
-      <Button onClick={handleOTPSubmit} variant="secondary" className="w-full mt-5 bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="button">
+      <Button onClick={handleOTPSubmit} disabled={isSubmitting} variant="secondary" className="w-full mt-5 bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="button">
         Verify OTP
       </Button>
 

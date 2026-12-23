@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react";
+import { useState } from "react";
+import { KeyRound, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import {
   DropdownMenu,
@@ -14,33 +15,31 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "../ui/sidebar";
-import { IJwtPayload } from "@/types";
-import Cookies from "js-cookie";
+import { IAuthUser } from "@/types";
 import { getImageUrl } from "@/helpers/config/envConfig";
-import { useNavigate } from "react-router-dom";
+import useLogout from "@/hooks/useLogout";
+import ChangePasswordModal from "./ChangePasswordModal";
 
-export function NavUser({ user }: { user: IJwtPayload | null }) {
-  const serverUrl = getImageUrl();
+export function NavUser({ user }: { user: IAuthUser | null }) {
   const { isMobile } = useSidebar();
-  const navigate = useNavigate();
+  const handleLogout = useLogout();
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
 
-  const fullName = user?.fullName || "Colin Sterling";
-  const role = user?.role || "Super Admin";
-  const email = user?.email || "colin.sterling@geminisecure.com";
+  const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(" ");
+  const role = user?.role?.name ?? "";
+  const email = user?.email ?? "";
+  const avatarSrc = user?.avatar
+    ? /^https?:\/\//.test(user.avatar)
+      ? user.avatar
+      : `${getImageUrl()}${user.avatar}`
+    : undefined;
 
-  const avatarFallback =
-    fullName
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2) || "CS";
-
-  const handleLogout = () => {
-    Cookies.remove("gemini_secure_admin_accessToken");
-    navigate("/sign-in", { replace: true });
-    window.location.reload();
-  };
+  const avatarFallback = fullName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
 
   return (
     <SidebarMenu>
@@ -52,12 +51,7 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
               className="h-auto p-2.5 rounded-xl border border-white/10 bg-[#0d162b] transition-colors hover:bg-white/5 data-[state=open]:bg-white/10 cursor-pointer w-full"
             >
               <Avatar className="size-9 rounded-full bg-[#032838] border border-[#0891b2]/40 text-[#00bcd4] shrink-0">
-                {user?.profileImage && (
-                  <AvatarImage
-                    src={serverUrl + user.profileImage}
-                    alt={fullName}
-                  />
-                )}
+                {avatarSrc && <AvatarImage src={avatarSrc} alt={fullName} />}
                 <AvatarFallback className="rounded-full bg-[#032838] text-[#00bcd4] font-bold text-xs">
                   {avatarFallback}
                 </AvatarFallback>
@@ -81,12 +75,7 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
             <DropdownMenuLabel className="p-1 font-normal">
               <div className="flex items-center gap-2.5 px-1 py-1 text-start text-sm">
                 <Avatar className="size-8 rounded-full bg-[#032838] border border-[#0891b2]/40 text-[#00bcd4] shrink-0">
-                  {user?.profileImage && (
-                    <AvatarImage
-                      src={serverUrl + user.profileImage}
-                      alt={fullName}
-                    />
-                  )}
+                  {avatarSrc && <AvatarImage src={avatarSrc} alt={fullName} />}
                   <AvatarFallback className="rounded-full bg-[#032838] text-[#00bcd4] font-bold text-xs">
                     {avatarFallback}
                   </AvatarFallback>
@@ -105,6 +94,14 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
             <DropdownMenuSeparator className="bg-white/10 my-1.5" />
 
             <DropdownMenuItem
+              className="cursor-pointer text-slate-200 hover:text-white hover:bg-white/5 rounded-lg px-2.5 py-2 flex items-center gap-2 text-sm font-medium transition-colors"
+              onClick={() => setIsChangePasswordOpen(true)}
+            >
+              <KeyRound className="size-4 text-[#00bcd4]" />
+              <span>Change password</span>
+            </DropdownMenuItem>
+
+            <DropdownMenuItem
               className="cursor-pointer text-[#e53935] hover:text-[#ef5350] hover:bg-[#e53935]/10 rounded-lg px-2.5 py-2 flex items-center gap-2 text-sm font-medium transition-colors"
               onClick={handleLogout}
             >
@@ -113,6 +110,10 @@ export function NavUser({ user }: { user: IJwtPayload | null }) {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <ChangePasswordModal
+          open={isChangePasswordOpen}
+          onClose={() => setIsChangePasswordOpen(false)}
+        />
       </SidebarMenuItem>
     </SidebarMenu>
   );

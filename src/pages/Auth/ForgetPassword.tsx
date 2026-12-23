@@ -1,14 +1,12 @@
-"use client";
 import AuthLayout from "@/Components/Shared/AuthLayout";
 import { Button } from "@/Components/ui/button";
 import { FormInput } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { FieldGroup } from "@/Components/ui/field";
-import useUserData from "@/hooks/useUserData";
-// import { useForgetPasswordMutation } from "@/redux/features/auth/authApi";
-// import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { useForgotPasswordMutation } from "@/redux/features/auth/authApi";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { getAccessToken, setForgotEmail } from "@/utils/authSession";
 import { zodResolver } from "@hookform/resolvers/zod";
-// import Cookies from "js-cookie";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { MdOutlineEmail } from "react-icons/md";
@@ -24,40 +22,22 @@ const ForgotPassword = () => {
     });
 
     const router = useNavigate();
-    const userExist = useUserData();
-    // const [forgetPassword] = useForgetPasswordMutation();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [forgotPassword] = useForgotPasswordMutation();
 
     useEffect(() => {
-        if (userExist?.role === "admin") {
-            router("/", { replace: true });
-        }
-    }, [router, userExist]);
+        if (getAccessToken()) router("/", { replace: true });
+    }, [router]);
 
-    const onFinish = async (_data: ForgetPasswordFormValues) => {
-        // const res = await tryCatchWrapper(
-        //     forgetPassword,
-        //     { body: _data },
-        //     {
-        //         toastLoadingMessage: "Sending OTP...",
-        //     }
-        // );
-        // if (res?.statusCode === 200) {
-        //     form.reset();
-        //     Cookies?.remove("gemini_secure_admin_forgetOtpMatchToken")
-        //     Cookies.set("gemini_secure_admin_forgetToken", res.data.forgetToken, {
-        //         path: "/",
-        //         expires: 1,
-        //     });
-        //     Cookies.set(
-        //         "gemini_secure_admin_forgetEmail",
-        //         JSON.stringify(_data.email),
-        //         {
-        //             path: "/",
-        //             expires: 1,
-        //         }
-        //     );
-        //     router("/forgot-password/otp-verify");
-        // }
+    const onFinish = async (data: ForgetPasswordFormValues) => {
+        const res = await tryCatchWrapper(
+            forgotPassword,
+            { body: data },
+            { toastLoadingMessage: "Sending OTP...", setLoading: setIsSubmitting }
+        );
+        if (!res?.success) return;
+
+        setForgotEmail(data.email);
         form.reset();
         router("/forgot-password/otp-verify");
     };
@@ -77,7 +57,7 @@ const ForgotPassword = () => {
                         placeholder="admin@dashboard.com"
                         inputClassName="bg-background-color! border-base-color/20!"
                     />
-                    <Button variant="secondary" className="w-full bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="submit">
+                    <Button variant="secondary" className="w-full bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="submit" disabled={isSubmitting}>
                         Send OTP Code
                     </Button>
                 </FieldGroup>

@@ -2,16 +2,16 @@ import AuthLayout from "@/Components/Shared/AuthLayout";
 import { Button } from "@/Components/ui/button";
 import { FormInput, FormPassword } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { FieldGroup } from "@/Components/ui/field";
-import useUserData from "@/hooks/useUserData";
-// import { useLoginMutation } from "@/redux/features/auth/authApi";
-// import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { useLoginMutation } from "@/redux/features/auth/authApi";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { clearResetFlow, getAccessToken, isAdminUser, setAuthTokens } from "@/utils/authSession";
+import { ILoginResponse } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
-// import Cookies from "js-cookie";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { MdOutlineEmail, MdPassword } from "react-icons/md";
 import { Link, useNavigate } from "react-router-dom";
-// import { toast } from "sonner";
+import { toast } from "sonner";
 import { signInSchema, SignInFormValues } from "@/schemas/signIn";
 
 const inputClassName = "bg-background-color! border-base-color/20!";
@@ -26,36 +26,30 @@ const SignIn = () => {
     });
 
     const router = useNavigate();
-
-    // const [login] = useLoginMutation();
-
-    const userExist = useUserData();
+    const [remember, setRemember] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [login] = useLoginMutation();
 
     useEffect(() => {
-        if (userExist?.role === "admin") {
-            router("/", { replace: true });
-        }
-    }, [router, userExist]);
+        if (getAccessToken()) router("/", { replace: true });
+    }, [router]);
 
-    const onFinish = async (_data: SignInFormValues) => {
-        // const res = await tryCatchWrapper(login, { body: _data }, { toastLoadingMessage: "Signing in..." });
-        // if (res?.statusCode === 200 && res?.data?.user?.role === "admin") {
-        //     Cookies.remove("gemini_secure_admin_forgetToken");
-        //     Cookies.remove("gemini_secure_admin_forgetEmail");
-        //     Cookies.remove("gemini_secure_admin_forgetOtpMatchToken");
-        //     Cookies.set("gemini_secure_admin_accessToken", res?.data?.accessToken, {
-        //         path: "/",
-        //         expires: 365,
-        //         secure: false,
-        //     });
-        //     form.reset();
-        //     router("/", { replace: true });
-        // } else if (res?.statusCode === 200 && res?.data?.user?.role !== "admin") {
-        //     form.reset();
-        //     toast.error("Access Denied", {
-        //         duration: 2000,
-        //     });
-        // }
+    const onFinish = async (data: SignInFormValues) => {
+        const res = (await tryCatchWrapper(
+            login,
+            { body: data },
+            { toastLoadingMessage: "Signing in...", setLoading: setIsSubmitting }
+        )) as ILoginResponse;
+        if (!res?.success) return;
+
+        if (!isAdminUser(res.data.user)) {
+            toast.dismiss();
+            toast.error("Access denied. Admin accounts only.");
+            return;
+        }
+
+        clearResetFlow();
+        setAuthTokens(res.data, remember);
         form.reset();
         router("/", { replace: true });
     };
@@ -87,7 +81,12 @@ const SignIn = () => {
 
                     <div className="flex items-center justify-between">
                         <label className="flex items-center gap-2 text-sm text-base-color/60 cursor-pointer">
-                            <input type="checkbox" className="accent-secondbase-color" />
+                            <input
+                                type="checkbox"
+                                className="accent-secondbase-color"
+                                checked={remember}
+                                onChange={(e) => setRemember(e.target.checked)}
+                            />
                             Remember me
                         </label>
                         <Link to="/forgot-password" className="text-sm text-secondbase-color font-semibold">
@@ -95,7 +94,7 @@ const SignIn = () => {
                         </Link>
                     </div>
 
-                    <Button variant="secondary" className="w-full bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="submit">
+                    <Button variant="secondary" className="w-full bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="submit" disabled={isSubmitting}>
                         Sign In
                     </Button>
                 </FieldGroup>

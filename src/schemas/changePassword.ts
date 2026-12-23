@@ -22,3 +22,20 @@ export const changePasswordSchema = z
   });
 
 export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
+
+export const updateOwnPasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current password is required"),
+    password: newPassword,
+    confirmPassword: z.string().min(1, "Please confirm your password"),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  })
+  .refine((values) => values.password !== values.currentPassword, {
+    message: "New password must differ from the current one",
+    path: ["password"],
+  });
+
+export type UpdateOwnPasswordFormValues = z.infer<typeof updateOwnPasswordSchema>;

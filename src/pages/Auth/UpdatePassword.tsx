@@ -1,14 +1,12 @@
-"use client";
 import AuthLayout from "@/Components/Shared/AuthLayout";
 import { Button } from "@/Components/ui/button";
 import { FormPassword } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { FieldGroup } from "@/Components/ui/field";
-import useUserData from "@/hooks/useUserData";
-// import { useResetPasswordMutation } from "@/redux/features/auth/authApi";
-// import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { useResetPasswordMutation } from "@/redux/features/auth/authApi";
+import tryCatchWrapper from "@/utils/tryCatchWrapper";
+import { clearResetFlow, getForgotEmail, getResetToken } from "@/utils/authSession";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Cookies from "js-cookie";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { MdPassword } from "react-icons/md";
@@ -25,34 +23,35 @@ const UpdatePassword = () => {
     });
 
     const router = useNavigate();
-    const userExist = useUserData();
-    // const [resetPassword] = useResetPasswordMutation();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [resetPassword] = useResetPasswordMutation();
+    const [email] = useState(getForgotEmail);
+    const [resetToken] = useState(getResetToken);
 
     useEffect(() => {
-        if (userExist?.role === "admin") {
-            router("/", { replace: true });
-        }
-    }, [router, userExist]);
+        if (!email || !resetToken) router("/forgot-password", { replace: true });
+    }, [email, resetToken, router]);
 
-    const onFinish = async (_data: ChangePasswordFormValues) => {
-        // const value = {
-        //     newPassword: _data.password,
-        //     confirmPassword: _data.confirmPassword,
-        // };
+    const onFinish = async (data: ChangePasswordFormValues) => {
+        if (!email || !resetToken) return;
 
-        // const res = await tryCatchWrapper(
-        //     resetPassword,
-        //     { body: value },
-        //     { toastLoadingMessage: "Resetting password..." }
-        // );
-        // if (res?.statusCode === 200) {
-        //     form.reset();
-        //     Cookies.remove("gemini_secure_admin_forgetOtpMatchToken");
-        //     router("/sign-in");
-        // }
+        const res = await tryCatchWrapper(
+            resetPassword,
+            {
+                body: {
+                    email,
+                    password: data.password,
+                    password_confirmation: data.confirmPassword,
+                    reset_token: resetToken,
+                },
+            },
+            { toastLoadingMessage: "Resetting password...", setLoading: setIsSubmitting }
+        );
+        if (!res?.success) return;
+
         form.reset();
-        Cookies.remove("gemini_secure_admin_forgetOtpMatchToken");
-        router("/sign-in");
+        clearResetFlow();
+        router("/sign-in", { replace: true });
     };
     return (
         <AuthLayout
@@ -78,7 +77,7 @@ const UpdatePassword = () => {
                         placeholder="Enter your password"
                         inputClassName="bg-background-color! border-base-color/20!"
                     />
-                    <Button variant="secondary" className="w-full bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="submit">
+                    <Button variant="secondary" className="w-full bg-secondbase-color! text-background-color! hover:bg-secondbase-color/85! font-semibold" type="submit" disabled={isSubmitting}>
                         Reset Password
                     </Button>
                 </FieldGroup>

@@ -1,22 +1,11 @@
-import { useSyncExternalStore } from "react";
-import Cookies from "js-cookie";
-import { decodedToken } from "../utils/jwt";
-import { IJwtPayload } from "../types";
+import { useGetMeQuery } from "@/redux/features/auth/authApi";
+import { getAccessToken } from "@/utils/authSession";
+import { IAuthUser } from "@/types";
 
-export const TOKEN_UPDATED_EVENT = "gemini_secure_admin_accessToken_updated";
-
-const subscribe = (callback: () => void) => {
-  window.addEventListener(TOKEN_UPDATED_EVENT, callback);
-  return () => window.removeEventListener(TOKEN_UPDATED_EVENT, callback);
-};
-
-const getSnapshot = () => Cookies.get("gemini_secure_admin_accessToken") ?? null;
-
-const useUserData = (): IJwtPayload | null => {
-  const token = useSyncExternalStore(subscribe, getSnapshot);
-
-  if (!token) return null;
-  return decodedToken(token) as IJwtPayload | null;
+const useUserData = () => {
+  const query = useGetMeQuery(undefined, { skip: !getAccessToken() });
+  const user: IAuthUser | null = query.data?.data ?? null;
+  return { ...query, user };
 };
 
 export default useUserData;

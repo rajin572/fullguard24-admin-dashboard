@@ -13,26 +13,16 @@ import ForgotPassword from "@/pages/Auth/ForgetPassword";
 import OTPVerify from "@/pages/Auth/OtpPage";
 import UpdatePassword from "@/pages/Auth/UpdatePassword";
 import NotFound from "@/Components/ui/CustomUi/NotFound/NotFound";
-// import useUserData from "@/hooks/useUserData";
 import ProtectedRoute from "./ProtectedRoute";
 
 // eslint-disable-next-line react-refresh/only-export-components
 function AuthRedirect() {
-  // const user = useUserData();
   const navigate = useNavigate();
 
   useEffect(() => {
-    // if (user && user.role === "admin") {
-    //   navigate(`/${user.role}/overview`, {
-    //     replace: true,
-    //   });
-    // } else {
-    //   navigate("/sign-in", { replace: true });
-    // }
     navigate("/admin/command-centre", { replace: true });
   }, [navigate]);
 
-  // Optionally display a loading indicator
   return <Loading />;
 }
 
@@ -66,7 +56,7 @@ const router: RouteObject[] = [
   {
     path: "/admin",
     element: (
-      <ProtectedRoute role="admin">
+      <ProtectedRoute>
         <DashboardLayout />
       </ProtectedRoute>
     ),
