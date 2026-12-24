@@ -27,10 +27,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.claude
-
-claude.md
-PROJECT_GUIDE.md
-CLAUDE.md
-AGENTS.md
-design-pic
