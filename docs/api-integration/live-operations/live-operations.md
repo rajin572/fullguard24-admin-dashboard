@@ -1,9 +1,9 @@
 # Live Operations & Dispatch: API Integration
 
-**Status:** 🔶 Incidents ✅ live (list, detail, assign guard, resolve, guard list, all tested on the real backend) · SOS ⏳ dummy (no endpoint yet) · **Last updated:** 2026-12-23
-**Source of truth for endpoints:** Postman collection "Gemini Secure" → `Incidents › Community/Admin`, `Incidents` and `Guards`. Screenshots in [`assets/live-operations/`](../assets/live-operations/).
+**Status:** ✅ Done: incidents and SOS both live and tested on the real backend (lists, details, assign/dispatch, resolve, guard list, Agora audio join) + real Leaflet/OpenStreetMap map · **Last updated:** 2026-12-24
+**Source of truth for endpoints:** Postman collection "Gemini Secure" → `Incidents › Community/Admin`, `Incidents`, `SOS` and `Guards`. Screenshots in [`assets/live-operations/`](../assets/live-operations/).
 
-> In the backend and Postman, this module's data is called **"Incidents"**. "Incident" APIs = Live Operations.
+> In the backend and Postman, this module's data is called **"Incidents"** and **"SOS" (panic alerts)**. Both feed the Priority Alert Queue.
 
 ---
 
@@ -26,33 +26,49 @@ These rules override the mockups in `design-pic/` for this module.
 
 | Page / screen | Route | File | APIs used | Status |
 |---|---|---|---|---|
-| Alert grid → detail layout | `/admin/live-operations` | `pages/LiveOperations/LiveOperationsPage.tsx` | incident list (polled every 30 s) | ✅ incidents · ⏳ SOS dummy |
-| Priority Alert Queue (grid / list, type tabs, status chips, search, pager) | same | `Components/Dashboard/LiveOperations/PriorityAlertQueue.tsx` | incident list | ✅ |
-| Incident → card mapping | — | `Components/Dashboard/LiveOperations/incidentAlert.ts` | — | ✅ |
-| Incident details (report, attachments, reporter, response unit, timeline) | same, right column | `Components/Dashboard/LiveOperations/IncidentDetailPanel.tsx` | incident detail | ✅ |
-| Assign / reassign guard modal | same | `Components/Dashboard/LiveOperations/AssignGuardModal.tsx` | guard list, assign guard | ✅ |
-| Mark as Completed confirm | same | `ConfirmModal` in the page | resolve incident | ✅ |
-| Tactical map (callout = alert location, responder label = assigned officer) | same, middle | `TacticalGeofenceMap.tsx` | — (no coordinates in the API) | ✅ data-driven labels |
-| SOS dossier, responders, dispatcher log, sign-off, direct call | same, right column (SOS only) | `ActiveIncidentDossier.tsx`, `AvailableRespondersList.tsx`, `DispatcherTacticalLog.tsx`, `EmergencySignoffModal.tsx`, `DirectCallModal.tsx` | none yet | ⏳ dummy (`mockData.ts` → `DUMMY_SOS_ALERTS`, `DUMMY_SOS_DOSSIER`) |
+| Alert grid → detail layout | `/admin/live-operations` | `pages/LiveOperations/LiveOperationsPage.tsx` | SOS list + incident list (overview + per tab, polled every 30 s) | ✅ |
+| Priority Alert Queue (grid / list, ALL·SOS·INCIDENT tabs, per-tab status chips, incident search, per-tab pager) | same | `Components/Dashboard/LiveOperations/PriorityAlertQueue.tsx` | — | ✅ |
+| API → card mapping | — | `Components/Dashboard/LiveOperations/alertMappers.ts` (`incidentToAlert`, `sosToAlert`) | — | ✅ |
+| Incident details | same, right column | `IncidentDetailPanel.tsx` | incident detail | ✅ |
+| SOS details (resident, GPS, live audio, response unit, timeline) | same, right column | `SosDetailPanel.tsx` | SOS detail, audio stream token | ✅ |
+| Live audio (Agora, listen-only) | inside SOS details | `hooks/useSosAudio.ts` | audio stream token + Agora | ✅ join verified (see §6) |
+| Assign guard (incident) / Dispatch patrol unit (SOS) modal | same | `AssignGuardModal.tsx` (`mode: "incident" \| "sos"`) | guard list, assign guard, dispatch SOS | ✅ |
+| Mark as Completed / Mark as Resolved confirm | same | `ConfirmModal` in the page | resolve incident, resolve SOS | ✅ |
+| Tactical map (Leaflet + OpenStreetMap, Esri satellite) | same, middle | `TacticalGeofenceMap.tsx` | SOS `latitude/longitude` from the queue | ✅ real map; incidents have no GPS (notice shown) |
+
+Removed (dummy-only, replaced by real data): `ActiveIncidentDossier`, `AvailableRespondersList`, `DispatcherTacticalLog`, `EmergencySignoffModal`, `DirectCallModal`, `mockData.ts`, their types and schemas.
 
 ---
 
 ## 2. Endpoints
 
-All paths are relative to `VITE_PUBLIC_SERVER_URL` (`.../api`). Auth on every row: `Authorization: Bearer <admin access token>`. Bodies are form-data (`utils/toFormData.ts`). Hooks: `redux/features/liveOperations/liveOperationsApi.ts` and `redux/features/guard/guardApi.ts`. Types: `types/incident.type.ts`, `types/guard.type.ts`, `ILaravelPage<T>` in `types/Auth.type.ts`.
+All paths are relative to `VITE_PUBLIC_SERVER_URL` (`.../api`). Auth on every row: `Authorization: Bearer <admin access token>`. Bodies are form-data (`utils/toFormData.ts`). Hooks: `redux/features/liveOperations/liveOperationsApi.ts`, `redux/features/guard/guardApi.ts`. Types: `types/incident.type.ts`, `types/sos.type.ts`, `types/guard.type.ts`, `ILaravelPage<T>` in `types/Auth.type.ts`.
+
+### Incidents
 
 | # | Hook | Method & URL (as sent) | Params / body | Status | Screenshot |
 |---|---|---|---|---|---|
-| 1 | `useGetAdminIncidentsQuery` | `GET /v1/admin/incident` | `page`, `per_page` (12), `status` (`pending` \| `in_progress` \| `completed`, omitted for All), `search` (omitted when empty); `community_id` supported in the type, not used by the UI | ✅ live | [01](../assets/live-operations/01-get-admin-incident-list.png) |
+| 1 | `useGetAdminIncidentsQuery` | `GET /v1/admin/incident` | `page`, `per_page` (12), `status` (`pending` \| `in_progress` \| `completed`, omitted for All), `search` | ✅ live | [01](../assets/live-operations/01-get-admin-incident-list.png) |
 | 2 | `useGetIncidentDetailQuery` | `GET /v1/incident/{id}` | — | ✅ live | [02](../assets/live-operations/02-get-incident-details.png) |
-| 3 | `useAssignIncidentGuardMutation` | `POST /v1/admin/{incidentId}/assign` | form-data: `guard_id`, `assigned_unit`, `assigned_officer`, `assigned_officer_number`, `_method=PUT` | ✅ live | [03](../assets/live-operations/03-assign-guard.png) |
+| 3 | `useAssignIncidentGuardMutation` | `POST /v1/admin/{incidentId}/assign` | `guard_id`, `assigned_unit`, `assigned_officer`, `assigned_officer_number`, `_method=PUT` | ✅ live | [03](../assets/live-operations/03-assign-guard.png) |
 | 4 | `useGetGuardsQuery` | `GET /v1/guard` | `per_page` (100 for the select), `search` | ✅ live | [04](../assets/live-operations/04-get-guard-list.png) |
-| 5 | `useResolveIncidentMutation` | `POST /v1/incident/{id}/resolve` | form-data: `_method=PUT` only (user decision: no body) | ✅ live | [05](../assets/live-operations/05-resolve-incident.png) |
-| 6 | — | get all SOS list | ? | ⏳ not received | — |
+| 5 | `useResolveIncidentMutation` | `POST /v1/incident/{id}/resolve` | `_method=PUT` only | ✅ live | [05](../assets/live-operations/05-resolve-incident.png) |
 
-Cache: the list provides `LiveOperations`; the detail provides `{LiveOperations, id}`; assign and resolve invalidate `LiveOperations`, so both the list and the open detail refetch. The guard list provides `Guard`.
+### SOS (panic alerts)
 
-### 2.1 Response shapes (sample data anonymised)
+| # | Hook | Method & URL (as sent) | Params / body | Status | Screenshot |
+|---|---|---|---|---|---|
+| 6 | `useGetPanicAlertsQuery` | `GET /v1/panic-alerts` | `page`, `per_page` (12), `status` (`active` \| `dispatched` \| `resolved` \| `cancelled`, omitted for All); `community_id` in the type, unused | ✅ live | [06](../assets/live-operations/06-get-sos-list.png) |
+| 7 | `useGetPanicAlertQuery` | `GET /v1/panic-alerts/{id}` | — | ✅ live | [07](../assets/live-operations/07-get-sos-details.png) |
+| 8 | `useLazyGetSosAudioTokenQuery` | `GET /v1/panic-alerts/{id}/audio-stream-token` | — (fetched fresh on every "Listen Live" and on token renewal) | ✅ live | [08](../assets/live-operations/08-get-sos-audio-stream-token.png) (token redacted) |
+| 9 | `useDispatchSosMutation` | `POST /v1/panic-alerts/{id}/dispatch` | `responding_officer`, `patrol_unit`, `patrol_phone`, `eta_minutes`, `_method=PUT` | ✅ live | [09](../assets/live-operations/09-dispatch-sos-patrol-unit.png) |
+| 10 | `useResolveSosMutation` | `POST /v1/panic-alerts/{id}/resolve` | `_method=PUT` only | ✅ live | [10](../assets/live-operations/10-resolve-sos.png) |
+
+Not used by the admin dashboard (resident/app side): `trigger sos`, `update telemetry`, `get currently active SOS`, `cancel SOS`.
+
+Cache: incidents use the `LiveOperations` tag, SOS the `Sos` tag, guards the `Guard` tag. Details are tagged `{type, id}`; each mutation invalidates its own tag, so the list and the open detail refetch.
+
+### 2.1 Incident response shapes (sample data anonymised)
 
 **1. Incident list:** `data.counts` for the tab badges + a Laravel paginator in `data.reports`:
 
@@ -144,84 +160,127 @@ Seen values: `classification`: Suspicious Person, Suspicious Vehicle, Street Lig
 }
 ```
 
-### 2.2 How the data maps to the UI (implemented)
+### 2.2 SOS response shapes (sample data anonymised)
 
-| UI | Source |
-|---|---|
-| Card badge / INCIDENT tab | every item of the incident list (`type: "INCIDENT"`) |
-| Card title | `classification` |
-| Card subtitle / map callout | `Lot {resident.lot_number} • {location_details}` |
-| Card description | `details` |
-| Card colour | `category`: `high`/`critical` → red, `medium`/`low` → amber |
-| Status | `status` → Pending / In Progress / Completed (completed = green, hides "Assign Guard") |
-| Time | `created_at` → "Just now", "x minutes ago", "Yesterday", "Dec 20, 2026" |
-| Status chips + counts | `status` query param; counts from `data.counts` (hidden while the API returns inconsistent counts, see §7) |
-| Queue item count | SOS dummy count + `reports.total` |
-| Header "Active Incidents" | SOS active + `counts.pending + counts.in_progress` (falls back to open incidents on the loaded page while counts are broken) |
-| Detail timeline | `logs[]` → `title`, `subtitle • actor name`, `occurred_at` |
-| Reporter | `user` (name, `tel:` phone, `mailto:` email) + `resident.lot_number` |
-| Response unit + map responder label | `assigned_officer`, `assigned_unit`, `assigned_officer_number` |
-| Attachments | `attachments[]` absolute URLs → thumbnails opening in a new tab |
+**6. SOS list:** a Laravel paginator directly in `data` (no `counts`):
+
+```json
+{
+  "success": true, "status_code": 200, "message": "Community panic alerts fetched successfully.",
+  "data": {
+    "current_page": 1,
+    "data": [
+      {
+        "id": 11, "alert_code": "SOS-QDR8CW", "community_id": 1, "resident_id": 19, "guard_id": null, "user_id": 36,
+        "lot_number": "23", "latitude": 23.8249165, "longitude": 90.3740605,
+        "status": "active",
+        "responding_officer": null, "patrol_unit": null, "patrol_phone": null, "eta_minutes": null,
+        "is_audio_streaming": true, "is_audio_muted": false, "audio_channel": "sos_channel_sos-qdr8cw",
+        "triggered_at": "2026-12-21T01:22:15.000000Z", "dispatched_at": null, "resolved_at": null, "cancelled_at": null,
+        "created_at": "…", "updated_at": "…",
+        "user": { "id": 36, "first_name": "<first>", "last_name": "<last>", "phone": "<phone>", "email": "<email>" },
+        "resident": { "id": 19, "user_id": 36, "community_id": 1, "lot_number": "23" }
+      }
+    ],
+    "from": 1, "last_page": 1, "per_page": 10, "to": 7, "total": 7, "path": "http://34.51.74.47/api/v1/panic-alerts", "links": [ … ]
+  }
+}
+```
+
+**7. SOS detail:** the same fields plus `community: { id, name }`. There's no `logs` array, so the UI builds the timeline from `triggered_at` / `dispatched_at` / `resolved_at` / `cancelled_at`.
+
+**8. Audio stream token:** `data: { alert_id, alert_code, app_id, channel_name, uid, token, role: "subscriber", is_audio_streaming, is_audio_muted }`.
+
+**9. Dispatch** and **10. Resolve:** `{ success, status_code, message }`.
+
+### 2.3 How the data maps to the UI
+
+| UI | Incident | SOS |
+|---|---|---|
+| Card badge | `INCIDENT` | `RESIDENT SOS` |
+| Card title | `classification` | resident name (`user.first_name last_name`), else `alert_code` |
+| Card subtitle | `Lot {resident.lot_number} • {location_details}` | `Lot {lot_number} • {alert_code}` |
+| Card description | `details` | `Responding: officer • unit • ETA n min`, or "Awaiting dispatch. Live audio available.", or "Cancelled/Resolved without dispatch." |
+| Card colour | `category` high/critical → red, else amber | `active` → red, `dispatched` → amber, closed → amber |
+| Status | Pending / In Progress / Completed | Active / Dispatched / Resolved / Cancelled |
+| Closed (green status, no action) | `completed` | `resolved`, `cancelled` |
+| Card action | Assign Guard → / Reassign Guard → | Dispatch Unit → / Update Dispatch → |
+| Time | `created_at` | `triggered_at` |
+| Map top bar | "No GPS coordinates for this report" | `latitude, longitude` → "23.8249° N, 90.3741° E" |
+| Map marker | none: "No GPS for this incident" notice, map shows all SOS | marker at `latitude/longitude` (selected = pulsing red + pinned label, open = red dot, closed = grey dot) |
+| Marker label | — | resident name, lot + code, `Responding: officer • unit` when dispatched |
+| Details timeline | `logs[]` | timestamps |
+| Header "Active Incidents" | `counts.pending + in_progress` (fallback: open items on page 1) | open (active + dispatched) SOS on page 1 |
 
 ---
 
 ## 3. How the flow works
 
-- **Queue:** the page loads `GET /v1/admin/incident?page&per_page=12[&status][&search]` and polls it every 30 s. Incidents are mapped to cards (`incidentToAlert`) and shown after the dummy SOS card. Type tabs (ALL / SOS / INCIDENT) filter on the client. Status chips, search (debounced, resets to page 1) and the pager drive the server params, and are shown on the ALL and INCIDENT tabs. Loading uses `SpinLoader`; an error shows "Retry".
-- **Open an alert:** the grid → left-list View Transition from rule 0.2. For an incident, the right column is `IncidentDetailPanel`, which calls `GET /v1/incident/{id}`; for the SOS card it's the old dummy dossier stack. The selected alert object is kept in state, so the details stay open even if a filter hides its card.
-- **Assign:** the card's "Assign Guard →" (or the panel's "Assign/Reassign Guard") opens `AssignGuardModal`. The guard select is filled from `GET /v1/guard?per_page=100`. Picking a guard auto-fills the officer name, and the phone when the guard has one. Zod requires guard, unit, officer name and phone. Submitting sends the assign request → toast → modal closes → list and detail refetch.
-- **Complete:** "Mark as Completed" → `ConfirmModal` (success variant) → resolve → list and detail refetch; the actions disappear for completed incidents.
-- **Back:** "All alerts" returns to the grid.
+- **Queue data:** two overview queries (page 1, 12 each, no filters) always run and poll every 30 s. They feed the **ALL** tab and the header count. The **SOS** and **INCIDENT** tabs run their own query with the tab's status, page (and search for incidents). When the tab args equal the overview args, RTK reuses the same cache entry, so no duplicate request. Switching tabs resets the incident search and the pages.
+- **ALL:** SOS cards first, then incidents; no filters or pager (use the tabs for those).
+- **Open an alert:** the grid → left-list View Transition (rule 0.2). Incidents open `IncidentDetailPanel`, SOS opens `SosDetailPanel`. Both are keyed by id, so switching alerts remounts them (and leaves any audio channel).
+- **Live audio (SOS, not closed, `is_audio_streaming`):** "Listen Live" → fresh token → `AgoraRTC.createClient({ mode: "live", role: "audience" })` → `join(app_id, channel_name, token, uid)` → every published audio track is subscribed and played. States: idle / connecting / listening ("Waiting for the resident's device…" until audio arrives, "Receiving audio…" once it does) / error (with "Try Again"). It also has local mute, "Stop Listening", token renewal on `token-privilege-will-expire`, and an auto-leave on unmount, alert switch or resolve.
+- **Map:** every SOS in the current queue with GPS gets a marker; clicking a marker opens that alert. When an SOS is selected the map flies to it (zoom 16). When an incident is selected (no GPS), a notice shows its text location and the map fits all SOS markers. Vector Dark = OpenStreetMap tiles darkened with a CSS filter; Satellite = Esri World Imagery. Polling doesn't move the map (the viewport only changes when the selection or the set of coordinates changes).
+- **Assign / dispatch:** one modal. Incident mode requires the guard and sends `guard_id`. SOS mode adds a required **ETA (minutes)**, and its guard picker is optional (it only fills in the officer name and phone, because the SOS dispatch body has no `guard_id`).
+- **Resolve:** a `ConfirmModal`, then resolve; the actions, the audio card and the card's action button disappear.
 
 ---
 
 ## 4. Technical decisions
 
-- **View Transitions API, no new dependency.** Browsers without support, and users with `prefers-reduced-motion`, get an instant switch. The timing lives in `src/index.css`.
-- **Laravel method spoofing:** both mutations are sent as `POST` with `_method=PUT`, because PHP doesn't parse multipart form-data on a real `PUT`. Assign was already like that in Postman; resolve was changed to match, and it works.
-- **Counts guard:** `data.counts` is only used when `counts.all >= reports.total`; otherwise the numbers are hidden. They come back automatically once the backend fixes them.
-- **Polling 30 s** (`pollingInterval`) keeps the dispatch queue live; `currentData` is used so polling doesn't flash the spinner.
-- `toFormData` moved from `utils/authSession.ts` to `utils/toFormData.ts` (now shared).
-- The old guessed endpoints (`/admin/live-operations…`, `getLiveOperationsData`, `getActiveAlerts`, `getIncidentDossier`, `assignResponder`) and their types/schema were deleted. `signoffEmergency` and `addDispatcherLog` stubs stay for the SOS part.
-- `IGetLiveIncidentResponse` is named that way because `security.type.ts` already exports `IGetIncidentDetailResponse`.
-- `IPriorityAlert` is now the queue's view model: `status: string`, plus `incidentId`, `isClosed` and `assignedOfficer`; dummy-only `coordinates` was removed.
+- **Agora Web SDK (`agora-rtc-sdk-ng` 4.24)**, official package by agora.io, loaded with a dynamic `import()` only when "Listen Live" is pressed. It builds as a separate 1.6 MB chunk, so the page itself stays light. `mode: "live"`, `role: "audience"` matches the backend's `role: "subscriber"` token (receive-only, never publishes the admin's mic). Log level is set to warnings.
+- **Laravel method spoofing:** all mutations are `POST` + `_method=PUT` (PHP can't parse multipart on a real `PUT`).
+- **Counts guard:** incident `counts` is only shown when `counts.all >= total` (the backend currently returns all zeros). SOS has no counts.
+- `AssignGuardModal` is keyed by mode because react-hook-form fixes the zod resolver at creation. Its `defaults` are memoised in the page so the reset effect doesn't fire on every render.
+- `alertMappers.ts` (renamed from `incidentAlert.ts`) holds both mappers and shared helpers (`personName`, `sosLot`, `gpsLabel`).
+- **View Transitions** for the grid ↔ list animation (no dependency; skipped with `prefers-reduced-motion`).
+- **Map: Leaflet 1.9 + react-leaflet 5**, no API key. Tiles: `tile.openstreetmap.org` (dark look via `invert + hue-rotate` on the tile pane only, so markers keep their colours) and Esri World Imagery for Satellite (OpenStreetMap has no satellite layer). Attribution stays visible, as both licences require. Markers are `L.divIcon` with Tailwind classes (no image assets). The map wrapper uses `isolate` so Leaflet's internal z-indexes (up to 1000) stay under dialogs. `minZoom 2` + `worldCopyJump` avoid empty space at world view.
+- **No geocoding of incident addresses:** sending residents' addresses to a public geocoder (e.g. Nominatim) would share personal data with a third party and is unreliable for these addresses (plus codes, free text). Incidents need GPS from the app instead (see §7).
 
 ---
 
 ## 5. Design changes done (against the concept)
 
-- 2026-12-23: Filter tabs cut to **ALL/SOS/INCIDENT**; legend and map dots merged into "Incident".
-- 2026-12-23: Page opens as an alert grid; details open on click with an animated grid → left-list transition; "All alerts" back button.
-- 2026-12-23 (integration): status chips + search + pager in the queue; incident cards say "Assign Guard →" (hidden when completed) and show a green status when completed. The right column is a new incident details panel shaped around the API: report, attachments, reporter, response unit + actions, activity timeline. The "Telemetry payload / mandatory workflow / responders ranked by distance" blocks are SOS-only because the incident API has no such data. The map callout is truncated to 300 px (full text on hover), and the responder label shows the real assigned officer or nothing.
+- 2026-12-23: tabs ALL/SOS/INCIDENT; grid-first with animated detail view; "All alerts" back button.
+- 2026-12-23: incident status chips, search, pager; incident details panel (report, attachments, reporter, response unit, timeline).
+- 2026-12-24: the static concept map drawing (fake streets, geofence ring, officer dots) was replaced by a real Leaflet map with real SOS positions, clickable markers, a no-GPS notice for incidents, and a legend for selected / open / closed SOS.
+- 2026-12-24: SOS status chips + pager on the SOS tab; ALL becomes an overview with no filters. A new SOS details panel shaped around the SOS API: resident (phone, email, GPS → Google Maps), live audio card, response unit, ETA, timeline from timestamps. The dispatch modal shares the incident's assign modal (+ ETA). The map top bar shows real GPS for SOS. Card actions read "Update Dispatch →" / "Reassign Guard →" once assigned.
 
 ---
 
-## 6. Verification done (real backend, 2026-12-23, logged in as the admin)
+## 6. Verification done (real backend, logged in as the admin)
 
-- List: `GET /v1/admin/incident?page=1&per_page=12` → 200, 12 incidents with pending / in_progress / completed rendered correctly.
-- `status=pending` → 6 items, all pending; `+ search=Vehicle` → 1 item (Suspicious Vehicle).
-- `page=2&per_page=10` → page 2 of 2 with 2 items, so paging works on the backend.
-- Detail of INC-12: location, community, priority, reporter (phone/email), report text, timeline "Ticket Created".
-- Assign on test incident **INC-12** (Guard 1, Unit 10, test phone): zod blocks empty unit/phone; submit → backend set status **in_progress**, added log "Patrol / Response Assigned", and the panel, card and map label updated.
-- Resolve on INC-12 with no body → status **completed**, log "Incident Resolved & Tested"; actions hidden; "Active Incidents" dropped by 1.
+**Incidents (2026-12-23):** list/filters/search/paging, detail, assign guard and resolve on test incident **INC-12** (now in_progress → completed on the dev backend). Details in the previous revision of this section: all passed.
+
+**SOS (2026-12-24):**
+- `GET /v1/panic-alerts?page=1&per_page=12` → 200, 11 alerts; ALL shows 11 SOS + 12 incidents = 23.
+- Status filter: active → 7, cancelled → 4, dispatched → 0, resolved → 0 (before the test), all → 11.
+- Detail of **SOS-QDR8CW (id 11)**: resident, lot, community, GPS, status, the "SOS Triggered" timeline; map top bar `23.8249° N, 90.3741° E`.
+- **Agora:** "Listen Live" fetched the token and **joined the channel successfully** (state CONNECTED, Agora stats endpoints 200). "Stop Listening" left it, and "Listen Live" again re-joined with a fresh token. No audio was received because no resident device is publishing on that channel (the SOS is from Dec 21).
+- **Dispatch** on SOS-QDR8CW (officer "Security Guard", Unit 1, test phone, ETA 12): zod blocks empty unit/ETA/officer/phone; submit → status **dispatched**, response unit + "ETA 12 min" shown, timeline "Patrol Dispatched".
+- **Resolve** on SOS-QDR8CW (no body) → status **resolved**, timeline "Resolved", audio card and actions hidden.
+- **Real map:** 11 SOS markers placed at their API coordinates; selecting SOS-S6LR9Y flew to 23.7628, 90.4338 (Dhaka) with a pinned label; clicking another marker opened SOS-2JC6R3; Satellite loaded Esri tiles with attribution; selecting INC-3 showed the no-GPS notice and fit all markers; the dispatch modal overlay covers the map.
+- Incident attachments: all 11 image URLs load (e.g. INC-3 Lot 143, 1320×990) and render as thumbnails.
 - No console errors; `tsc -b` clean; `vite build` OK.
-- **Side effect:** INC-12 (resident test report "rrr") is now assigned to Guard 1 and completed on the dev backend.
-- **Not tested:** pager UI with > 12 incidents (the backend only has 12; the param itself is verified); attachments thumbnails (INC-12 had none; other incidents have URLs).
+- **Side effect:** SOS-QDR8CW (test resident "evan 007") is now dispatched → resolved on the dev backend.
+- **Not tested:** actually hearing audio (needs a resident device streaming live); the pager UI (fewer than 12 items per list); guard select on the SOS form (same code as the incident form, which was verified). Browser automation couldn't send keystrokes to the maximized window, so the SOS form was filled through DOM input events (the same React `onChange` path).
 
 ---
 
 ## 7. Open items / needed from you or the backend
 
-- [ ] **SOS list endpoint** (#6): URL, params and response. The SOS tab and SOS details are still dummy.
-- [ ] **`data.counts` is always 0** (`all: 0` while `total: 12`). Backend bug: the UI hides the counts until they're consistent.
-- [ ] Postman still shows resolve as `PUT` with a create-incident body. The app sends `POST` + `_method=PUT` with no body and it works; the Postman example should be updated.
-- [ ] **Naming:** incident `category` = severity (low/medium/high), but Postman's resolve body used `category` for the type. Not used by the app anymore, just keep in mind.
-- [ ] `community_id` filter: does the admin need a community picker in Live Operations?
-- [ ] Guard list for the select is capped at `per_page=100`. If there will be more guards, a searchable select is needed.
-- [ ] Incidents have no coordinates, so the map stays illustrative. Does the backend plan lat/lng for incidents and SOS?
-- [ ] Should opening an alert be reflected in the URL (e.g. `?alert=<id>`) so it can be shared or survive a reload?
-
-Resolved: assign URL `{id}` = incident id ✅ · assign uses `POST` + `_method=PUT` ✅ · resolve needs no body ✅ · search param is `search` ✅ · assign sets status to `in_progress` ✅.
+- [ ] **Real audio test:** trigger an SOS from the resident app on a device, then press "Listen Live" here. Also confirm with the mobile team that the app publishes as a **host in a live-broadcast channel** (or a communication channel interoperable with it). The web listener joins as `live` + `audience`.
+- [ ] **Incidents have no GPS:** ask the backend/app to store `latitude/longitude` when a resident reports an incident, so incidents can be pinned like SOS.
+- [ ] **SOS test coordinates are partly fake:** 3 alerts at 37.7858, -122.4064 (the iOS simulator default, San Francisco), one at 65.0, -111.3 (Canada) and one at -88.1, -11.1 (Antarctica). The map shows them exactly where the API says.
+- [ ] **Tile usage for production:** `tile.openstreetmap.org` is fine for development and light use, but its usage policy discourages heavy production traffic. For production, consider a tile provider (e.g. MapTiler, Stadia, Thunderforest; usually a free tier + key) or self-hosted tiles.
+- [ ] Guards/patrols have no live location in the API, so they can't be shown on the map yet.
+- [ ] SOS dispatch has no `guard_id`: should the backend accept one so an SOS is linked to a guard record like incidents are?
+- [ ] SOS list has no `search` and no `counts`; the header SOS count is from page 1 only.
+- [ ] Incident `data.counts` is always 0 (backend bug, UI hides it).
+- [ ] Postman shows the resolve calls as real `PUT`; the app's `POST` + `_method=PUT` works. Update Postman.
+- [ ] Should "Cancel SOS" be an admin action too? (Not wired; it looks resident-side.)
+- [ ] Guard select is capped at 100 guards; a searchable select is needed if there are more.
+- [ ] Should the open alert be kept in the URL (`?alert=…`) for sharing/reload?
 
 ---
 
@@ -231,3 +290,6 @@ Resolved: assign URL `{id}` = incident id ✅ · assign uses `POST` + `_method=P
 - **2026-12-23**: User (after talking with UX): the current design is only a concept; our design will change or update based on our API and data. The list (queue) comes first as a grid; clicking an item moves it to the left with animation and shows the middle (map) and right (details). User asked to record this as the Live Operations integration rule → §0.
 - **2026-12-23**: User shared 5 Postman screenshots (admin incident list, incident details, assign guard, guard list, completed/resolve incident) to keep in the docs for later. Clarified that **"incident" = Live Operations**. Screenshots saved in `assets/live-operations/`; endpoints and responses documented in §2. The user's own working notes stay in `incident-api.md` (repo root, untracked). The 6th item (SOS list) hasn't been received yet.
 - **2026-12-23**: User: "the incident part of live-operations is ready, integrate its API." Decisions asked: resolve body → **no body** (Mark as Completed only); testing → **user logs in, the incident APIs are tested live, and assign/resolve run on one test incident**. Integrated list/detail/assign/guard list/resolve; tested on INC-12. The user's docs were moved into `docs/api-integration/live-operations/`, so the screenshot links now point at `../assets/live-operations/`.
+- **2026-12-24**: User: "integrate the SOS API" (Postman screenshots: SOS list, details, audio stream token, assign patrol unit, resolve; notes in `sos-api.md`, which stays untracked because its samples contain personal data). Asked where to test mutations → user chose **SOS-QDR8CW (id 11): dispatch, then resolve**. Agora tested "properly" as requested: the token and channel join are verified; actual audio needs a live resident stream.
+- **2026-12-24**: User asked how the map works and why every location looks the same. Answer: it's a static concept drawing; only the labels change. Recorded in §7.
+- **2026-12-24**: User: "make a real map with Leaflet + OpenStreetMap". Done: real SOS positions, Esri for Satellite, no geocoding of incident addresses (privacy), fake map decorations removed.

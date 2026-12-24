@@ -6,7 +6,7 @@ import SpinLoader from "@/Components/ui/CustomUi/SpinLoader";
 import { formatLastActive } from "@/utils/activityTime";
 import { formetDateAndTime } from "@/utils/dateFormet";
 import { cn } from "@/lib/utils";
-import { INCIDENT_STATUS_LABEL, incidentLocation } from "./incidentAlert";
+import { INCIDENT_STATUS_LABEL, incidentLocation, personName } from "./alertMappers";
 
 interface IncidentDetailPanelProps {
   incidentId: number;
@@ -22,9 +22,6 @@ const statusClassName: Record<string, string> = {
 
 const sectionTitle = "text-[10px] font-bold text-slate-400 uppercase tracking-wider";
 const card = "bg-[#070e1e] border border-[#18233c] rounded-lg p-3";
-
-const fullName = (person?: { first_name: string; last_name: string } | null) =>
-  [person?.first_name, person?.last_name].filter(Boolean).join(" ");
 
 const IncidentDetailPanel: React.FC<IncidentDetailPanelProps> = ({ incidentId, onAssignGuard, onResolve }) => {
   const { data, isFetching, isError, refetch } = useGetIncidentDetailQuery(incidentId);
@@ -49,7 +46,7 @@ const IncidentDetailPanel: React.FC<IncidentDetailPanelProps> = ({ incidentId, o
 
   const isCompleted = incident.status === "completed";
   const isHighPriority = ["high", "critical"].includes(incident.category?.toLowerCase());
-  const reporterName = fullName(incident.user) || "Unknown reporter";
+  const reporterName = personName(incident.user) || "Unknown reporter";
   const hasAssignment = !!(incident.assigned_officer || incident.assigned_unit || incident.guard_id);
 
   return (
@@ -211,7 +208,7 @@ const IncidentDetailPanel: React.FC<IncidentDetailPanelProps> = ({ incidentId, o
                 </div>
                 {(log.subtitle || log.actor) && (
                   <p className="text-[11px] text-slate-400 mt-0.5">
-                    {[log.subtitle, fullName(log.actor)].filter(Boolean).join(" • ")}
+                    {[log.subtitle, personName(log.actor)].filter(Boolean).join(" • ")}
                   </p>
                 )}
               </div>

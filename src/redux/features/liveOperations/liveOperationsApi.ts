@@ -1,11 +1,14 @@
 import {
-  IAddDispatcherLogRequest,
   IAssignGuardRequest,
+  IDispatchSosRequest,
   IGetAdminIncidentsArgs,
   IGetAdminIncidentsResponse,
   IGetLiveIncidentResponse,
+  IGetPanicAlertResponse,
+  IGetPanicAlertsArgs,
+  IGetPanicAlertsResponse,
+  IGetSosAudioTokenResponse,
   IMessageResponse,
-  ISignoffEmergencyRequest,
 } from "@/types";
 import { toFormData } from "@/utils/toFormData";
 import { baseApi } from "../../api/baseApi";
@@ -48,22 +51,47 @@ const liveOperationsApi = baseApi.injectEndpoints({
       invalidatesTags: [tagTypes.liveOperations],
     }),
 
-    signoffEmergency: builder.mutation<void, { body: ISignoffEmergencyRequest }>({
-      query: (req) => ({
-        url: `/admin/live-operations/signoff`,
-        method: "POST",
-        body: req.body,
+    getPanicAlerts: builder.query<IGetPanicAlertsResponse, IGetPanicAlertsArgs>({
+      query: (params) => ({
+        url: "/v1/panic-alerts",
+        method: "GET",
+        params,
       }),
-      invalidatesTags: [tagTypes.liveOperations],
+      providesTags: [tagTypes.sos],
     }),
 
-    addDispatcherLog: builder.mutation<void, { body: IAddDispatcherLogRequest }>({
-      query: (req) => ({
-        url: `/admin/live-operations/logs`,
-        method: "POST",
-        body: req.body,
+    getPanicAlert: builder.query<IGetPanicAlertResponse, number>({
+      query: (id) => ({
+        url: `/v1/panic-alerts/${id}`,
+        method: "GET",
       }),
-      invalidatesTags: [tagTypes.liveOperations],
+      providesTags: (_result, _error, id) => [{ type: tagTypes.sos, id }],
+    }),
+
+    getSosAudioToken: builder.query<IGetSosAudioTokenResponse, number>({
+      query: (id) => ({
+        url: `/v1/panic-alerts/${id}/audio-stream-token`,
+        method: "GET",
+      }),
+      keepUnusedDataFor: 0,
+    }),
+
+    dispatchSos: builder.mutation<IMessageResponse, { params: { id: number }; body: IDispatchSosRequest }>({
+      query: (req) => ({
+        url: `/v1/panic-alerts/${req.params.id}/dispatch`,
+        method: "POST",
+        body: toFormData({ ...req.body, _method: "PUT" }),
+      }),
+      invalidatesTags: [tagTypes.sos],
+    }),
+
+    resolveSos: builder.mutation<IMessageResponse, { params: { id: number } }>({
+      query: (req) => ({
+        url: `/v1/panic-alerts/${req.params.id}/resolve`,
+        method: "POST",
+        body: toFormData({ _method: "PUT" }),
+      }),
+      invalidatesTags: [tagTypes.sos],
     }),
   }),
 });
@@ -73,8 +101,11 @@ export const {
   useGetIncidentDetailQuery,
   useAssignIncidentGuardMutation,
   useResolveIncidentMutation,
-  useSignoffEmergencyMutation,
-  useAddDispatcherLogMutation,
+  useGetPanicAlertsQuery,
+  useGetPanicAlertQuery,
+  useLazyGetSosAudioTokenQuery,
+  useDispatchSosMutation,
+  useResolveSosMutation,
 } = liveOperationsApi;
 
 export default liveOperationsApi;

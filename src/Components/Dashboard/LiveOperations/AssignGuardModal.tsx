@@ -1,21 +1,28 @@
 import React, { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Resolver, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ShieldCheck } from "lucide-react";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormInput, FormSelect, SelectItem } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { Button } from "@/Components/ui/button";
-import { IGuard, IIncident } from "@/types";
+import { IGuard } from "@/types";
 import { useGetGuardsQuery } from "@/redux/features/guard/guardApi";
-import { useAssignIncidentGuardMutation } from "@/redux/features/liveOperations/liveOperationsApi";
-import tryCatchWrapper from "@/utils/tryCatchWrapper";
-import { assignGuardSchema, AssignGuardFormValues } from "@/schemas/liveOperations.schema";
+import {
+  assignGuardSchema,
+  AssignGuardFormValues,
+  dispatchSosSchema,
+} from "@/schemas/liveOperations.schema";
 
 interface AssignGuardModalProps {
   open: boolean;
   onClose: () => void;
-  incident: IIncident | null;
+  mode: "incident" | "sos";
+  title: string;
+  subtitle: string;
+  defaults: AssignGuardFormValues;
+  submitLabel: string;
+  onSubmit: (values: AssignGuardFormValues) => Promise<boolean>;
 }
 
 const fieldClassName = "!bg-[#070e1e] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg";
@@ -24,9 +31,18 @@ const labelClassName = "text-[11px] font-bold text-slate-300 uppercase tracking-
 const guardName = (guard: IGuard) =>
   guard.name || [guard.user?.first_name, guard.user?.last_name].filter(Boolean).join(" ") || `Guard #${guard.id}`;
 
-const AssignGuardModal: React.FC<AssignGuardModalProps> = ({ open, onClose, incident }) => {
+const AssignGuardModal: React.FC<AssignGuardModalProps> = ({
+  open,
+  onClose,
+  mode,
+  title,
+  subtitle,
+  defaults,
+  submitLabel,
+  onSubmit,
+}) => {
+  const isSos = mode === "sos";
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [assignGuard] = useAssignIncidentGuardMutation();
   const { data: guardsData, isFetching: isGuardsLoading } = useGetGuardsQuery(
     { per_page: 100 },
     { skip: !open }
@@ -34,19 +50,13 @@ const AssignGuardModal: React.FC<AssignGuardModalProps> = ({ open, onClose, inci
   const guards = guardsData?.data?.data ?? [];
 
   const form = useForm<AssignGuardFormValues>({
-    resolver: zodResolver(assignGuardSchema),
-    defaultValues: { guardId: "", assignedUnit: "", assignedOfficer: "", assignedOfficerNumber: "" },
+    resolver: zodResolver(isSos ? dispatchSosSchema : assignGuardSchema) as Resolver<AssignGuardFormValues>,
+    defaultValues: defaults,
   });
 
   useEffect(() => {
-    if (!open || !incident) return;
-    form.reset({
-      guardId: incident.guard_id ? String(incident.guard_id) : "",
-      assignedUnit: incident.assigned_unit ?? "",
-      assignedOfficer: incident.assigned_officer ?? "",
-      assignedOfficerNumber: incident.assigned_officer_number ?? "",
-    });
-  }, [open, incident, form]);
+    if (open) form.reset(defaults);
+  }, [open, defaults, form]);
 
   useEffect(() => {
     const subscription = form.watch((values, { name, type }) => {
@@ -62,22 +72,19 @@ const AssignGuardModal: React.FC<AssignGuardModalProps> = ({ open, onClose, inci
   }, [form, guards]);
 
   const handleSubmit = async (values: AssignGuardFormValues) => {
-    if (!incident) return;
-    const res = await tryCatchWrapper(
-      assignGuard,
-      {
-        params: { id: incident.id },
-        body: {
-          guard_id: Number(values.guardId),
-          assigned_unit: values.assignedUnit,
-          assigned_officer: values.assignedOfficer,
-          assigned_officer_number: values.assignedOfficerNumber,
-        },
-      },
-      { toastLoadingMessage: "Assigning guard...", setLoading: setIsSubmitting }
-    );
-    if (res?.success) onClose();
+    setIsSubmitting(true);
+    const done = await onSubmit(values);
+    setIsSubmitting(false);
+    if (done) onClose();
   };
+
+  const guardPlaceholder = isGuardsLoading
+    ? "Loading guards..."
+    : !guards.length
+      ? "No guards found"
+      : isSos
+        ? "Pick a guard to fill in the officer (optional)"
+        : "Select a guard";
 
   return (
     <ReusableModal
@@ -92,10 +99,8 @@ const AssignGuardModal: React.FC<AssignGuardModalProps> = ({ open, onClose, inci
             <ShieldCheck className="w-5 h-5 text-cyan-400" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white tracking-tight">Assign Guard</h2>
-            <p className="text-xs text-slate-400 mt-0.5 font-normal">
-              {incident ? `INC-${incident.id} • ${incident.classification}` : ""}
-            </p>
+            <h2 className="text-base font-bold text-white tracking-tight">{title}</h2>
+            <p className="text-xs text-slate-400 mt-0.5 font-normal">{subtitle}</p>
           </div>
         </div>
       }
@@ -106,7 +111,7 @@ const AssignGuardModal: React.FC<AssignGuardModalProps> = ({ open, onClose, inci
           <FormSelect
             control={form.control}
             name="guardId"
-            placeholder={isGuardsLoading ? "Loading guards..." : guards.length ? "Select a guard" : "No guards found"}
+            placeholder={guardPlaceholder}
             disabled={isGuardsLoading || guards.length === 0}
             triggerClassName={fieldClassName}
           >
@@ -119,9 +124,22 @@ const AssignGuardModal: React.FC<AssignGuardModalProps> = ({ open, onClose, inci
           </FormSelect>
         </div>
 
-        <div>
-          <label className={labelClassName}>Unit</label>
-          <FormInput control={form.control} name="assignedUnit" placeholder="e.g. Unit 10" inputClassName={fieldClassName} />
+        <div className={isSos ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : undefined}>
+          <div>
+            <label className={labelClassName}>Unit</label>
+            <FormInput control={form.control} name="assignedUnit" placeholder="e.g. Unit 10" inputClassName={fieldClassName} />
+          </div>
+          {isSos && (
+            <div>
+              <label className={labelClassName}>ETA (minutes)</label>
+              <FormInput
+                control={form.control}
+                name="etaMinutes"
+                placeholder="e.g. 12"
+                inputClassName={`${fieldClassName} font-mono`}
+              />
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -153,7 +171,7 @@ const AssignGuardModal: React.FC<AssignGuardModalProps> = ({ open, onClose, inci
             disabled={isSubmitting}
             className="h-9 px-5 text-xs font-semibold rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white shadow-md shadow-cyan-950/40"
           >
-            {incident?.guard_id ? "Reassign Guard" : "Assign Guard"}
+            {submitLabel}
           </Button>
         </div>
       </ReuseableForm>

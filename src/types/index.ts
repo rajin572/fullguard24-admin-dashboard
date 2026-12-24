@@ -36,3 +36,4 @@ export * from "./systemAdministration.type";
 
 export * from "./incident.type";
 export * from "./guard.type";
+export * from "./sos.type";
