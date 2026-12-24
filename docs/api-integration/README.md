@@ -7,9 +7,9 @@ One file per module. A module's file is created (or updated) as soon as any of i
 | Auth | [auth.md](auth.md) | ✅ Done. Contract-mock tested end to end; one manual login on the real backend pending |
 | Command Centre | — | ⏳ Not started (design-only, dummy data) |
 | Live Operations (backend: Incidents + SOS/panic alerts) | [live-operations.md](live-operations/live-operations.md) | ✅ **Incidents and SOS live and tested on the real backend** (lists with filters/paging, details, assign guard / dispatch patrol, resolve, guard list, Agora live-audio join, real Leaflet/OpenStreetMap map with SOS GPS). Open: real audio test with a resident device, GPS for incidents, backend `counts` bug |
-| Sites & Fleet Scope | — | ⏳ Not started (design-only, dummy data) |
-| Guards & Personnel | — | ⏳ Not started (design-only, dummy data) |
-| Rosters & Duty Shifts | — | ⏳ Not started (design-only, dummy data) |
+| Sites & Fleet Scope (backend: Communities + Standing Orders) | [sites-fleet.md](Sites%20%26%20Fleet%20Scope/sites-fleet.md) | ✅ **Communities, incidents tab and standing orders on the real API.** Tested live except add and delete community. Waiting on: fixes to the community guard API, more fields on the community list |
+| Guards & Personnel | [guards-personnel.md](Guards%20%26%20Personnel/guards-personnel.md) | ✅ **List, search, details, edit and device update live.** Enrol wired, not run live. ⏳ Community assignment wired but blocked by two backend errors; qualifications and performance have no API |
+| Rosters & Duty Shifts | [rosters-duty-shifts.md](Rosters%20%26%20Duty%20Shifts/rosters-duty-shifts.md) | 🎨 Design done for all screens, dummy data. API not wired yet |
 | Security & Vigilance | — | ⏳ Not started (design-only, dummy data) |
 | Clients & Communities | — | ⏳ Not started (design-only, dummy data) |
 | Contracts & Invoicing | — | ⏳ Not started (design-only, dummy data) |
@@ -41,7 +41,7 @@ One file per module. A module's file is created (or updated) as soon as any of i
 |---|---|
 | Base URL | `VITE_PUBLIC_SERVER_URL` = `http://34.51.74.47/api`; every path starts with `/v1/...` |
 | Image URL | `VITE_PUBLIC_IMAGE_URL` = `http://34.51.74.47` (avatars currently come back as absolute URLs) |
-| Request body | **form-data** for every request, never JSON (`toFormData()` in `src/utils/toFormData.ts`) |
+| Request body | **form-data** for every request, never JSON (`toFormData()` in `src/utils/toFormData.ts`). Arrays are sent as `phases[]`, lists of objects as `boundary_polygon[0][lat]` |
 | Headers | `Accept: application/json`; protected routes `Authorization: Bearer <access_token>` (added by `baseApi`) |
 | Success envelope | `{ success, status_code, message, data, meta? }` (`status_code`, **not** `statusCode`) |
 | Validation error (422) | `{ message, errors: { field: ["..."] } }` |

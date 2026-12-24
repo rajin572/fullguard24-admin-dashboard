@@ -1,191 +1,165 @@
 import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { UserCheck, AlertTriangle } from "lucide-react";
-import { toast } from "sonner";
-import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
+import { addDays, format, parseISO } from "date-fns";
+import { Calendar } from "lucide-react";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
-import {
-  FormInput,
-  FormSelect,
-  SelectItem,
-} from "@/Components/ui/CustomUi/ReuseForm/Form";
-import { Button } from "@/Components/ui/button";
+import { FormCheckbox, FormInput, FormSelect, FormTextarea, SelectItem } from "@/Components/ui/CustomUi/ReuseForm/Form";
+import { SF_BTN_CYAN_OUTLINE } from "@/Components/Dashboard/SitesFleet/sitesFleetStyles";
 import { reassignShiftSchema, ReassignShiftFormValues } from "@/schemas/rostersShifts.schema";
-import { IRosterShiftItem } from "@/types";
+import { getShiftDates } from "@/utils/shiftDates";
+import { IRosterGuard, IRosterShiftItem } from "@/types";
+import { DUMMY_ROSTER_GUARDS } from "./mockData";
+import { findConflict, guardLabel, reassignText } from "./rosterChecks";
+import { RS_CHECKBOX, RS_FIELD, RS_INPUT, RS_SELECT, RS_TEXTAREA } from "./rosterStyles";
+import { RosterFacts, RosterLabel, RosterModal, RosterNotice } from "./shared/RosterUi";
 // import { useReassignShiftMutation } from "@/redux/features/rostersShifts/rostersShiftsApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
 interface ReassignShiftModalProps {
-  open: boolean;
+  shift: IRosterShiftItem;
+  currentGuard: IRosterGuard;
   onClose: () => void;
-  shift: IRosterShiftItem | null;
-  isFill?: boolean;
-  onSuccess?: (newOfficer: string) => void;
 }
 
-const ReassignShiftModal: React.FC<ReassignShiftModalProps> = ({
-  open,
-  onClose,
-  shift,
-  isFill = false,
-  onSuccess,
-}) => {
-  // Verified mutation hook prepared for real API
-  // TODO: wire to useReassignShiftMutation once the endpoint exists.
-  /*
-  const [reassignShiftTrigger] = useReassignShiftMutation();
-  */
+const REASONS = ["Approved leave", "Sick", "Fatigue or rest", "Missed check-in", "Other"];
 
-  const form = useForm<ReassignShiftFormValues>({
-    resolver: zodResolver(reassignShiftSchema),
+const ReassignShiftModal: React.FC<ReassignShiftModalProps> = ({ shift, currentGuard, onClose }) => {
+  // const [reassignShift] = useReassignShiftMutation();
+
+  const form = useForm<ReassignShiftFormValues & { currentGuard: string }>({
+    resolver: zodResolver(reassignShiftSchema.extend({ currentGuard: reassignShiftSchema.shape.reason })),
     defaultValues: {
-      newOfficerName: "Officer Delroy Barrett",
-      reason: isFill
-        ? "Emergency relief dispatched to unfilled perimeter post"
-        : "Fatigue mitigation rotation protocol",
+      currentGuard: guardLabel(currentGuard),
+      newGuardId: "",
+      applyTo: "shift",
+      reason: "",
+      note: "",
+      notifyGuards: true,
     },
   });
+  const [newGuardId, applyTo] = form.watch(["newGuardId", "applyTo"]);
 
-  const handleSubmit = async (values: ReassignShiftFormValues) => {
+  const day = parseISO(shift.date);
+  // Roster weeks run Saturday to Friday.
+  const weekEnd = addDays(day, 6 - ((day.getDay() + 1) % 7));
+  const dates = getShiftDates(day, applyTo === "week" ? weekEnd : day);
+  const newGuard = DUMMY_ROSTER_GUARDS.find((guard) => guard._id === newGuardId);
+  const conflict = newGuard ? findConflict(newGuard, shift.post, dates, shift.shiftType) : null;
+
+  const handleReassign = async () => {
+    // TODO: wire to useReassignShiftMutation once the endpoint exists (take the form `values`).
     /*
     const res = await tryCatchWrapper(
-      reassignShiftTrigger,
-      { body: { shiftId: shift?._id ?? "", ...values } },
-      { toastLoadingMessage: "Updating duty assignment...", toastSuccessMessage: "Shift reassigned successfully!" }
+      reassignShift,
+      { body: { shiftId: shift._id, ...values } },
+      { toastLoadingMessage: "Reassigning shift..." }
     );
-    if (res?.success) {
-      onClose();
-    }
+    if (!res?.success) return;
     */
-
-    toast.success(
-      isFill
-        ? `Post ${shift?.post} filled by ${values.newOfficerName}`
-        : `Shift reassigned to ${values.newOfficerName}`
-    );
-    if (onSuccess) onSuccess(values.newOfficerName);
     onClose();
   };
 
-  if (!shift) return null;
-
   return (
-    <ReusableModal
-      open={open}
-      onOpenChange={(isOpen) => !isOpen && onClose()}
-      maxWidth="max-w-lg sm:max-w-lg"
-      className="bg-[#070e1e] border border-[#18233c] text-white p-0 gap-0 overflow-hidden"
-      bodyClassName="p-6 overflow-y-auto max-h-[85vh]"
-      title={
-        <div className="flex items-center gap-3.5 pt-4 px-6">
-          <div
-            className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 shadow-sm ${
-              isFill
-                ? "bg-red-950/70 border-red-800 text-red-400"
-                : "bg-cyan-950/70 border-cyan-800 text-cyan-400"
-            }`}
-          >
-            {isFill ? (
-              <AlertTriangle className="w-5 h-5 text-red-400 stroke-[2.2]" />
-            ) : (
-              <UserCheck className="w-5 h-5 text-cyan-400 stroke-[2.2]" />
-            )}
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-white tracking-tight">
-              {isFill ? "Fill Unassigned Duty Post" : "Reassign Shift Post"}
-            </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              {shift.post} • {shift.site}
-            </p>
-          </div>
-        </div>
-      }
+    <RosterModal
+      icon={Calendar}
+      title="Reassign Post"
+      description="Move this shift to another officer. Both guards are notified on publish"
+      onClose={onClose}
+      onSubmit={form.handleSubmit(handleReassign)}
+      submitClassName={SF_BTN_CYAN_OUTLINE}
+      submitLabel="Confirm Reassignment"
     >
-      <ReuseableForm<ReassignShiftFormValues>
-        form={form}
-        onSubmit={handleSubmit}
-        className="space-y-4 pt-1"
-      >
-        {/* Post Info Box */}
-        <div className="bg-[#0b1329] border border-[#18233c] rounded-xl p-3.5 space-y-1.5 text-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-slate-400">Current Assignment:</span>
-            <span
-              className={`font-semibold ${
-                shift.isUnfilled ? "text-red-400 font-bold" : "text-white"
-              }`}
-            >
-              {shift.officerName}
-            </span>
-          </div>
+      <ReuseableForm form={form} onSubmit={handleReassign} className="space-y-3">
+        <RosterFacts
+          items={[
+            { label: "Site & Post", value: `${shift.post.site} · ${shift.post.name}` },
+            { label: "Post Type", value: shift.post.postType },
+            { label: "Shift", value: shift.shiftType },
+          ]}
+        />
 
-          <div className="flex items-center justify-between">
-            <span className="text-slate-400">Shift Type & Hours:</span>
-            <span className="text-cyan-400 font-mono font-medium">
-              {shift.shiftHours} ({shift.shiftType})
-            </span>
-          </div>
-        </div>
-
-        {/* Form Inputs */}
-        <div className="space-y-3">
-          <div>
-            <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
-              Select Replacement / Reserve Officer *
-            </label>
-            <FormSelect
-              control={form.control}
-              name="newOfficerName"
-              placeholder="Select available officer"
-              triggerClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg"
-            >
-              <SelectItem value="Officer Delroy Barrett">Officer Delroy Barrett (Available Reserve)</SelectItem>
-              <SelectItem value="Officer Sean Higgins">Officer Sean Higgins (Off-Duty Volunteer)</SelectItem>
-              <SelectItem value="Officer Marcus Bennett">Officer Marcus Bennett (Patrol Division)</SelectItem>
-              <SelectItem value="Officer Christopher Powell">Officer Christopher Powell (Standby)</SelectItem>
-            </FormSelect>
-          </div>
-
-          <div>
-            <label className="text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1">
-              Reassignment Justification Note
-            </label>
-            <FormInput
-              control={form.control}
-              name="reason"
-              placeholder="e.g. Fatigue mitigation or emergency fill"
-              inputClassName="!bg-[#070e1e] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg"
-            />
-          </div>
-        </div>
-
-        {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#18233c]">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            className="bg-[#10192e] hover:bg-[#182747] border-[#1f2e4d] text-slate-200 hover:text-white text-xs h-9 px-4 rounded-lg"
+        <div className="grid grid-cols-1 items-start gap-x-3.5 gap-y-3 sm:grid-cols-2">
+          <FormInput
+            control={form.control}
+            name="currentGuard"
+            disabled
+            className={RS_FIELD}
+            label={<RosterLabel text="Currently Assigned" />}
+            inputClassName={`${RS_INPUT} disabled:opacity-100`}
+          />
+          <FormSelect
+            control={form.control}
+            name="newGuardId"
+            className={RS_FIELD}
+            label={<RosterLabel text="New Officer" required />}
+            placeholder="Select officer"
+            triggerClassName={RS_SELECT}
           >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            className={`${
-              isFill
-                ? "bg-red-600 hover:bg-red-500 text-white"
-                : "bg-[#00b4d8] hover:bg-[#0096c7] text-[#070e1e]"
-            } font-bold text-xs h-9 px-5 rounded-lg shadow-sm`}
+            {DUMMY_ROSTER_GUARDS.filter((guard) => guard._id !== currentGuard._id).map((guard) => (
+              <SelectItem key={guard._id} value={guard._id}>
+                {guardLabel(guard)}
+              </SelectItem>
+            ))}
+          </FormSelect>
+          <FormSelect
+            control={form.control}
+            name="applyTo"
+            className={RS_FIELD}
+            label={<RosterLabel text="Apply To" required />}
+            triggerClassName={RS_SELECT}
           >
-            {isFill ? "Fill Post Now" : "Confirm Reassignment"}
-          </Button>
+            <SelectItem value="shift">This shift only ({format(day, "EEE, MMM d")})</SelectItem>
+            <SelectItem value="week">Rest of the week (to {format(weekEnd, "EEE, MMM d")})</SelectItem>
+          </FormSelect>
+          <FormSelect
+            control={form.control}
+            name="reason"
+            className={RS_FIELD}
+            label={<RosterLabel text="Reason" required />}
+            placeholder="Select reason"
+            triggerClassName={RS_SELECT}
+          >
+            {REASONS.map((reason) => (
+              <SelectItem key={reason} value={reason}>
+                {reason}
+              </SelectItem>
+            ))}
+          </FormSelect>
         </div>
+
+        <FormTextarea
+          control={form.control}
+          name="note"
+          className={RS_FIELD}
+          label={<RosterLabel text="Note to Guards (Optional)" />}
+          placeholder="e.g. Officer Campbell is on approved leave. Officer Blake covers Main Gate 1 tonight."
+          inputClassName={`${RS_TEXTAREA} min-h-[58px]!`}
+        />
+
+        {newGuard && (
+          <RosterNotice
+            tone={conflict ? "error" : "success"}
+            title={conflict ? "Officer Not Available" : "Availability Check Passed"}
+          >
+            {conflict ?? reassignText(newGuard, dates)}
+          </RosterNotice>
+        )}
+
+        <FormCheckbox
+          control={form.control}
+          name="notifyGuards"
+          className="gap-2"
+          label={
+            <span className="text-[13px] font-normal text-slate-300">
+              Notify both guards in the Guard App when this roster is published
+            </span>
+          }
+          checkboxClassName={RS_CHECKBOX}
+        />
       </ReuseableForm>
-    </ReusableModal>
+    </RosterModal>
   );
 };
 
 export default ReassignShiftModal;
-

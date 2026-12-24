@@ -1,7 +1,7 @@
 import React from "react";
-import { UseFormReturn } from "react-hook-form";
+import { useFieldArray, UseFormReturn } from "react-hook-form";
 import { format } from "date-fns";
-import { CalendarDays, Check, CircleCheck } from "lucide-react";
+import { CalendarDays, CircleCheck, Plus, X } from "lucide-react";
 import {
   FormBase,
   FormDatePicker,
@@ -9,19 +9,22 @@ import {
   FormSelect,
 } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { SelectItem } from "@/Components/ui/select";
-import { AddSiteCommunityFormValues } from "@/schemas/sitesFleet.schema";
+import { Button } from "@/Components/ui/button";
+import { CommunityFormValues } from "@/schemas/sitesFleet.schema";
+import BoundaryMap from "../shared/BoundaryMap";
+import GuardAssignmentFields from "../shared/GuardAssignmentFields";
+import TagInput from "../shared/TagInput";
 import {
-  ANTI_SLEEP_RATE_OPTIONS,
+  ANTI_SLEEP_TIME_OPTIONS,
+  antiSleepLabel,
   COMMUNITY_CLASSIFICATION_OPTIONS,
-  DEPLOYMENT_FEATURE_OPTIONS,
-  FIELD_SUPERVISOR_OPTIONS,
-  HEAD_OF_SECURITY_OPTIONS,
   JAMAICA_PARISH_OPTIONS,
   POST_ARMING_OPTIONS,
   SUBSCRIPTION_TIER_OPTIONS,
-} from "../mockData";
+} from "../sitesFleetOptions";
 import {
   SF_BADGE_CYAN,
+  SF_BTN_PRIMARY,
   SF_PANEL,
   SF_WIZARD_INPUT,
   SF_WIZARD_LABEL,
@@ -29,7 +32,7 @@ import {
 } from "../sitesFleetStyles";
 import { cn } from "@/lib/utils";
 
-type WizardForm = UseFormReturn<AddSiteCommunityFormValues>;
+type WizardForm = UseFormReturn<CommunityFormValues>;
 
 interface StepProps {
   form: WizardForm;
@@ -47,9 +50,10 @@ const Label: React.FC<{ text: string; required?: boolean }> = ({ text, required 
 
 const FIELD = "gap-1.5";
 
-const SelectOptions: React.FC<{ options: string[] }> = ({ options }) => (
+/** `current` keeps a saved value selectable when it isn't one of our options. */
+const SelectOptions: React.FC<{ options: string[]; current?: string }> = ({ options, current }) => (
   <>
-    {options.map((opt) => (
+    {(current && !options.includes(current) ? [current, ...options] : options).map((opt) => (
       <SelectItem key={opt} value={opt}>
         {opt}
       </SelectItem>
@@ -68,7 +72,7 @@ export const StepBasicIdentity: React.FC<StepProps> = ({ form }) => (
         name="communityName"
         className={FIELD}
         label={<Label text="Community / Estate Name" required />}
-        placeholder="e,g, Phoenix Park Village 1"
+        placeholder="e.g. Palm Grove Village 1"
         inputClassName={SF_WIZARD_INPUT}
       />
       <FormInput
@@ -76,26 +80,18 @@ export const StepBasicIdentity: React.FC<StepProps> = ({ form }) => (
         name="legalEntityName"
         className={FIELD}
         label={<Label text="Client Legal Entity Name" required />}
-        placeholder="e,g, Phoenix Park Village 1 Executive Ltd"
-        inputClassName={SF_WIZARD_INPUT}
-      />
-      <FormInput
-        control={form.control}
-        name="siteIdentifier"
-        className={FIELD}
-        label={<Label text="Unique Site Identifier (ID)" required />}
-        placeholder="e,g, site ppv3"
+        placeholder="e.g. Palm Grove Village 1 Executive Ltd"
         inputClassName={SF_WIZARD_INPUT}
       />
       <FormSelect
         control={form.control}
         name="classification"
         className={FIELD}
-        label={<Label text="Community Classification / Type" />}
+        label={<Label text="Community Classification / Type" required />}
         placeholder="Select classification"
         triggerClassName={SF_WIZARD_SELECT}
       >
-        <SelectOptions options={COMMUNITY_CLASSIFICATION_OPTIONS} />
+        <SelectOptions options={COMMUNITY_CLASSIFICATION_OPTIONS} current={form.getValues("classification")} />
       </FormSelect>
       <FormSelect
         control={form.control}
@@ -105,35 +101,31 @@ export const StepBasicIdentity: React.FC<StepProps> = ({ form }) => (
         placeholder="Select parish"
         triggerClassName={SF_WIZARD_SELECT}
       >
-        <SelectOptions options={JAMAICA_PARISH_OPTIONS} />
+        <SelectOptions options={JAMAICA_PARISH_OPTIONS} current={form.getValues("parish")} />
       </FormSelect>
       <FormInput
         control={form.control}
         name="city"
         className={FIELD}
         label={<Label text="City / Town / Locality" />}
-        placeholder="e,g, Spanish Town"
+        placeholder="e.g. Spanish Town"
         inputClassName={SF_WIZARD_INPUT}
       />
-    </div>
-
-    <FormInput
-      control={form.control}
-      name="streetAddress"
-      className={cn(FIELD, "pt-1")}
-      label={<Label text="Physical Street Address" required />}
-      placeholder="e,g, Phoenix Park Village 1 Main Road"
-      inputClassName={SF_WIZARD_INPUT}
-    />
-
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3.5 gap-y-3 pt-2 items-start">
+      <FormInput
+        control={form.control}
+        name="streetAddress"
+        className={FIELD}
+        label={<Label text="Physical Street Address" required />}
+        placeholder="e.g. Palm Grove Village 1 Main Road"
+        inputClassName={SF_WIZARD_INPUT}
+      />
       <FormInput
         control={form.control}
         name="officialEmail"
         type="email"
         className={FIELD}
         label={<Label text="Community Official Email" required />}
-        placeholder="e,g, example@gmail.com"
+        placeholder="e.g. example@gmail.com"
         inputClassName={SF_WIZARD_INPUT}
       />
       <FormInput
@@ -155,72 +147,49 @@ export const StepBasicIdentity: React.FC<StepProps> = ({ form }) => (
 export const StepSiteDetails: React.FC<StepProps> = ({ form }) => (
   <div className="space-y-3.5">
     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3.5 gap-y-3 items-start">
+      <FormBase
+        control={form.control}
+        name="phases"
+        className={FIELD}
+        label={<Label text="Input Phases" required />}
+      >
+        {({ value, onChange, id }) => (
+          <TagInput id={id} value={value} onChange={onChange} placeholder="Type a phase and press Enter" />
+        )}
+      </FormBase>
       <FormInput
         control={form.control}
         name="totalLots"
         className={FIELD}
-        label={<Label text="Total Lots / Residential Units" required />}
-        placeholder="e,g, 120"
-        inputClassName={SF_WIZARD_INPUT}
-      />
-      <FormInput
-        control={form.control}
-        name="activeGatehouses"
-        className={FIELD}
-        label={<Label text="Active Gatehouses / Barriers" required />}
-        placeholder="e,g, 2"
+        label={<Label text="Total Lots / Residential Units (Maximum)" required />}
+        placeholder="e.g. 250"
         inputClassName={SF_WIZARD_INPUT}
       />
     </div>
 
-    <FormInput
+    <FormBase
       control={form.control}
-      name="gatehouseDesignations"
+      name="activeGatehouses"
       className={FIELD}
-      label={<Label text="Gatehouse Designations & Channel Breakdown" />}
-      placeholder="e,g, Gate 1 (Main Resident & Visitor), Gate 2 (Commercial / Contractor)"
-      inputClassName={SF_WIZARD_INPUT}
-    />
+      label={<Label text="Active Gatehouses / Barriers" required />}
+    >
+      {({ value, onChange, id }) => (
+        <TagInput
+          id={id}
+          value={value}
+          onChange={onChange}
+          placeholder="Type a gate and press Enter, e.g. Gate 1: Avenue Gate"
+        />
+      )}
+    </FormBase>
 
     <FormBase
       control={form.control}
-      name="deploymentFeatures"
-      className="gap-2"
-      label={<Label text="Gatehouse Designations & Channel Breakdown" />}
+      name="boundary"
+      className={FIELD}
+      label={<Label text="Community Boundary" required />}
     >
-      {({ value, onChange }) => {
-        const selected: string[] = value ?? [];
-        const toggle = (feature: string) =>
-          onChange(
-            selected.includes(feature)
-              ? selected.filter((f) => f !== feature)
-              : [...selected, feature]
-          );
-        return (
-          <div className="flex flex-wrap gap-2">
-            {DEPLOYMENT_FEATURE_OPTIONS.map((feature) => {
-              const isOn = selected.includes(feature);
-              return (
-                <button
-                  key={feature}
-                  type="button"
-                  onClick={() => toggle(feature)}
-                  aria-pressed={isOn}
-                  className={cn(
-                    "inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-sm border transition-colors",
-                    isOn
-                      ? "bg-[#063849] border-[#006d83] text-[#00bbd4]"
-                      : "bg-[#272727] border-[#434343] text-slate-200 hover:border-[#5a5a5a]"
-                  )}
-                >
-                  <Check className="w-3 h-3" />
-                  {feature}
-                </button>
-              );
-            })}
-          </div>
-        );
-      }}
+      {({ value, onChange }) => <BoundaryMap value={value} onChange={onChange} />}
     </FormBase>
   </div>
 );
@@ -228,14 +197,22 @@ export const StepSiteDetails: React.FC<StepProps> = ({ form }) => (
 // ---------------------------------------------------------------------
 // Step 3: Admin Account
 // ---------------------------------------------------------------------
-export const StepAdminAccount: React.FC<StepProps> = ({ form }) => (
+export const StepAdminAccount: React.FC<StepProps & { isEdit: boolean }> = ({ form, isEdit }) => (
   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3.5 gap-y-3 items-start">
     <FormInput
       control={form.control}
-      name="adminFullName"
+      name="adminFirstName"
       className={FIELD}
-      label={<Label text="Administrator Full Name" required />}
-      placeholder="e,g, Jhon Doe"
+      label={<Label text="Administrator First Name" required />}
+      placeholder="e.g. John"
+      inputClassName={SF_WIZARD_INPUT}
+    />
+    <FormInput
+      control={form.control}
+      name="adminLastName"
+      className={FIELD}
+      label={<Label text="Administrator Last Name" required />}
+      placeholder="e.g. Doe"
       inputClassName={SF_WIZARD_INPUT}
     />
     <FormInput
@@ -243,7 +220,8 @@ export const StepAdminAccount: React.FC<StepProps> = ({ form }) => (
       name="adminEmail"
       type="email"
       className={FIELD}
-      label={<Label text="Administrator Email Address" required />}
+      label={<Label text={isEdit ? "Administrator Email Address (cannot be changed here)" : "Administrator Email Address"} required={!isEdit} />}
+      disabled={isEdit}
       placeholder="example@gmail.com"
       inputClassName={SF_WIZARD_INPUT}
     />
@@ -256,14 +234,16 @@ export const StepAdminAccount: React.FC<StepProps> = ({ form }) => (
       placeholder="+1 555 654497"
       inputClassName={SF_WIZARD_INPUT}
     />
-    <FormInput
-      control={form.control}
-      name="adminTempPassword"
-      className={FIELD}
-      label={<Label text="Initial Temporary Password" required />}
-      placeholder="Kaielc#3584"
-      inputClassName={SF_WIZARD_INPUT}
-    />
+    {!isEdit && (
+      <FormInput
+        control={form.control}
+        name="adminPassword"
+        className={FIELD}
+        label={<Label text="Initial Temporary Password" required />}
+        placeholder="At least 8 characters"
+        inputClassName={SF_WIZARD_INPUT}
+      />
+    )}
   </div>
 );
 
@@ -280,7 +260,7 @@ const DateField: React.FC<{ form: WizardForm; name: "contractStart" | "contractE
       control={form.control}
       name={name}
       className={FIELD}
-      label={<Label text={label} />}
+      label={<Label text={label} required />}
       placeholder="DD-MMM-YYYY"
       formatString="dd-MMM-yyyy"
       showIcon={false}
@@ -309,7 +289,7 @@ export const StepPlanContract: React.FC<StepProps> = ({ form }) => (
                   isSelected ? "bg-[#0c5065]" : "bg-[#05091b] hover:bg-[#0a1226]"
                 )}
               >
-                <span className={cn(SF_BADGE_CYAN, "font-medium px-2 py-1")}>{tier.badge}</span>
+                <span className={cn(SF_BADGE_CYAN, "font-medium px-2 py-1")}>{tier.value}</span>
                 {isSelected && (
                   <CircleCheck className="absolute right-2.5 top-2.5 w-5 h-5 text-[#0c5065] fill-[#00cee8]" />
                 )}
@@ -324,26 +304,10 @@ export const StepPlanContract: React.FC<StepProps> = ({ form }) => (
       )}
     </FormBase>
 
-    <h4 className="text-sm font-semibold text-white mt-8 mb-3">Contract Billing Terms</h4>
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 items-start">
+    <h4 className="text-sm font-semibold text-white mt-8 mb-3">Contract Term</h4>
+    <div className="grid grid-cols-2 gap-3.5 items-start">
       <DateField form={form} name="contractStart" label="Contract Start" />
       <DateField form={form} name="contractEnd" label="Contract End" />
-      <FormInput
-        control={form.control}
-        name="monthlyRetainer"
-        className={FIELD}
-        label={<Label text="Monthly Retainer (JMD)" />}
-        placeholder="e,g, 15000"
-        inputClassName={cn(SF_WIZARD_INPUT, "text-[#01a350]! font-semibold!")}
-      />
-      <FormInput
-        control={form.control}
-        name="slaTarget"
-        className={FIELD}
-        label={<Label text="Contract SLA Target (%)" />}
-        placeholder="e,g, 98"
-        inputClassName={SF_WIZARD_INPUT}
-      />
     </div>
   </div>
 );
@@ -351,64 +315,91 @@ export const StepPlanContract: React.FC<StepProps> = ({ form }) => (
 // ---------------------------------------------------------------------
 // Step 5: Security Fleet
 // ---------------------------------------------------------------------
-export const StepSecurityFleet: React.FC<StepProps> = ({ form }) => (
-  <div>
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-start">
-      <FormInput
-        control={form.control}
-        name="rosterGuardFleet"
-        className={FIELD}
-        label={<Label text="Roster Guard Fleet Required" required />}
-        placeholder="e,g, 10"
-        inputClassName={SF_WIZARD_INPUT}
-      />
-      <FormSelect
-        control={form.control}
-        name="headOfSecurity"
-        className={FIELD}
-        label={<Label text="Assigned Head of Security" required />}
-        placeholder="Select head of security"
-        triggerClassName={SF_WIZARD_SELECT}
-      >
-        <SelectOptions options={HEAD_OF_SECURITY_OPTIONS} />
-      </FormSelect>
-      <FormSelect
-        control={form.control}
-        name="fieldSupervisor"
-        className={FIELD}
-        label={<Label text="Operations Field Supervisor" />}
-        placeholder="Select supervisor"
-        triggerClassName={SF_WIZARD_SELECT}
-      >
-        <SelectOptions options={FIELD_SUPERVISOR_OPTIONS} />
-      </FormSelect>
-    </div>
+export const EMPTY_GUARD_ROW = { guardId: "", designation: "", assignedGate: "" };
 
-    <h4 className="text-sm font-semibold text-white mt-6 mb-3">
-      Tactical Arming &amp; Anti-Sleep Liveness Parameters
-    </h4>
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
-      <FormSelect
-        control={form.control}
-        name="minimumPostArming"
-        className={FIELD}
-        label={<Label text="Minimum Guard Post Arming" />}
-        triggerClassName={SF_WIZARD_SELECT}
-      >
-        <SelectOptions options={POST_ARMING_OPTIONS} />
-      </FormSelect>
-      <FormSelect
-        control={form.control}
-        name="antiSleepChallengeRate"
-        className={FIELD}
-        label={<Label text="Night Anti-Sleep Challenge Rate" />}
-        triggerClassName={SF_WIZARD_SELECT}
-      >
-        <SelectOptions options={ANTI_SLEEP_RATE_OPTIONS} />
-      </FormSelect>
+const GuardAssignments: React.FC<StepProps> = ({ form }) => {
+  const { fields, append, remove } = useFieldArray({ control: form.control, name: "guards" });
+
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-3 mb-3">
+        <p className="text-xs text-slate-300">
+          Optional. Guards are assigned right after the community is created.
+        </p>
+        <Button type="button" onClick={() => append(EMPTY_GUARD_ROW)} className={cn(SF_BTN_PRIMARY, "gap-1 shrink-0")}>
+          <Plus className="size-3.5" />
+          Add Guard
+        </Button>
+      </div>
+
+      <div className="space-y-3">
+        {fields.map((row, index) => (
+          <div key={row.id} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3.5 items-start">
+            <GuardAssignmentFields
+              control={form.control}
+              names={{
+                guardId: `guards.${index}.guardId`,
+                designation: `guards.${index}.designation`,
+                assignedGate: `guards.${index}.assignedGate`,
+              }}
+              gates={form.getValues("activeGatehouses")}
+            />
+            <button
+              type="button"
+              onClick={() => remove(index)}
+              aria-label={`Remove guard ${index + 1}`}
+              className="md:mt-[26px] h-6 w-6 flex items-center justify-center rounded text-slate-400 hover:text-white hover:bg-white/5"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
+
+export const StepSecurityFleet: React.FC<StepProps & { isEdit: boolean }> = ({ form, isEdit }) => {
+  const antiSleepTime = form.getValues("antiSleepTime");
+  const hasPreset = ANTI_SLEEP_TIME_OPTIONS.some((o) => o.value === antiSleepTime);
+
+  return (
+    <div>
+      {!isEdit && <GuardAssignments form={form} />}
+
+      <h4 className={cn("text-sm font-semibold text-white mb-3", !isEdit && "mt-6")}>
+        Tactical Arming &amp; Anti-Sleep Liveness Parameters
+      </h4>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-start">
+        <FormSelect
+          control={form.control}
+          name="minimumPostArming"
+          className={FIELD}
+          label={<Label text="Minimum Guard Post Arming" />}
+          triggerClassName={SF_WIZARD_SELECT}
+        >
+          <SelectOptions options={POST_ARMING_OPTIONS} current={form.getValues("minimumPostArming")} />
+        </FormSelect>
+        <FormSelect
+          control={form.control}
+          name="antiSleepTime"
+          className={FIELD}
+          label={<Label text="Anti-Sleep Challenge Time Period" />}
+          triggerClassName={SF_WIZARD_SELECT}
+        >
+          {!hasPreset && antiSleepTime && (
+            <SelectItem value={antiSleepTime}>{antiSleepLabel(antiSleepTime)}</SelectItem>
+          )}
+          {ANTI_SLEEP_TIME_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </FormSelect>
+      </div>
+    </div>
+  );
+};
 
 // ---------------------------------------------------------------------
 // Step 6: Review & Launch
@@ -429,11 +420,10 @@ const ReviewSection: React.FC<{ title: string; rows: { label: string; value: Rea
   </div>
 );
 
-const fmtMonth = (d?: Date) => (d ? format(d, "MMMM yyyy") : "");
+const fmtDate = (d?: Date) => (d ? format(d, "dd MMM yyyy") : "");
 
-export const StepReviewLaunch: React.FC<StepProps> = ({ form }) => {
+export const StepReviewLaunch: React.FC<StepProps & { isEdit: boolean }> = ({ form, isEdit }) => {
   const v = form.getValues();
-  const tier = SUBSCRIPTION_TIER_OPTIONS.find((t) => t.value === v.tier);
 
   return (
     <div className={cn(SF_PANEL, "border-[#29384f] px-4 py-4")}>
@@ -443,9 +433,8 @@ export const StepReviewLaunch: React.FC<StepProps> = ({ form }) => {
           rows={[
             { label: "Name", value: v.communityName },
             { label: "Client Legal Entity Name", value: v.legalEntityName },
-            { label: "Unique Site Identifier (ID) ", value: v.siteIdentifier },
             { label: "Community Classification / Type ", value: v.classification },
-            { label: "Address ", value: [v.city, v.streetAddress].filter(Boolean).join(", ") },
+            { label: "Address ", value: [v.streetAddress, v.city, v.parish].filter(Boolean).join(", ") },
             { label: "Community Official Email ", value: v.officialEmail },
             { label: "Gatehouse / Community Office Phone ", value: v.officePhone },
           ]}
@@ -453,44 +442,37 @@ export const StepReviewLaunch: React.FC<StepProps> = ({ form }) => {
         <ReviewSection
           title="Site Details"
           rows={[
-            { label: "Total Lots / Residential Units", value: v.totalLots },
-            { label: "Active Gatehouses / Barriers", value: v.activeGatehouses },
-            { label: "Gatehouse Designations & Channel Breakdown ", value: v.gatehouseDesignations },
-            {
-              label: "Gatehouse Designations & Channel Breakdown ",
-              value: v.deploymentFeatures.length ? `${v.deploymentFeatures.join(", ")}.` : "",
-            },
+            { label: "Phases", value: v.phases.join(", ") },
+            { label: "Total Lots / Residential Units (Maximum)", value: v.totalLots },
+            { label: "Active Gatehouses / Barriers", value: v.activeGatehouses.join(", ") },
+            { label: "Community Boundary", value: `${v.boundary.length} points` },
           ]}
         />
         <ReviewSection
           title="Admin Account"
           rows={[
-            { label: "Administrator Name", value: v.adminFullName },
+            { label: "Administrator Name", value: `${v.adminFirstName} ${v.adminLastName}` },
             { label: "Administrator Email Address", value: v.adminEmail },
-            { label: "Mobile Phone ", value: v.adminPhone },
-            { label: "Initial Temporary Credential ", value: v.adminTempPassword },
+            { label: "Mobile Phone", value: v.adminPhone },
+            ...(isEdit ? [] : [{ label: "Initial Temporary Credential", value: v.adminPassword }]),
           ]}
         />
         <ReviewSection
           title="Plan & Contract"
           rows={[
-            { label: "Tier", value: tier?.badge },
+            { label: "Tier", value: v.tier },
             {
-              label: "Contact Timeline",
-              value: v.contractStart && v.contractEnd ? `${fmtMonth(v.contractStart)} - ${fmtMonth(v.contractEnd)}` : "",
+              label: "Contract Timeline",
+              value: v.contractStart && v.contractEnd ? `${fmtDate(v.contractStart)} - ${fmtDate(v.contractEnd)}` : "",
             },
-            { label: "Monthly Retainer (JMD) ", value: v.monthlyRetainer },
-            { label: "Contract SLA Target (%) ", value: v.slaTarget ? `${v.slaTarget}%` : "" },
           ]}
         />
         <ReviewSection
           title="Security Fleet"
           rows={[
-            { label: "Roster Guard Fleet Required", value: v.rosterGuardFleet },
-            { label: "Assigned Head of Security ", value: v.headOfSecurity },
-            { label: "Operations Field Supervisor ", value: v.fieldSupervisor },
-            { label: "Minimum Guard Post Arming ", value: v.minimumPostArming },
-            { label: "Night Anti-Sleep Challenge Rate ", value: v.antiSleepChallengeRate },
+            ...(isEdit ? [] : [{ label: "Guards", value: v.guards.filter((g) => g.guardId).length || "None yet" }]),
+            { label: "Minimum Guard Post Arming", value: v.minimumPostArming },
+            { label: "Anti-Sleep Challenge Time Period", value: antiSleepLabel(v.antiSleepTime) },
           ]}
         />
       </div>

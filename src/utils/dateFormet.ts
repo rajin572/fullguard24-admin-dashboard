@@ -34,3 +34,8 @@ export const formetTime = (date: string | Date | undefined): string => {
 
   return messageDate.format("HH:mm"); // 24-hour format
 };
+
+/** API dates come as UTC midnight; only the date part counts, whatever the viewer's time zone. */
+export const parseApiDate = (value: string) => dayjs(value.slice(0, 10)).toDate();
+
+export const toApiDate = (date: Date) => dayjs(date).format("YYYY-MM-DD");

@@ -464,6 +464,8 @@ export const FormDatePicker: FormControlFunc<{
   formatString?: string;
   startMonth?: Date;
   endMonth?: Date;
+  /** Month to open on while no date is picked. */
+  defaultMonth?: Date;
   triggerClassName?: string;
   showText?: boolean;
   showIcon?: boolean;
@@ -474,6 +476,7 @@ export const FormDatePicker: FormControlFunc<{
   formatString = "PPP",
   startMonth,
   endMonth,
+  defaultMonth,
   triggerClassName,
   showText = true,
   showIcon = true,
@@ -526,6 +529,7 @@ export const FormDatePicker: FormControlFunc<{
                 mode="single"
                 selected={value as Date | undefined}
                 onSelect={onChange}
+                defaultMonth={(value as Date | undefined) ?? defaultMonth}
                 captionLayout="dropdown"
                 startMonth={startMonth ?? defaultStart}
                 endMonth={endMonth ?? defaultEnd}

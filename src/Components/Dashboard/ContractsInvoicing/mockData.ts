@@ -8,7 +8,7 @@ export const DUMMY_INVOICES: ICommunityInvoiceItem[] = [
   {
     _id: "inv-1",
     invoiceId: "INV-2026-09-PPV1",
-    communityName: "Phoenix Park Village 1",
+    communityName: "Palm Grove Village 1",
     billingCycle: "September 2026",
     billingPeriod: "September 16 to 30, 2026.",
     verifiedHours: 5040,

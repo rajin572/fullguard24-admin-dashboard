@@ -38,7 +38,7 @@ const RecordOperatingExpenseModal: React.FC<RecordOperatingExpenseModalProps> = 
       amountJmd: "145000",
       invoiceReceiptRef: "INV-2026-9921",
       vendorPayee: "TotalEnergies Jamaica (Fuel Fleet)",
-      chargeableSite: "Phoenix Park Village 1",
+      chargeableSite: "Palm Grove Village 1",
     },
   });
 
@@ -155,8 +155,8 @@ const RecordOperatingExpenseModal: React.FC<RecordOperatingExpenseModalProps> = 
             placeholder="Select site"
             triggerClassName="bg-slate-900 border-slate-700 text-white text-xs py-2 h-9"
           >
-            <SelectItem value="Phoenix Park Village 1" className="text-xs">
-              Phoenix Park Village 1
+            <SelectItem value="Palm Grove Village 1" className="text-xs">
+              Palm Grove Village 1
             </SelectItem>
             <SelectItem value="Ocean Ridge Heights" className="text-xs">
               Ocean Ridge Heights

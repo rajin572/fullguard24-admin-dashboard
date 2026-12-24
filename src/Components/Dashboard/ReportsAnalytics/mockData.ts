@@ -25,7 +25,7 @@ export const DUMMY_SECURITY_KPIS: ISecurityEmergencyKpis = {
 export const DUMMY_SITE_LATENCIES: ISiteResponseLatency[] = [
   {
     _id: "lat-1",
-    siteName: "Phoenix Park Village 1 (48 Dispatches)",
+    siteName: "Palm Grove Village 1 (48 Dispatches)",
     dispatchesCount: 48,
     latencyFormatted: "1m 32s (92s) • 49% SLA Difference",
     slaDifference: "49%",
@@ -66,7 +66,7 @@ export const DUMMY_INCIDENT_LOGS: IPriority1IncidentLog[] = [
     _id: "inc-1",
     eventId: "INC-2026-091",
     timestamp: "2026-09-28 23:41:18",
-    siteLocation: "Phoenix Park Village 1",
+    siteLocation: "Palm Grove Village 1",
     category: "Resident SOS",
     responseTime: "1m 32s",
     slaTarget: "180s",
@@ -157,7 +157,7 @@ export const DUMMY_VIGILANCE_SCORECARDS: IOfficerVigilanceScorecard[] = [
     officerName: "Jerome Sterling",
     officerCode: "FG-8821",
     assignedPost: "Marine Gate 1 (Armed Sentry)",
-    site: "Phoenix Park Village 1",
+    site: "Palm Grove Village 1",
     handheldDevice: "FG-TC-8801",
     battery: "88%",
     challengesPassed: "24 / 24",
@@ -239,7 +239,7 @@ export const DUMMY_CLIENT_SLA_KPIS: IClientSlaKpis = {
 export const DUMMY_SLA_MATRIX: ICommunitySlaMatrixItem[] = [
   {
     _id: "sla-1",
-    communityName: "Phoenix Park Village 1",
+    communityName: "Palm Grove Village 1",
     serviceTier: "Sovereign",
     slaGuarantee: "99%",
     achievedSla: "99.8%",
@@ -304,7 +304,7 @@ export const DUMMY_POST_MANNING_AUDITS: IPostManningReconciliation[] = [
     _id: "man-1",
     postIdentifier: "Main Entrance & Armed Gate Sentry",
     postCode: "POST-001",
-    siteCommunity: "Phoenix Park Village 1",
+    siteCommunity: "Palm Grove Village 1",
     scheduledHours: "720 hrs",
     verifiedScanned: "720 hrs",
     variance: "0.0 hrs",
@@ -316,7 +316,7 @@ export const DUMMY_POST_MANNING_AUDITS: IPostManningReconciliation[] = [
     _id: "man-2",
     postIdentifier: "Marine Commercial Gate & Freight Inspection",
     postCode: "POST-002",
-    siteCommunity: "Phoenix Park Village 1",
+    siteCommunity: "Palm Grove Village 1",
     scheduledHours: "720 hrs",
     verifiedScanned: "720 hrs",
     variance: "0.0 hrs",

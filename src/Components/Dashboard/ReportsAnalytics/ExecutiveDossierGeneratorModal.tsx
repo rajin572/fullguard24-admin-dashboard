@@ -123,8 +123,8 @@ const ExecutiveDossierGeneratorModal: React.FC<ExecutiveDossierGeneratorModalPro
               <SelectItem value="All Managed Sites (Fleet-Wide)">
                 All Managed Sites (Fleet-Wide)
               </SelectItem>
-              <SelectItem value="Phoenix Park Village 1 Only">
-                Phoenix Park Village 1 Only
+              <SelectItem value="Palm Grove Village 1 Only">
+                Palm Grove Village 1 Only
               </SelectItem>
               <SelectItem value="Drax Hall Country Club Only">
                 Drax Hall Country Club Only

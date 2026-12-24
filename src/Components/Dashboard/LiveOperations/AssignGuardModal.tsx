@@ -6,8 +6,8 @@ import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
 import { FormInput, FormSelect, SelectItem } from "@/Components/ui/CustomUi/ReuseForm/Form";
 import { Button } from "@/Components/ui/button";
-import { IGuard } from "@/types";
 import { useGetGuardsQuery } from "@/redux/features/guard/guardApi";
+import { guardName } from "@/utils/personName";
 import {
   assignGuardSchema,
   AssignGuardFormValues,
@@ -27,9 +27,6 @@ interface AssignGuardModalProps {
 
 const fieldClassName = "!bg-[#070e1e] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg";
 const labelClassName = "text-[11px] font-bold text-slate-300 uppercase tracking-wider block mb-1";
-
-const guardName = (guard: IGuard) =>
-  guard.name || [guard.user?.first_name, guard.user?.last_name].filter(Boolean).join(" ") || `Guard #${guard.id}`;
 
 const AssignGuardModal: React.FC<AssignGuardModalProps> = ({
   open,

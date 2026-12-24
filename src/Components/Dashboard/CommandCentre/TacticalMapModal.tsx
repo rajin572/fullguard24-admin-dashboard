@@ -103,7 +103,7 @@ const TacticalMapModal: React.FC<TacticalMapModalProps> = ({ open, onClose }) =>
                 <div className="w-40 h-40 rounded-full border border-emerald-500/40 bg-emerald-950/20 flex items-center justify-center">
                   <div className="bg-[#0b1426] border border-cyan-500 p-2.5 rounded-xl text-center shadow-lg">
                     <span className="text-[10px] font-bold text-cyan-400 block">
-                      Phoenix Park Village 1
+                      Palm Grove Village 1
                     </span>
                     <span className="text-[9px] text-slate-400 block">
                       Geofence: 850m Active

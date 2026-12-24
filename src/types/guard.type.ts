@@ -26,12 +26,13 @@ export interface IGuard {
   device_assigned_at: string | null;
   emergency_contact: string | null;
   face_verification_image: string | null;
-  endorsements: string | null;
+  endorsements: string[] | null;
   guard_emp_id: string | null;
   base_salary: string | null;
   created_at: string;
   updated_at: string;
   user: IGuardUser | null;
+  shift_assignments: unknown[];
 }
 
 export interface IGetGuardsArgs {
@@ -41,3 +42,62 @@ export interface IGetGuardsArgs {
 }
 
 export type IGetGuardsResponse = IApiResponse<ILaravelPage<IGuard>>;
+export type IGetGuardResponse = IApiResponse<IGuard>;
+export type ICreateGuardResponse = IApiResponse<Partial<IGuard> | null>;
+
+/** Leave a field out to keep its saved value. */
+export interface IUpdateGuardRequest {
+  first_name: string;
+  last_name: string;
+  phone?: string;
+  operational_role?: string;
+  psra_number?: string;
+  psra_expires_at?: string;
+  police_clearance?: string;
+  emergency_contact?: string;
+  base_salary?: string;
+  /** An empty string clears the list. */
+  endorsements?: string[] | "";
+  face_verification_image?: File;
+}
+
+export interface IGuardDeviceRequest {
+  assigned_device_model?: string;
+  assigned_device_id?: string;
+  assigned_device_imei?: string;
+}
+
+export interface ICreateGuardRequest extends IUpdateGuardRequest, IGuardDeviceRequest {
+  email: string;
+  password: string;
+}
+
+// ===================== Guards in a community =====================
+export interface ICommunityGuardKey {
+  community_id: number;
+  /** The guard's `user_id`, not the guard's own `id`. */
+  guard_id: number;
+}
+
+export interface ICommunityGuardRequest extends ICommunityGuardKey {
+  designation: string;
+  assigned_tactical_post: string;
+}
+
+/** The list is built on `users`, so `id` here is the guard's `user_id`. */
+export interface ICommunityGuard {
+  id: number;
+  first_name: string;
+  last_name: string;
+  avatar?: string | null;
+  guard?: (Partial<IGuard> & { assigned_tactical_post?: string | null }) | null;
+  pivot?: { designation?: string | null; assigned_tactical_post?: string | null } | null;
+}
+
+export interface IGetCommunityGuardsArgs {
+  community_id: number;
+  page?: number;
+  per_page?: number;
+}
+
+export type IGetCommunityGuardsResponse = IApiResponse<ILaravelPage<ICommunityGuard>>;

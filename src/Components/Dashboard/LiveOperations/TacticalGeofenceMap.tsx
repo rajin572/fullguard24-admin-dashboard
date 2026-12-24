@@ -4,28 +4,18 @@ import { MapContainer, Marker, TileLayer, Tooltip, useMap } from "react-leaflet"
 import "leaflet/dist/leaflet.css";
 import { MapPinOff } from "lucide-react";
 import { IPriorityAlert } from "@/types";
+import { JAMAICA_CENTER, JAMAICA_ZOOM, MAP_DARK_TILES_CLASS, MAP_TILES, TMapMode } from "@/utils/mapTiles";
 import { cn } from "@/lib/utils";
 
 interface TacticalGeofenceMapProps {
   alerts: IPriorityAlert[];
   activeAlert?: IPriorityAlert;
   coordinatesGrid: string;
-  mapMode: "vector" | "satellite";
+  mapMode: TMapMode;
   onSelectAlert: (alert: IPriorityAlert) => void;
 }
 
 type LatLng = { lat: number; lng: number };
-
-const TILES = {
-  vector: {
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  },
-  satellite: {
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics",
-  },
-};
 
 const ICONS = {
   selected: L.divIcon({
@@ -48,8 +38,6 @@ const ICONS = {
   }),
 };
 
-const DEFAULT_CENTER: [number, number] = [20, 0];
-
 // Keeps the Leaflet viewport in sync with the selection and the container size.
 const MapViewport: React.FC<{ focus?: LatLng; points: LatLng[] }> = ({ focus, points }) => {
   const map = useMap();
@@ -70,7 +58,7 @@ const MapViewport: React.FC<{ focus?: LatLng; points: LatLng[] }> = ({ focus, po
     if (points.length) {
       map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng])), { padding: [48, 48], maxZoom: 15 });
     } else {
-      map.setView(DEFAULT_CENTER, 2);
+      map.setView(JAMAICA_CENTER, JAMAICA_ZOOM);
     }
     // Keys stand in for the arrays so polling re-renders don't move the map.
   }, [map, focusKey, pointsKey]);
@@ -86,7 +74,7 @@ const TacticalGeofenceMap: React.FC<TacticalGeofenceMapProps> = ({
   onSelectAlert,
 }) => {
   const mapped = alerts.filter((alert): alert is IPriorityAlert & { coordinates: LatLng } => !!alert.coordinates);
-  const tiles = TILES[mapMode];
+  const tiles = MAP_TILES[mapMode];
 
   return (
     <div className="bg-[#081022] border border-[#18233c] rounded-xl flex flex-col h-full overflow-hidden shadow-xl relative isolate min-h-[600px] lg:min-h-[720px]">
@@ -101,15 +89,14 @@ const TacticalGeofenceMap: React.FC<TacticalGeofenceMapProps> = ({
       {/* Map */}
       <div className="relative flex-1 w-full">
         <MapContainer
-          center={DEFAULT_CENTER}
-          zoom={2}
+          center={JAMAICA_CENTER}
+          zoom={JAMAICA_ZOOM}
           minZoom={2}
           worldCopyJump
           scrollWheelZoom
           className={cn(
             "absolute inset-0 h-full w-full !bg-[#060d1d]",
-            mapMode === "vector" &&
-              "[&_.leaflet-tile-pane]:[filter:invert(1)_hue-rotate(180deg)_brightness(0.95)_contrast(0.9)_saturate(0.6)]"
+            mapMode === "vector" && MAP_DARK_TILES_CLASS
           )}
         >
           <TileLayer key={mapMode} url={tiles.url} attribution={tiles.attribution} maxZoom={19} />

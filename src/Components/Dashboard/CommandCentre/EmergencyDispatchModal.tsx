@@ -25,7 +25,7 @@ interface EmergencyDispatchModalProps {
 const EmergencyDispatchModal: React.FC<EmergencyDispatchModalProps> = ({
   open,
   onClose,
-  defaultSiteName = "Phoenix Park Village 1",
+  defaultSiteName = "Palm Grove Village 1",
   defaultAlertTitle = "Priority 1 Resident SOS (Lot 204)",
 }) => {
   // const [dispatchMutation] = useEmergencyDispatchMutation();
@@ -135,7 +135,7 @@ const EmergencyDispatchModal: React.FC<EmergencyDispatchModalProps> = ({
             label="Target Client Community"
             triggerClassName="!bg-[#0b1426] !border-[#1f2e4d] !text-slate-200 text-xs h-10 py-2"
           >
-            <SelectItem value="Phoenix Park Village 1">Phoenix Park Village 1</SelectItem>
+            <SelectItem value="Palm Grove Village 1">Palm Grove Village 1</SelectItem>
             <SelectItem value="St. Catherine Palms Estate">St. Catherine Palms Estate</SelectItem>
             <SelectItem value="Portmore Palms Gated Enclave">Portmore Palms Gated Enclave</SelectItem>
             <SelectItem value="Ocean Ridge Heights Estate">Ocean Ridge Heights Estate</SelectItem>

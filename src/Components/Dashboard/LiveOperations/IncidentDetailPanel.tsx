@@ -6,7 +6,8 @@ import SpinLoader from "@/Components/ui/CustomUi/SpinLoader";
 import { formatLastActive } from "@/utils/activityTime";
 import { formetDateAndTime } from "@/utils/dateFormet";
 import { cn } from "@/lib/utils";
-import { INCIDENT_STATUS_LABEL, incidentLocation, personName } from "./alertMappers";
+import { personName } from "@/utils/personName";
+import { INCIDENT_STATUS_LABEL, incidentLocation } from "./alertMappers";
 
 interface IncidentDetailPanelProps {
   incidentId: number;

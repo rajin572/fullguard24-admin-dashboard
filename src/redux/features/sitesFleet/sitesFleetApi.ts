@@ -1,107 +1,100 @@
 import {
-  IGetSitesFleetListResponse,
-  ISitesFleetQueryArgs,
-  IGetSiteDetailResponse,
-  IGetOfficerDetailResponse,
-  IGetTranscriptResponse,
-  ICreateSiteCommunityPayload,
+  ICommunityRequest,
+  ICreateCommunityRequest,
+  ICreateCommunityResponse,
+  IGetCommunitiesResponse,
+  IGetCommunityResponse,
+  IGetStandingOrderResponse,
+  IGetStandingOrdersArgs,
+  IGetCommunityStandingOrdersResponse,
+  IMessageResponse,
+  IStandingOrderRequest,
 } from "@/types";
+import { toFormData } from "@/utils/toFormData";
 import { baseApi } from "../../api/baseApi";
 import { tagTypes } from "../../tagTypes";
 
 const sitesFleetApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getSitesFleetList: builder.query<IGetSitesFleetListResponse, ISitesFleetQueryArgs | void>({
-      query: (params) => ({
-        url: "/admin/sites-fleet",
-        method: "GET",
-        params: params || {},
-      }),
+    getCommunities: builder.query<IGetCommunitiesResponse, void>({
+      query: () => ({ url: "/v1/community-list", method: "GET" }),
       providesTags: [tagTypes.sitesFleet],
     }),
 
-    getSiteDetail: builder.query<IGetSiteDetailResponse, string>({
-      query: (siteId) => ({
-        url: `/admin/sites-fleet/${siteId}`,
-        method: "GET",
-      }),
-      providesTags: [tagTypes.sitesFleet],
+    getCommunity: builder.query<IGetCommunityResponse, number>({
+      query: (id) => ({ url: `/v1/communities/${id}`, method: "GET" }),
+      providesTags: (_result, _error, id) => [{ type: tagTypes.sitesFleet, id }],
     }),
 
-    getOfficerDetail: builder.query<IGetOfficerDetailResponse, string>({
-      query: (officerId) => ({
-        url: `/admin/sites-fleet/officers/${officerId}`,
-        method: "GET",
-      }),
-      providesTags: [tagTypes.sitesFleet],
-    }),
-
-    getOfficerTranscript: builder.query<IGetTranscriptResponse, string>({
-      query: (officerId) => ({
-        url: `/admin/sites-fleet/officers/${officerId}/transcript`,
-        method: "GET",
-      }),
-      providesTags: [tagTypes.sitesFleet],
-    }),
-
-    createSiteCommunity: builder.mutation({
-      query: (req: { body: ICreateSiteCommunityPayload }) => ({
-        url: "/admin/sites-fleet",
+    createCommunity: builder.mutation<ICreateCommunityResponse, { body: ICreateCommunityRequest }>({
+      query: (req) => ({
+        url: "/v1/communities",
         method: "POST",
-        body: req.body,
+        body: toFormData(req.body),
       }),
-      invalidatesTags: [tagTypes.sitesFleet],
+      invalidatesTags: (_result, error) => (error ? [] : [tagTypes.sitesFleet]),
     }),
 
-    createSiteQualification: builder.mutation({
-      query: (req: { body: Record<string, unknown>; siteId?: string }) => ({
-        url: `/admin/sites-fleet/${req.siteId || "default"}/qualifications`,
+    updateCommunity: builder.mutation<IMessageResponse, { params: { id: number }; body: ICommunityRequest }>({
+      query: (req) => ({
+        url: `/v1/communities/${req.params.id}`,
         method: "POST",
-        body: req.body,
+        body: toFormData({ ...req.body, _method: "PUT" }),
       }),
-      invalidatesTags: [tagTypes.sitesFleet],
+      invalidatesTags: (_result, error) => (error ? [] : [tagTypes.sitesFleet]),
     }),
 
-    logSiteIncident: builder.mutation({
-      query: (req: { body: Record<string, unknown>; siteId?: string }) => ({
-        url: `/admin/sites-fleet/${req.siteId || "default"}/incidents`,
-        method: "POST",
-        body: req.body,
-      }),
-      invalidatesTags: [tagTypes.sitesFleet],
+    deleteCommunity: builder.mutation<IMessageResponse, { params: { id: number } }>({
+      query: (req) => ({ url: `/v1/communities/${req.params.id}`, method: "DELETE" }),
+      invalidatesTags: (_result, error) => (error ? [] : [tagTypes.sitesFleet]),
     }),
 
-    addStandingOrderAmendment: builder.mutation({
-      query: (req: { body: Record<string, unknown>; siteId?: string }) => ({
-        url: `/admin/sites-fleet/${req.siteId || "default"}/standing-orders`,
-        method: "POST",
-        body: req.body,
-      }),
-      invalidatesTags: [tagTypes.sitesFleet],
+    getStandingOrders: builder.query<IGetCommunityStandingOrdersResponse, IGetStandingOrdersArgs>({
+      query: (params) => ({ url: "/v1/standing-orders", method: "GET", params }),
+      providesTags: [tagTypes.standingOrder],
     }),
 
-    createOfficerCredential: builder.mutation({
-      query: (req: { body: Record<string, unknown>; officerId: string }) => ({
-        url: `/admin/sites-fleet/officers/${req.officerId}/credentials`,
+    getStandingOrder: builder.query<IGetStandingOrderResponse, number>({
+      query: (id) => ({ url: `/v1/standing-orders/${id}`, method: "GET" }),
+      providesTags: (_result, _error, id) => [{ type: tagTypes.standingOrder, id }],
+    }),
+
+    createStandingOrder: builder.mutation<IMessageResponse, { body: IStandingOrderRequest }>({
+      query: (req) => ({
+        url: "/v1/standing-orders",
         method: "POST",
-        body: req.body,
+        body: toFormData(req.body),
       }),
-      invalidatesTags: [tagTypes.sitesFleet],
+      invalidatesTags: (_result, error) => (error ? [] : [tagTypes.standingOrder]),
+    }),
+
+    updateStandingOrder: builder.mutation<IMessageResponse, { params: { id: number }; body: IStandingOrderRequest }>({
+      query: (req) => ({
+        url: `/v1/standing-orders/${req.params.id}`,
+        method: "POST",
+        body: toFormData({ ...req.body, _method: "PUT" }),
+      }),
+      invalidatesTags: (_result, error) => (error ? [] : [tagTypes.standingOrder]),
+    }),
+
+    deleteStandingOrder: builder.mutation<IMessageResponse, { params: { id: number } }>({
+      query: (req) => ({ url: `/v1/standing-orders/${req.params.id}`, method: "DELETE" }),
+      invalidatesTags: (_result, error) => (error ? [] : [tagTypes.standingOrder]),
     }),
   }),
 });
 
 export const {
-  useGetSitesFleetListQuery,
-  useGetSiteDetailQuery,
-  useGetOfficerDetailQuery,
-  useGetOfficerTranscriptQuery,
-  useCreateSiteCommunityMutation,
-  useCreateSiteQualificationMutation,
-  useLogSiteIncidentMutation,
-  useAddStandingOrderAmendmentMutation,
-  useCreateOfficerCredentialMutation,
+  useGetCommunitiesQuery,
+  useGetCommunityQuery,
+  useCreateCommunityMutation,
+  useUpdateCommunityMutation,
+  useDeleteCommunityMutation,
+  useGetStandingOrdersQuery,
+  useGetStandingOrderQuery,
+  useCreateStandingOrderMutation,
+  useUpdateStandingOrderMutation,
+  useDeleteStandingOrderMutation,
 } = sitesFleetApi;
 
 export default sitesFleetApi;
-

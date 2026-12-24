@@ -27,7 +27,7 @@ const UrgentAlertBanner: React.FC<UrgentAlertBannerProps> = ({
           </div>
 
           <h3 className="text-base font-semibold text-white mt-1">
-            Phoenix Park Village 1 — Lot 204 (Mrs. Cynthia Forbes)
+            Palm Grove Village 1 — Lot 204 (Mrs. Cynthia Forbes)
           </h3>
 
           <p className="text-xs text-slate-300 mt-0.5">

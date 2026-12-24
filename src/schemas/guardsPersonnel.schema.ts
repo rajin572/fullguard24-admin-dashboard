@@ -1,23 +1,69 @@
 import { z } from "zod";
 
-export const enrolOfficerSchema = z.object({
-  officerName: z.string().min(1, "Officer full name is required"),
-  operationalRole: z.string().min(1, "Operational role is required"),
-  assignedSite: z.string().min(1, "Assigned community site is required"),
-  assignedPost: z.string().min(1, "Assigned tactical post is required"),
-  psraRegistrationNo: z.string().min(1, "PSRA registration number is required"),
-  psraExpirationDate: z.string().min(1, "PSRA expiration date is required"),
-  mobilePhone: z.string().min(1, "Mobile contact phone is required"),
-  issuedHandheldAssetId: z.string().min(1, "Issued handheld asset ID is required"),
-  emergencyName: z.string().optional(),
-  emergencyRelationship: z.string().optional(),
-  emergencyPhone: z.string().optional(),
-  armedResponse: z.boolean().optional(),
-  firstAidCpr: z.boolean().optional(),
-  patrolVehicleLicense: z.boolean().optional(),
+export type OfficerFormMode = "enrol" | "edit";
+
+/** A select can't have an empty value, so "no site" needs its own. */
+export const NO_SITE = "none";
+
+/** Required to enrol, so an edit can't blank them once they are saved. */
+export type OfficerLockedField = "phone" | "psraNumber" | "psraExpiresAt" | "baseSalary";
+
+const LOCKED_FIELD_LABELS: Record<OfficerLockedField, string> = {
+  phone: "Mobile contact",
+  psraNumber: "PSRA registration number",
+  psraExpiresAt: "PSRA expiration date",
+  baseSalary: "Base salary",
+};
+
+/** Enrolling needs every locked field; editing only needs the ones that are already saved. */
+export const officerSchema = (mode: OfficerFormMode, savedFields: OfficerLockedField[] = []) =>
+  z
+    .object({
+      firstName: z.string().trim().min(1, "First name is required"),
+      lastName: z.string().trim().min(1, "Last name is required"),
+      email: z.string().trim(),
+      password: z.string(),
+      phone: z.string().trim(),
+      emergencyContact: z.string().trim(),
+      operationalRole: z.string(),
+      psraNumber: z.string().trim(),
+      psraExpiresAt: z.date().optional(),
+      policeClearance: z.string().trim(),
+      baseSalary: z.string().trim(),
+      deviceId: z.string().trim(),
+      deviceModel: z.string().trim(),
+      deviceImei: z.string().trim(),
+      endorsements: z.array(z.string()),
+      faceImage: z.instanceof(File).optional(),
+      siteId: z.string(),
+      tacticalPost: z.string().trim(),
+    })
+    .superRefine((values, ctx) => {
+      const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+      const isEnrol = mode === "enrol";
+
+      const required = isEnrol ? (Object.keys(LOCKED_FIELD_LABELS) as OfficerLockedField[]) : savedFields;
+      required.forEach((field) => {
+        if (!values[field]) issue(field, `${LOCKED_FIELD_LABELS[field]} is required`);
+      });
+      if (values.baseSalary && !(Number(values.baseSalary) >= 1)) issue("baseSalary", "Enter a number of 1 or more");
+
+      if (!isEnrol) return;
+      if (!z.string().email().safeParse(values.email).success) issue("email", "Enter a valid email");
+      if (values.password.length < 8) issue("password", "Temporary password must be at least 8 characters");
+      if (!values.faceImage) issue("faceImage", "Face verification photo is required");
+      if (values.siteId !== NO_SITE && !values.tacticalPost) issue("tacticalPost", "Assigned post is required for this site");
+    });
+
+export type OfficerFormValues = z.infer<ReturnType<typeof officerSchema>>;
+
+export const officerDeviceSchema = z.object({
+  deviceModel: z.string().trim().min(1, "Hardware model is required"),
+  deviceId: z.string().trim().min(1, "Device asset ID is required"),
+  deviceImei: z.string().trim(),
 });
 
-export type EnrolOfficerFormValues = z.infer<typeof enrolOfficerSchema>;
+export type OfficerDeviceFormValues = z.infer<typeof officerDeviceSchema>;
 
 export const addCredentialSchema = z.object({
   qualificationName: z.string().min(1, "Qualification name is required"),

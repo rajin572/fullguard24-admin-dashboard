@@ -1,0 +1,108 @@
+# Guards & Personnel: API Integration
+
+**Status:** ✅ List, search, details, edit and device update live on the real API · ⏳ Community assignment wired, blocked by two backend errors · ⏳ Qualifications and performance have no API yet · **Last updated:** 2026-12-24
+**API notes:** [Guards & Personnel api.md](Guards%20%26%20Personnel%20api.md)
+
+## 0. Module rules (from the user)
+
+1. Never use the name "Phoenix Park Village" anywhere, even where a design shows it. Dummy data uses "Palm Grove Village 1".
+2. The guard list API is not final: use what it returns now, more fields will come.
+3. The Performance tab has no API yet. Leave it for later.
+4. Every field the add guard API takes is on the Enrol form, in the design's style.
+
+## 1. Pages covered
+
+Route: `/admin/guards-personnel`. Components are in `src/Components/Dashboard/GuardsPersonnel/`.
+
+| Screen | File | APIs (§2) | Status |
+|---|---|---|---|
+| Header, search, officer table | `GuardsHeader.tsx`, `GuardsFilters.tsx`, `GuardsTable.tsx` | 1 | ✅ |
+| Enrol / Edit Officer modal | `OfficerFormModal.tsx`, `officerFormMapper.ts` | 3, 5, 6 | ✅ Edit live. Enrol tested with intercepted requests |
+| Officer details: Overview | `OfficerDetailModal/OfficerOverviewTab.tsx` | 2 | ✅ |
+| Officer details: Device | `OfficerDetailModal/OfficerDeviceTab.tsx` | 2, 4 | ✅ |
+| Officer details: Qualifications | `OfficerDetailModal/OfficerQualificationsTab.tsx` | 2 | ✅ Saved data only. "Add Credential" and the transcript are disabled |
+| Officer details: Performance | `OfficerDetailModal/OfficerPerformanceTab.tsx` | none | ⏳ waiting for the API |
+| Community Guards tab (Sites & Fleet) | `SitesFleet/SiteDrillDownModal/SiteGuardsTab.tsx`, `AddCommunityGuardForm.tsx` | 1, 6, 7, 8 | ⏳ wired, backend errors |
+
+`AddCredentialForm.tsx` and `OfficerTranscriptModal.tsx` are kept but not used until the Guard Qualifications API arrives.
+
+## 2. Endpoints
+
+Hooks are in `src/redux/features/guard/guardApi.ts`. All need `Authorization: Bearer <access_token>`; bodies are form-data.
+
+| # | API | Method + URL | Params / body | Screenshot |
+|---|---|---|---|---|
+| 1 | Guard list | `GET /v1/guard` | Query: `page`, `per_page`, `search` | [01](../assets/guards-personnel/01-get-guard-list.png) |
+| 2 | Guard details | `GET /v1/guard/{id}` | none | [02](../assets/guards-personnel/02-get-guard-details.png) |
+| 3 | Add guard | `POST /v1/guard/add` | See below | [03](../assets/guards-personnel/03-add-guard.png) |
+| 4 | Update device | `POST /v1/guard/{id}/device` | `_method=PUT`, `assigned_device_model`\*, `assigned_device_id`\*, `assigned_device_imei` | [04](../assets/guards-personnel/04-update-guard-device.png) |
+| 5 | Update info | `POST /v1/guard/{id}` | `_method=PUT` + see below | [05](../assets/guards-personnel/05-update-guard-info.png) |
+| 6 | Add guard to community | `POST /v1/communities/guards/add` | `community_id`\*, `guard_id`\*, `designation`\*, `assigned_tactical_post`\* | [06](../assets/guards-personnel/06-add-guard-to-community.png) |
+| 7 | Remove guard from community | `DELETE /v1/communities/guards/remove` | Query: `guard_id`\*, `community_id`\* | [07](../assets/guards-personnel/07-remove-guard-from-community.png) |
+| 8 | Community guard list | `GET /v1/communities/guards/list` | Query: `community_id`\*, `page`, `per_page` | none, URL found by testing |
+
+\* required.
+
+**Add guard body.** Required: `first_name`, `last_name`, `email`, `phone`, `password`, `psra_number`, `psra_expires_at` (`YYYY-MM-DD`), `base_salary`, `face_verification_image` (file). Optional: `operational_role`, `police_clearance`, `assigned_device_model`, `assigned_device_id`, `assigned_device_imei`, `emergency_contact`, `endorsements[]`.
+
+**Update info body.** The same fields without email, password and device. `first_name` and `last_name` must always be sent.
+
+**Guard fields returned (1, 2):** `id`, `user_id`, `guard_emp_id`, `operational_role`, `psra_number`, `psra_expires_at`, `police_clearance`, `assigned_device_*`, `device_assigned_at`, `emergency_contact`, `face_verification_image` (full URL), `endorsements` (list or `null`), `base_salary` (`"50.00"`), and `user` (name, email, phone, avatar).
+
+## 3. How each flow works
+
+- **Search** goes to the API and matches the officer's first or last name only.
+- **Enrol Officer:** creates the guard. If a site was chosen, it then calls API 6 with the new guard's `user_id`. If that second call fails, the officer stays enrolled and a message says to add them from the community's Guards tab.
+- **Edit Info** opens the same form without email, password, device and site.
+- **Update Device** is an inline form on the Device tab.
+- **Community Guards tab:** add with guard, designation and gate; remove after a confirmation.
+- **New community, step 5:** chosen guards are assigned one by one after the community is created. A message says how many failed.
+
+## 4. Technical decisions
+
+- **`guard_id` in APIs 6 and 7 is the guard's `user_id`, not `id`.** Every guard select that feeds them uses `user_id`.
+- **The edit form always sends every filled field.** Update info clears any field that is left out, except the photo and the device. Never send a partial update to it.
+- `phone`, `psra_number`, `psra_expires_at` and `base_salary` are rejected as empty strings. The form requires them when enrolling, and in edit once they have a value.
+- An empty `endorsements` value clears the list.
+- Columns the API does not return yet (site and post, duty status, scores) show "—", as do shift and post in the details.
+- Colours come from `SitesFleet/sitesFleetStyles.ts`; the design uses the same palette.
+
+## 5. Design changes
+
+- Enrol form: added email, temporary password, base salary, device model, IMEI and face photo; the full name is split into first and last name, as the API needs.
+- Added without a design: "Edit Info", "Update Device", and the remove button in the community Guards tab.
+- Removed: role and status filters, handheld battery, the three-field emergency section.
+- "Phoenix Park" names were replaced in every module's dummy data, form options and placeholders.
+
+## 6. Verification done (2026-12-24)
+
+**Real backend (Guard 1):** list, search with a match and with none, details, edit (saved, then cleared again), device update.
+
+**Intercepted requests (nothing sent):** enrol with validation, date, photo and site; enrol with a failed site assignment; add and remove in the community Guards tab with success and failure; new community with two guards, one failing. Enrolling creates a real login account, so it was not run live.
+
+Type check and production build pass; no console errors.
+
+## 7. Open items
+
+Backend errors:
+
+- [ ] **Add guard to community** returns 400: `Unknown column 'community_id'` in the `guards` table. Looks like a missing migration.
+- [ ] **Community guard list** returns 500: `community_id` is ambiguous in the query. The response shape is unconfirmed until this works, so check the tab's fields then.
+- [ ] Raw SQL text is returned to the client in these errors, and in update info when the names are missing.
+- [ ] Update info clears fields that are left out. Confirm this is intended.
+
+Missing APIs or fields:
+
+- [ ] Guard Qualifications API, performance API, and the "guard requests" API seen in Postman.
+- [ ] Site and post, shift, duty status and scores on the guard list and details.
+- [ ] Success response of add guard: the site assignment expects `data.user_id`.
+
+To do:
+
+- [ ] Enrol one officer by hand on the real backend.
+- [ ] Guard 1 still has test values: a `TEST-FG-01` device and a blank test face photo.
+
+## 8. Discussion log
+
+- **2026-12-24:** New list and Enrol Officer designs received, with the rule not to use "Phoenix Park Village" anywhere.
+- **2026-12-24:** API notes and 7 Postman screenshots received. Decisions: all API fields go on the Enrol form; live tests on Guard 1 only, with no new account created.

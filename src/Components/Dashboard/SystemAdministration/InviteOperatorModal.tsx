@@ -43,7 +43,7 @@ const InviteOperatorModal: React.FC<InviteOperatorModalProps> = ({
       corporateEmail: "",
       operatorRole: "Operations Manager",
       accessScope: "All Sites (Fleet-Wide)",
-      assignedSite: "Phoenix Park Village 1",
+      assignedSite: "Palm Grove Village 1",
     },
   });
 
@@ -186,7 +186,7 @@ const InviteOperatorModal: React.FC<InviteOperatorModalProps> = ({
             placeholder="Select operational site"
             triggerClassName="!bg-[#040814] !border-[#18233c] !text-slate-200 text-xs h-10 rounded-lg focus:!border-cyan-500"
           >
-            <SelectItem value="Phoenix Park Village 1">Phoenix Park Village 1</SelectItem>
+            <SelectItem value="Palm Grove Village 1">Palm Grove Village 1</SelectItem>
             <SelectItem value="St. Catherine Palms Estate">St. Catherine Palms Estate</SelectItem>
             <SelectItem value="Ocean Ridge Heights Estate">Ocean Ridge Heights Estate</SelectItem>
             <SelectItem value="All Contracted Sites">All Contracted Sites</SelectItem>

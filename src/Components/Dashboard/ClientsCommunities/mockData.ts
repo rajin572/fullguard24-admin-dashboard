@@ -3,8 +3,8 @@ import { IClientCommunityItem } from "@/types";
 export const DUMMY_CLIENTS_COMMUNITIES: IClientCommunityItem[] = [
   {
     _id: "client-1",
-    communityName: "Phoenix Park Village 1",
-    legalEntity: "Phoenix Park Village 1 Executive Body Limited",
+    communityName: "Palm Grove Village 1",
+    legalEntity: "Palm Grove Village 1 Executive Body Limited",
     subscriptionTier: "SOVEREIGN",
     activeGuards: 14,
     monthlyBillingJmd: "$4.25M JMD",
@@ -20,21 +20,21 @@ export const DUMMY_CLIENTS_COMMUNITIES: IClientCommunityItem[] = [
         name: "Beverley Taylor-Rattray",
         role: "Treasurer",
         phone: "+1 876-555-4011",
-        email: "secretary@phoenixpark2.org",
+        email: "secretary@palmgrove.example",
       },
       {
         _id: "ct-2",
         name: "Dr. Horace Campbell",
         role: "President / Chairman",
         phone: "+1 876-555-4012",
-        email: "president@phoenixpark2.org",
+        email: "president@palmgrove.example",
       },
       {
         _id: "ct-3",
         name: "Jhon Doe",
         role: "Property Manager",
         phone: "+1 876-555-4012",
-        email: "president@phoenixpark2.org",
+        email: "president@palmgrove.example",
       },
     ],
     serviceScope: [

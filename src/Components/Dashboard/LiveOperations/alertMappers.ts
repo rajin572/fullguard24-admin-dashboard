@@ -1,5 +1,6 @@
 import { IIncident, IPanicAlert, IPriorityAlert, TIncidentStatus, TSosStatus } from "@/types";
 import { formatLastActive } from "@/utils/activityTime";
+import { personName } from "@/utils/personName";
 
 export const INCIDENT_STATUS_LABEL: Record<TIncidentStatus, string> = {
   pending: "Pending",
@@ -45,9 +46,6 @@ const sosSeverity: Partial<Record<TSosStatus, IPriorityAlert["severity"]>> = {
   active: "critical",
   dispatched: "high",
 };
-
-export const personName = (person?: { first_name: string; last_name: string } | null) =>
-  [person?.first_name, person?.last_name].filter(Boolean).join(" ");
 
 export const sosLot = (sos: Pick<IPanicAlert, "lot_number" | "resident">) =>
   sos.lot_number ?? sos.resident?.lot_number ?? null;

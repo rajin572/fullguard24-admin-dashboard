@@ -8,7 +8,8 @@ import IncidentDetailPanel from "@/Components/Dashboard/LiveOperations/IncidentD
 import SosDetailPanel from "@/Components/Dashboard/LiveOperations/SosDetailPanel";
 import AssignGuardModal from "@/Components/Dashboard/LiveOperations/AssignGuardModal";
 import ConfirmModal from "@/Components/ui/CustomUi/Modal/ConfirmModal";
-import { incidentToAlert, personName, sosToAlert } from "@/Components/Dashboard/LiveOperations/alertMappers";
+import { incidentToAlert, sosToAlert } from "@/Components/Dashboard/LiveOperations/alertMappers";
+import { personName } from "@/utils/personName";
 import {
   IIncident,
   IPanicAlert,

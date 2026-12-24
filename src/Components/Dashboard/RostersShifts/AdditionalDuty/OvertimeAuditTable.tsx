@@ -1,8 +1,21 @@
 import React from "react";
-import { Plus, DollarSign } from "lucide-react";
+import { DollarSign, Plus } from "lucide-react";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import { Button } from "@/Components/ui/button";
+import { SF_BTN_CYAN_OUTLINE } from "@/Components/Dashboard/SitesFleet/sitesFleetStyles";
 import { IOvertimeRecord } from "@/types";
+import {
+  RS_BADGE_CYAN,
+  RS_BTN_GREEN,
+  RS_CARD,
+  RS_TABLE,
+  RS_TABLE_HEADER_ROW,
+  RS_TABLE_ROW,
+  RS_TEXT,
+  RS_TITLE,
+} from "../rosterStyles";
+import { ApprovalBadge } from "../shared/ApprovalBadge";
+import { cn } from "@/lib/utils";
 
 interface OvertimeAuditTableProps {
   overtimeRecords: IOvertimeRecord[];
@@ -10,130 +23,88 @@ interface OvertimeAuditTableProps {
   onSyncPayroll: () => void;
 }
 
-const OvertimeAuditTable: React.FC<OvertimeAuditTableProps> = ({
-  overtimeRecords,
-  onLogOvertime,
-  onSyncPayroll,
-}) => {
+const OvertimeAuditTable: React.FC<OvertimeAuditTableProps> = ({ overtimeRecords, onLogOvertime, onSyncPayroll }) => {
   const columns: Column<IOvertimeRecord>[] = [
     {
-      header: "GUARD",
+      header: "Guard",
       accessorKey: "guardName",
-      render: (guardName) => (
-        <span className="text-xs font-bold text-white tracking-tight">
-          {guardName as string}
-        </span>
-      ),
+      width: 140,
+      render: (_, row) => <span className={RS_TITLE}>{row.guardName}</span>,
     },
     {
-      header: "SITE",
+      header: "Site",
       accessorKey: "site",
-      render: (site) => (
-        <span className="text-xs text-slate-300">
-          {site as string}
-        </span>
-      ),
+      width: 154,
+      render: (_, row) => <span className={RS_TEXT}>{row.site}</span>,
     },
     {
-      header: "DATE",
+      header: "Date",
       accessorKey: "date",
-      render: (date) => (
-        <span className="text-xs text-slate-300 font-mono">
-          {date as string}
-        </span>
-      ),
+      width: 92,
+      render: (_, row) => <span className={cn(RS_TEXT, "whitespace-nowrap")}>{row.date}</span>,
     },
     {
-      header: "SCHEDULED SHIFT",
+      header: "Scheduled Shift",
       accessorKey: "scheduledShift",
-      render: (scheduledShift) => (
-        <span className="text-xs text-slate-300 font-mono">
-          {scheduledShift as string}
-        </span>
-      ),
+      width: 130,
+      render: (_, row) => <span className={RS_TEXT}>{row.scheduledShift}</span>,
     },
     {
-      header: "EXTRA HOURS",
+      header: "Extra Hours",
       accessorKey: "extraHours",
-      render: (extraHours) => (
-        <span className="text-xs font-bold text-white font-mono">
-          {extraHours as string}
-        </span>
-      ),
+      width: 76,
+      headerClassName: "whitespace-normal leading-tight",
+      render: (_, row) => <span className={cn(RS_TEXT, "whitespace-nowrap")}>{row.extraHours}</span>,
     },
     {
-      header: "JUSTIFICATION",
+      header: "Justification",
       accessorKey: "justification",
-      render: (justification) => (
-        <p className="text-xs text-slate-300 leading-relaxed max-w-md">
-          {justification as string}
-        </p>
-      ),
+      render: (_, row) => <span className={RS_TEXT}>{row.justification}</span>,
     },
     {
-      header: "PAYROLL SYNC",
+      header: "Payroll Sync",
       accessorKey: "payrollSync",
-      render: (sync) => (
-        <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-[#04242d] text-cyan-400 border border-cyan-800 font-mono tracking-wider">
-          {sync === "QUEUED_FOR_PAYROLL" ? "QUEUED FOR PAYROLL" : (sync as string)}
-        </span>
-      ),
+      width: 112,
+      render: (_, row) => <span className={RS_BADGE_CYAN}>{row.payrollSync.replace(/_/g, " ")}</span>,
     },
     {
-      header: "APPROVAL",
+      header: "Approval",
       accessorKey: "approval",
-      render: (approval) => (
-        <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-400 border border-emerald-800 font-mono tracking-wider">
-          {approval as string}
-        </span>
-      ),
+      width: 90,
+      render: (_, row) => <ApprovalBadge status={row.approval} />,
     },
   ];
 
   return (
-    <div className="bg-[#0b1329] border border-[#18233c] rounded-xl p-5 space-y-4 shadow-sm">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
+    <div className={RS_CARD}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1f2d46] px-4 py-3.5">
         <div>
-          <h3 className="text-base font-bold text-white tracking-tight">
-            Extra Time & Overtime Audit Logging
-          </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <h2 className="text-base font-semibold leading-tight text-white">Extra Time &amp; Overtime Audit Logging</h2>
+          <p className="mt-1 text-[13px] text-slate-400">
             Reconciled against GPS telemetry and shift logs before payroll queueing
           </p>
         </div>
-
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <Button
-            type="button"
-            onClick={onLogOvertime}
-            variant="outline"
-            className="bg-[#10192e] hover:bg-[#182747] border-[#1f2e4d] text-cyan-400 hover:text-cyan-300 font-bold text-xs h-9 px-3.5 rounded-lg flex items-center gap-1.5 shadow-sm transition-all"
-          >
-            <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+        <div className="flex items-center gap-2 shrink-0">
+          <Button type="button" onClick={onLogOvertime} className={cn(SF_BTN_CYAN_OUTLINE, "h-7 gap-1")}>
+            <Plus className="size-3.5" />
             Log Overtime
           </Button>
-
-          <Button
-            type="button"
-            onClick={onSyncPayroll}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs h-9 px-4 rounded-lg flex items-center gap-1.5 shadow-sm transition-all"
-          >
-            <DollarSign className="w-3.5 h-3.5 stroke-[2.8]" />
+          <Button type="button" onClick={onSyncPayroll} className={RS_BTN_GREEN}>
+            <DollarSign className="size-3" />
             Sync to Payroll
           </Button>
         </div>
       </div>
-
-      <div className="border border-[#18233c] rounded-xl overflow-hidden">
-        <ReusableTable<IOvertimeRecord>
-          data={overtimeRecords}
-          columns={columns}
-          pagination={false}
-        />
-      </div>
+      <ReusableTable<IOvertimeRecord>
+        data={overtimeRecords}
+        columns={columns}
+        scroll={false}
+        headerRowClassName={RS_TABLE_HEADER_ROW}
+        rowClassName={RS_TABLE_ROW}
+        containerClassName={cn(RS_TABLE, "[&_table]:min-w-[980px] [&_th]:h-10")}
+      />
     </div>
   );
 };
 
 export default OvertimeAuditTable;
-

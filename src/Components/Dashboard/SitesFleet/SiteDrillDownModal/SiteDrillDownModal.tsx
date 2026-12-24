@@ -1,78 +1,67 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
+import SpinLoader from "@/Components/ui/CustomUi/SpinLoader";
 import { Button } from "@/Components/ui/button";
+import { useGetCommunityQuery } from "@/redux/features/sitesFleet/sitesFleetApi";
+import { ICommunityListItem } from "@/types";
 import SiteOverviewTab from "./SiteOverviewTab";
 import SiteGuardsTab from "./SiteGuardsTab";
-import SiteQualificationsTab from "./SiteQualificationsTab";
 import SiteIncidentsTab from "./SiteIncidentsTab";
 import SiteStandingOrdersTab from "./SiteStandingOrdersTab";
 import SiteContractTab from "./SiteContractTab";
 import { SfTabNav } from "../shared/SitesFleetShared";
-import { SF_MODAL, SF_BADGE_CYAN, SF_BTN_SECONDARY, SF_DIVIDER } from "../sitesFleetStyles";
-import { ISiteDetail, ISiteGuardItem, ISiteItem } from "@/types";
-import { DUMMY_SITE_DETAILS, buildSiteDetail } from "../mockData";
+import { parseApiDate } from "@/utils/dateFormet";
+import {
+  SF_BADGE_AMBER,
+  SF_BADGE_CYAN,
+  SF_BADGE_EMERALD,
+  SF_BADGE_RED,
+  SF_BTN_SECONDARY,
+  SF_DIVIDER,
+  SF_MODAL,
+} from "../sitesFleetStyles";
 import { cn } from "@/lib/utils";
-// import { useGetSiteDetailQuery } from "@/redux/features/sitesFleet/sitesFleetApi";
 
 interface SiteDrillDownModalProps {
-  open: boolean;
+  site: ICommunityListItem;
   onClose: () => void;
-  siteId: string | null;
-  /** List row of the selected site (design-only fallback for rows without mock detail). */
-  siteSummary?: ISiteItem;
-  onSelectGuard: (guard: ISiteGuardItem) => void;
-  onViewOfficerDetails: (officerId: string) => void;
 }
 
-type TabKey = "overview" | "guards" | "qualifications" | "incidents" | "standing-orders" | "contract";
+type TabKey = "overview" | "guards" | "incidents" | "standing-orders" | "contract";
 
 const TABS: { value: TabKey; label: string }[] = [
   { value: "overview", label: "Overview" },
   { value: "guards", label: "Guards" },
-  { value: "qualifications", label: "Qualifications" },
   { value: "incidents", label: "Incidents" },
   { value: "standing-orders", label: "Standing Orders" },
   { value: "contract", label: "Contract" },
 ];
 
 // Data-heavy tabs render in the wider frame (per design)
-const WIDE_TABS: TabKey[] = ["qualifications", "incidents", "standing-orders"];
+const WIDE_TABS: TabKey[] = ["incidents", "standing-orders"];
 
-const SiteDrillDownModal: React.FC<SiteDrillDownModalProps> = ({
-  open,
-  onClose,
-  siteId,
-  siteSummary,
-  onSelectGuard,
-  onViewOfficerDetails,
-}) => {
+// The API has no contract status, so it is worked out from the contract dates.
+const contractStatus = (start: string | null, end: string | null) => {
+  if (!start || !end) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (parseApiDate(start) > today) return { label: "Pending", badge: SF_BADGE_AMBER };
+  if (parseApiDate(end) < today) return { label: "Expired", badge: SF_BADGE_RED };
+  return { label: "Active", badge: SF_BADGE_EMERALD };
+};
+
+const SiteDrillDownModal: React.FC<SiteDrillDownModalProps> = ({ site, onClose }) => {
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
-
-  useEffect(() => {
-    if (open) setActiveTab("overview");
-  }, [open, siteId]);
-
-  // TODO: wire to useGetSiteDetailQuery once the endpoint exists.
-  /*
-  const { data: apiData, isFetching } = useGetSiteDetailQuery(siteId ?? "", {
-    skip: !open || !siteId,
-    refetchOnMountOrArgChange: true,
-  });
-  const site = apiData?.data;
-  if (isFetching || !site) return null;
-  */
-
-  // Design-only fallback:
-  const site: ISiteDetail | undefined =
-    (siteId && DUMMY_SITE_DETAILS[siteId]) || (siteSummary ? buildSiteDetail(siteSummary) : undefined);
-
-  if (!site) return null;
+  const { data, isError } = useGetCommunityQuery(site.id, { refetchOnMountOrArgChange: true });
+  const community = data?.data;
+  const status = community && contractStatus(community.contract_start, community.contract_end);
+  const address = [community?.street_address, community?.city, community?.parish].filter(Boolean).join(", ");
 
   const isWide = WIDE_TABS.includes(activeTab);
 
   return (
     <ReusableModal
-      open={open}
+      open
       onOpenChange={(isOpen) => !isOpen && onClose()}
       maxWidth={cn(
         "max-w-[calc(100%-2rem)]",
@@ -86,14 +75,12 @@ const SiteDrillDownModal: React.FC<SiteDrillDownModalProps> = ({
       footerClassName="px-5 sm:px-[26px] pb-5 pt-0"
       title={
         <div className="px-5 sm:px-[26px] pt-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={SF_BADGE_CYAN}>{site.tier} Package</span>
-            <span className="inline-flex items-center text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded bg-[#073b3e] text-[#01bf8e]">
-              Contract {site.contractStatus}
-            </span>
+          <div className="flex flex-wrap items-center gap-2 min-h-5">
+            {community?.subscription_tier && <span className={SF_BADGE_CYAN}>{community.subscription_tier}</span>}
+            {status && <span className={status.badge}>Contract {status.label}</span>}
           </div>
-          <h3 className="text-lg font-semibold text-white mt-3 leading-tight">{site.name}</h3>
-          <p className="text-sm text-slate-300 mt-1.5">{site.address}</p>
+          <h3 className="text-lg font-semibold text-white mt-3 leading-tight">{community?.name ?? site.name}</h3>
+          <p className="text-sm text-slate-300 mt-1.5">{address}</p>
 
           <SfTabNav
             className="mt-4"
@@ -111,16 +98,19 @@ const SiteDrillDownModal: React.FC<SiteDrillDownModalProps> = ({
         </div>
       }
     >
-      {activeTab === "overview" && <SiteOverviewTab site={site} />}
-      {activeTab === "guards" && (
-        <SiteGuardsTab guards={site.guards} siteName={site.name} onSelectGuard={onSelectGuard} />
+      {community ? (
+        <>
+          {activeTab === "overview" && <SiteOverviewTab community={community} />}
+          {activeTab === "guards" && <SiteGuardsTab community={community} />}
+          {activeTab === "incidents" && <SiteIncidentsTab communityId={community.id} />}
+          {activeTab === "standing-orders" && <SiteStandingOrdersTab community={community} />}
+          {activeTab === "contract" && <SiteContractTab community={community} />}
+        </>
+      ) : (
+        <div className="flex justify-center py-20">
+          {isError ? <p className="text-sm text-slate-300">Could not load this community. Close and try again.</p> : <SpinLoader />}
+        </div>
       )}
-      {activeTab === "qualifications" && (
-        <SiteQualificationsTab site={site} onViewOfficerDetails={onViewOfficerDetails} />
-      )}
-      {activeTab === "incidents" && <SiteIncidentsTab site={site} />}
-      {activeTab === "standing-orders" && <SiteStandingOrdersTab site={site} />}
-      {activeTab === "contract" && <SiteContractTab contract={site.contract} />}
     </ReusableModal>
   );
 };

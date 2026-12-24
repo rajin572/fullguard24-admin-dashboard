@@ -12,69 +12,7 @@ import {
 } from "../sitesFleetStyles";
 
 // ---------------------------------------------------------------------
-// Officer avatar — renders the API photo when present, otherwise a
-// tonal gradient disc with initials (matches the design portraits).
-// ---------------------------------------------------------------------
-const AVATAR_GRADIENTS = [
-  "from-[#b08a63] to-[#6f6457]",
-  "from-[#8a9bb0] to-[#3e5068]",
-  "from-[#cc8247] to-[#6e3f22]",
-  "from-[#b9bec4] to-[#646a72]",
-  "from-[#5f8f9e] to-[#2b4652]",
-];
-
-const pickGradient = (seed: string) => {
-  const sum = seed.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
-  return AVATAR_GRADIENTS[sum % AVATAR_GRADIENTS.length];
-};
-
-interface OfficerAvatarProps {
-  initials: string;
-  avatarUrl?: string;
-  size?: "sm" | "md" | "lg";
-  ring?: boolean;
-  seed?: string;
-  /** Position in a roster — gives neighbouring avatars distinct tones. */
-  toneIndex?: number;
-  className?: string;
-}
-
-const AVATAR_SIZE = {
-  sm: "w-8 h-8 text-[10px]",
-  md: "w-9 h-9 text-[11px]",
-  lg: "w-14 h-14 text-sm",
-};
-
-export const OfficerAvatar: React.FC<OfficerAvatarProps> = ({
-  initials,
-  avatarUrl,
-  size = "md",
-  ring = false,
-  seed,
-  toneIndex,
-  className,
-}) => (
-  <div
-    className={cn(
-      "rounded-full shrink-0 overflow-hidden flex items-center justify-center font-bold text-white bg-linear-to-br",
-      toneIndex !== undefined
-        ? AVATAR_GRADIENTS[toneIndex % AVATAR_GRADIENTS.length]
-        : pickGradient(seed ?? initials),
-      AVATAR_SIZE[size],
-      ring && "ring-2 ring-[#00cce8] ring-offset-0",
-      className
-    )}
-  >
-    {avatarUrl ? (
-      <img src={avatarUrl} alt={initials} className="w-full h-full object-cover" />
-    ) : (
-      <span className="drop-shadow-sm">{initials}</span>
-    )}
-  </div>
-);
-
-// ---------------------------------------------------------------------
-// KPI stat card (Overview / Qualifications / Incidents / Performance)
+// KPI stat card (Overview / Incidents)
 // ---------------------------------------------------------------------
 interface SfStatCardProps {
   label: string;
@@ -164,46 +102,18 @@ export const SfTabNav: React.FC<SfTabNavProps> = ({ options, value, onChange, cl
 );
 
 // ---------------------------------------------------------------------
-// Inline drawer form shell (Record Qualification / Log Incident / Amendment)
+// Inline form shell (add / edit standing order)
 // ---------------------------------------------------------------------
 interface SfInlineFormShellProps {
   title: string;
-  tone?: "cyan" | "orange";
   onClose: () => void;
   children: React.ReactNode;
-  className?: string;
-  headerClassName?: string;
 }
 
-export const SfInlineFormShell: React.FC<SfInlineFormShellProps> = ({
-  title,
-  tone = "cyan",
-  onClose,
-  children,
-  className,
-  headerClassName,
-}) => (
-  <div
-    className={cn(
-      "bg-[#030719] border rounded-2xl px-5 pt-5 pb-4 animate-in fade-in duration-200",
-      tone === "cyan" ? "border-[#0089a3]" : "border-[#b76c12]",
-      className
-    )}
-  >
-    <div
-      className={cn(
-        "flex items-center justify-between pb-3 mb-4 border-b border-[#253249]",
-        headerClassName
-      )}
-    >
-      <h4
-        className={cn(
-          "text-[15px] font-semibold uppercase tracking-wide",
-          tone === "cyan" ? "text-[#00bbd4]" : "text-[#f59e0b]"
-        )}
-      >
-        {title}
-      </h4>
+export const SfInlineFormShell: React.FC<SfInlineFormShellProps> = ({ title, onClose, children }) => (
+  <div className="bg-[#030719] border border-[#0089a3] rounded-2xl px-5 py-5 animate-in fade-in duration-200">
+    <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#253249]">
+      <h4 className="text-[15px] font-semibold uppercase tracking-wide text-[#00bbd4]">{title}</h4>
       <button
         type="button"
         onClick={onClose}

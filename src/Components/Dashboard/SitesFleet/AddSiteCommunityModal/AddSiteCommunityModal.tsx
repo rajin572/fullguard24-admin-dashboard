@@ -1,15 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { useForm, FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { format } from "date-fns";
 import { toast } from "sonner";
 import ReusableModal from "@/Components/ui/CustomUi/ReuseableModal";
 import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
+import SpinLoader from "@/Components/ui/CustomUi/SpinLoader";
 import { Button } from "@/Components/ui/button";
-import { addSiteCommunitySchema, AddSiteCommunityFormValues } from "@/schemas/sitesFleet.schema";
-import { ICreateSiteCommunityPayload, ISiteItem } from "@/types";
+import { CommunityFormValues, createCommunitySchema, editCommunitySchema } from "@/schemas/sitesFleet.schema";
+import {
+  useCreateCommunityMutation,
+  useGetCommunityQuery,
+  useUpdateCommunityMutation,
+} from "@/redux/features/sitesFleet/sitesFleetApi";
+import { useAddGuardToCommunityMutation } from "@/redux/features/guard/guardApi";
+import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 import { SfTabNav } from "../shared/SitesFleetShared";
 import { SF_BADGE_CYAN, SF_BTN_PRIMARY, SF_BTN_SECONDARY, SF_DIVIDER, SF_MODAL } from "../sitesFleetStyles";
+import {
+  communityToForm,
+  emptyCommunityForm,
+  formToCommunityRequest,
+  formToCreateRequest,
+} from "../communityFormMapper";
 import {
   StepAdminAccount,
   StepBasicIdentity,
@@ -19,25 +31,23 @@ import {
   StepSiteDetails,
 } from "./WizardSteps";
 import { cn } from "@/lib/utils";
-// import { useCreateSiteCommunityMutation } from "@/redux/features/sitesFleet/sitesFleetApi";
-// import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
 interface AddSiteCommunityModalProps {
-  open: boolean;
   onClose: () => void;
-  /** Design-only hook so the page can show the new row until the list API is wired. */
-  onCreated?: (site: ISiteItem) => void;
+  /** Set to edit an existing community; leave out to create one. */
+  communityId?: number;
 }
 
-type FieldName = FieldPath<AddSiteCommunityFormValues>;
+type FieldName = FieldPath<CommunityFormValues>;
+type StepKey = "identity" | "site" | "admin" | "plan" | "fleet" | "review";
 
-const STEPS: { label: string; fields: FieldName[] }[] = [
+const ALL_STEPS: { key: StepKey; label: string; fields: FieldName[] }[] = [
   {
+    key: "identity",
     label: "Basic Identity",
     fields: [
       "communityName",
       "legalEntityName",
-      "siteIdentifier",
       "classification",
       "parish",
       "city",
@@ -46,112 +56,63 @@ const STEPS: { label: string; fields: FieldName[] }[] = [
       "officePhone",
     ],
   },
-  { label: "Site Details", fields: ["totalLots", "activeGatehouses", "gatehouseDesignations", "deploymentFeatures"] },
-  { label: "Admin Account", fields: ["adminFullName", "adminEmail", "adminPhone", "adminTempPassword"] },
-  { label: "Plan & Contract", fields: ["tier", "contractStart", "contractEnd", "monthlyRetainer", "slaTarget"] },
+  { key: "site", label: "Site Details", fields: ["phases", "totalLots", "activeGatehouses", "boundary"] },
   {
-    label: "Security Fleet",
-    fields: ["rosterGuardFleet", "headOfSecurity", "fieldSupervisor", "minimumPostArming", "antiSleepChallengeRate"],
+    key: "admin",
+    label: "Admin Account",
+    fields: ["adminFirstName", "adminLastName", "adminEmail", "adminPhone", "adminPassword"],
   },
-  { label: "Review & Launch", fields: [] },
+  { key: "plan", label: "Plan & Contract", fields: ["tier", "contractStart", "contractEnd"] },
+  { key: "fleet", label: "Security Fleet", fields: ["guards", "minimumPostArming", "antiSleepTime"] },
+  { key: "review", label: "Review & Launch", fields: [] },
 ];
 
-const DEFAULT_VALUES: AddSiteCommunityFormValues = {
-  communityName: "",
-  legalEntityName: "",
-  siteIdentifier: "",
-  classification: "Gated Residential Estate",
-  parish: "St. Catherine",
-  city: "Spanish Town",
-  streetAddress: "",
-  officialEmail: "",
-  officePhone: "+1 (876) 555-0199",
-  totalLots: "120",
-  activeGatehouses: "2",
-  gatehouseDesignations: "Gate 1 (Main Resident & Visitor), Gate 2 (Commercial / Contractor)",
-  deploymentFeatures: ["Armed Perimeter", "Dual Gate", "NFC Patrol Matrix", "Solar Perimeter"],
-  adminFullName: "",
-  adminEmail: "",
-  adminPhone: "",
-  adminTempPassword: "",
-  tier: "SENTINEL",
-  contractStart: new Date(2026, 10, 1),
-  contractEnd: new Date(2030, 10, 1),
-  monthlyRetainer: "15000",
-  slaTarget: "98",
-  rosterGuardFleet: "10",
-  headOfSecurity: "Captain Anthony Bailey",
-  fieldSupervisor: "Sgt. Jhon Doe",
-  minimumPostArming: "Armed Tactical (PSRA Firearm)",
-  antiSleepChallengeRate: "Every 25 Mins (Standard Security)",
-};
+const EDIT_STEPS = ALL_STEPS.map((s) => (s.key === "review" ? { ...s, label: "Review & Save" } : s));
 
-/** Maps the flat wizard form into the nested API payload. */
-const toPayload = (v: AddSiteCommunityFormValues): ICreateSiteCommunityPayload => ({
-  basicIdentity: {
-    communityName: v.communityName,
-    legalEntityName: v.legalEntityName,
-    siteIdentifier: v.siteIdentifier,
-    classification: v.classification,
-    parish: v.parish,
-    city: v.city,
-    streetAddress: v.streetAddress,
-    officialEmail: v.officialEmail,
-    officePhone: v.officePhone,
-  },
-  siteDetails: {
-    totalLots: Number(v.totalLots),
-    activeGatehouses: Number(v.activeGatehouses),
-    gatehouseDesignations: v.gatehouseDesignations,
-    deploymentFeatures: v.deploymentFeatures,
-  },
-  adminAccount: {
-    fullName: v.adminFullName,
-    email: v.adminEmail,
-    phone: v.adminPhone,
-    temporaryPassword: v.adminTempPassword,
-  },
-  planContract: {
-    tier: v.tier,
-    contractStart: format(v.contractStart, "yyyy-MM-dd"),
-    contractEnd: format(v.contractEnd, "yyyy-MM-dd"),
-    monthlyRetainer: Number(v.monthlyRetainer),
-    slaTarget: Number(v.slaTarget),
-  },
-  securityFleet: {
-    rosterGuardFleet: Number(v.rosterGuardFleet),
-    headOfSecurity: v.headOfSecurity,
-    fieldSupervisor: v.fieldSupervisor,
-    minimumPostArming: v.minimumPostArming,
-    antiSleepChallengeRate: v.antiSleepChallengeRate,
-  },
-});
-
-const AddSiteCommunityModal: React.FC<AddSiteCommunityModalProps> = ({ open, onClose, onCreated }) => {
+const AddSiteCommunityModal: React.FC<AddSiteCommunityModalProps> = ({ onClose, communityId }) => {
+  const isEdit = communityId !== undefined;
+  const steps = isEdit ? EDIT_STEPS : ALL_STEPS;
   const [step, setStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isReady, setIsReady] = useState(!isEdit);
 
-  // const [createSiteCommunity] = useCreateSiteCommunityMutation();
+  const [createCommunity] = useCreateCommunityMutation();
+  const [updateCommunity] = useUpdateCommunityMutation();
+  const [addGuardToCommunity] = useAddGuardToCommunityMutation();
+  const { data, isFetching, isError } = useGetCommunityQuery(communityId ?? 0, {
+    skip: !isEdit,
+    refetchOnMountOrArgChange: true,
+  });
+  const community = data?.data;
 
-  const form = useForm<AddSiteCommunityFormValues>({
-    resolver: zodResolver(addSiteCommunitySchema),
-    defaultValues: DEFAULT_VALUES,
+  const form = useForm<CommunityFormValues>({
+    resolver: zodResolver(isEdit ? editCommunitySchema : createCommunitySchema),
+    defaultValues: emptyCommunityForm(),
     mode: "onTouched",
   });
 
   useEffect(() => {
-    if (open) {
-      setStep(0);
-      form.reset(DEFAULT_VALUES);
-    }
-  }, [open, form]);
+    // Fill the form before the steps render: a select that mounts empty clears a saved value it has no option for.
+    if (isReady || isFetching || isError || !community) return;
+    form.reset(communityToForm(community));
+    setIsReady(true);
+  }, [isReady, isFetching, isError, community, form]);
 
-  const isLastStep = step === STEPS.length - 1;
+  // Tags, selects and the map never blur, so "onTouched" alone would leave their errors on screen.
+  useEffect(() => {
+    const subscription = form.watch((_values, { name }) => {
+      if (name && form.getFieldState(name).error) form.trigger(name);
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
+
+  const isLastStep = step === steps.length - 1;
+  const stepKey = steps[step].key;
 
   /** Validates every step from `from` up to (not including) `to`; stops at the first invalid one. */
   const validateThrough = async (from: number, to: number) => {
     for (let i = from; i < to; i++) {
-      const ok = await form.trigger(STEPS[i].fields, { shouldFocus: true });
+      const ok = await form.trigger(steps[i].fields, { shouldFocus: true });
       if (!ok) {
         setStep(i);
         return false;
@@ -168,68 +129,72 @@ const AddSiteCommunityModal: React.FC<AddSiteCommunityModalProps> = ({ open, onC
     if (await validateThrough(step, target)) setStep(target);
   };
 
-  const handleCreate = async (values: AddSiteCommunityFormValues) => {
-    const payload = toPayload(values);
-    setIsSubmitting(true);
+  const assignGuards = async (newCommunityId: number | undefined, values: CommunityFormValues) => {
+    const rows = values.guards.filter((row) => row.guardId);
+    let failed = 0;
+    for (const row of rows) {
+      const res = newCommunityId
+        ? await tryCatchWrapper(
+            addGuardToCommunity,
+            {
+              body: {
+                community_id: newCommunityId,
+                guard_id: Number(row.guardId),
+                designation: row.designation,
+                assigned_tactical_post: row.assignedGate,
+              },
+            },
+            { showToast: false }
+          )
+        : null;
+      if (!res?.success) failed++;
+    }
+    if (failed) {
+      toast.error(
+        `The community was created, but ${failed} of ${rows.length} guards could not be assigned. Add them from its Guards tab.`,
+        { duration: 8000 }
+      );
+    }
+  };
 
-    // TODO: wire to useCreateSiteCommunityMutation once the endpoint exists.
-    /*
-    const res = await tryCatchWrapper(
-      createSiteCommunity,
-      { body: payload },
-      {
-        toastLoadingMessage: "Provisioning community, admin account and guard posts...",
-        toastSuccessMessage: `${values.communityName} created & launched`,
-      }
-    );
+  const handleSave = async (values: CommunityFormValues) => {
+    setIsSubmitting(true);
+    const res = isEdit
+      ? await tryCatchWrapper(
+          updateCommunity,
+          { params: { id: communityId }, body: formToCommunityRequest(values) },
+          { toastLoadingMessage: "Saving community..." }
+        )
+      : await tryCatchWrapper(
+          createCommunity,
+          { body: formToCreateRequest(values) },
+          { toastLoadingMessage: "Creating community and admin account..." }
+        );
+    if (res?.success && !isEdit) await assignGuards(res.data?.id, values);
     setIsSubmitting(false);
     if (res?.success) onClose();
-    return;
-    */
-
-    // Design-only fallback:
-    onCreated?.({
-      _id: `site-${Date.now()}`,
-      name: payload.basicIdentity.communityName,
-      address: [payload.basicIdentity.streetAddress, payload.basicIdentity.city, payload.basicIdentity.parish]
-        .filter(Boolean)
-        .join(", "),
-      tier: payload.planContract.tier,
-      guardsActive: 0,
-      guardsRequired: payload.securityFleet.rosterGuardFleet,
-      gatesCount: payload.siteDetails.activeGatehouses,
-      slaScore: `${payload.planContract.slaTarget}%`,
-      openIncidentsCount: 0,
-      headOfSecurity: payload.securityFleet.headOfSecurity,
-      contractStatus: "PENDING",
-    });
-    toast.success(`${values.communityName} created & launched`);
-    setIsSubmitting(false);
-    onClose();
   };
 
   const handlePrimary = async () => {
-    if (isLastStep) {
-      await form.handleSubmit(handleCreate, () => {
-        toast.error("Some details are missing — please review the highlighted step");
-        // Jump back to the first step that has an error
-        const errors = form.formState.errors;
-        const firstBad = STEPS.findIndex((s) => s.fields.some((f) => f in errors));
-        if (firstBad >= 0) setStep(firstBad);
-      })();
+    if (!isLastStep) {
+      await goToStep(step + 1);
       return;
     }
-    await goToStep(step + 1);
+    await form.handleSubmit(handleSave, (errors) => {
+      toast.error("Some details are missing. Please check the highlighted step.");
+      const firstBad = steps.findIndex((s) => s.fields.some((f) => f in errors));
+      if (firstBad >= 0) setStep(firstBad);
+    })();
   };
 
-  const tabOptions = STEPS.map((s, idx) => ({
+  const tabOptions = steps.map((s, idx) => ({
     value: String(idx),
     label: idx === step ? `Step ${idx + 1}: ${s.label}` : s.label,
   }));
 
   return (
     <ReusableModal
-      open={open}
+      open
       onOpenChange={(isOpen) => !isOpen && onClose()}
       maxWidth="max-w-[calc(100%-2rem)] sm:max-w-[896px]"
       className={cn(SF_MODAL, "max-h-[92vh]")}
@@ -241,16 +206,19 @@ const AddSiteCommunityModal: React.FC<AddSiteCommunityModalProps> = ({ open, onC
       title={
         <div className="px-5 sm:px-[26px] pt-6">
           <span className={cn(SF_BADGE_CYAN, "font-medium px-2.5 py-1")}>Gemini Secure Command Centre</span>
-          <h3 className="text-lg font-semibold text-white mt-3 leading-tight">Add New Community &amp; Operational Site</h3>
+          <h3 className="text-lg font-semibold text-white mt-3 leading-tight">
+            {isEdit ? "Edit Community & Operational Site" : "Add New Community & Operational Site"}
+          </h3>
           <p className="text-sm text-slate-300 mt-1">
-            Configure complete tenant scope, initial Community Super Admin, gate barriers, guard posts, and
-            contractual SLA parameters.
+            {isEdit
+              ? "Update the community's identity, boundary, gate barriers, plan, and guard post parameters."
+              : "Configure complete tenant scope, initial Community Super Admin, gate barriers, guard posts, and contractual SLA parameters."}
           </p>
           <SfTabNav
             className="mt-4"
             options={tabOptions}
             value={String(step)}
-            onChange={(v) => goToStep(Number(v))}
+            onChange={(v) => isReady && goToStep(Number(v))}
           />
         </div>
       }
@@ -265,23 +233,29 @@ const AddSiteCommunityModal: React.FC<AddSiteCommunityModalProps> = ({ open, onC
           </Button>
           <div className="flex items-center gap-2.5">
             <span className="text-xs text-slate-300 hidden sm:inline">
-              Step {step + 1} of {STEPS.length}
+              Step {step + 1} of {steps.length}
             </span>
-            <Button type="button" onClick={handlePrimary} disabled={isSubmitting} className={SF_BTN_PRIMARY}>
-              {isLastStep ? "Create & Launch Community" : `Continue to Step ${step + 2}`}
+            <Button type="button" onClick={handlePrimary} disabled={isSubmitting || !isReady} className={SF_BTN_PRIMARY}>
+              {isLastStep ? (isEdit ? "Save Changes" : "Create & Launch Community") : `Continue to Step ${step + 2}`}
             </Button>
           </div>
         </div>
       }
     >
-      <ReuseableForm form={form}>
-        {step === 0 && <StepBasicIdentity form={form} />}
-        {step === 1 && <StepSiteDetails form={form} />}
-        {step === 2 && <StepAdminAccount form={form} />}
-        {step === 3 && <StepPlanContract form={form} />}
-        {step === 4 && <StepSecurityFleet form={form} />}
-        {step === 5 && <StepReviewLaunch form={form} />}
-      </ReuseableForm>
+      {isReady ? (
+        <ReuseableForm form={form}>
+          {stepKey === "identity" && <StepBasicIdentity form={form} />}
+          {stepKey === "site" && <StepSiteDetails form={form} />}
+          {stepKey === "admin" && <StepAdminAccount form={form} isEdit={isEdit} />}
+          {stepKey === "plan" && <StepPlanContract form={form} />}
+          {stepKey === "fleet" && <StepSecurityFleet form={form} isEdit={isEdit} />}
+          {stepKey === "review" && <StepReviewLaunch form={form} isEdit={isEdit} />}
+        </ReuseableForm>
+      ) : (
+        <div className="flex justify-center py-20">
+          {isError && !isFetching ? <p className="text-sm text-slate-300">Could not load this community. Close and try again.</p> : <SpinLoader />}
+        </div>
+      )}
     </ReusableModal>
   );
 };

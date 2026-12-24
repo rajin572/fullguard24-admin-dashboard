@@ -46,7 +46,7 @@ export const DUMMY_OPERATOR_ACCOUNTS: IOperatorAccount[] = [
     email: "h.vance@geminisecure.com",
     role: "HEAD OF SECURITY",
     scope: "Assigned Sites",
-    assignedSites: "Phoenix Park Village 1",
+    assignedSites: "Palm Grove Village 1",
     mfaStatus: "◎ Enforced",
     lastLogin: "Today, 02:10 AM",
     status: "ACTIVE",

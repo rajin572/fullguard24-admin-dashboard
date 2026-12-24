@@ -1,183 +1,151 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { addDays, addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } from "date-fns";
 import { toast } from "sonner";
-import PageWraper from "@/Components/ui/CustomUi/PageWraper";
-import SpinLoader from "@/Components/ui/CustomUi/SpinLoader";
 import RostersHeader, { RosterTabKey } from "@/Components/Dashboard/RostersShifts/RostersHeader";
 import RosterSubheader, { RosterViewMode } from "@/Components/Dashboard/RostersShifts/RosterGrid/RosterSubheader";
 import FatigueAlertBanner from "@/Components/Dashboard/RostersShifts/RosterGrid/FatigueAlertBanner";
 import RosterGridTable from "@/Components/Dashboard/RostersShifts/RosterGrid/RosterGridTable";
+import RosterWeekTable from "@/Components/Dashboard/RostersShifts/RosterGrid/RosterWeekTable";
+import RosterMonthGrid from "@/Components/Dashboard/RostersShifts/RosterGrid/RosterMonthGrid";
 import LeaveBoardTable from "@/Components/Dashboard/RostersShifts/LeaveBoard/LeaveBoardTable";
 import OvertimeAuditTable from "@/Components/Dashboard/RostersShifts/AdditionalDuty/OvertimeAuditTable";
+import AssignShiftModal from "@/Components/Dashboard/RostersShifts/AssignShiftModal";
+import ReassignShiftModal from "@/Components/Dashboard/RostersShifts/ReassignShiftModal";
 import PublishBroadcastModal from "@/Components/Dashboard/RostersShifts/PublishBroadcastModal";
 import BookLeaveModal from "@/Components/Dashboard/RostersShifts/BookLeaveModal";
 import LogOvertimeModal from "@/Components/Dashboard/RostersShifts/LogOvertimeModal";
-import ReassignShiftModal from "@/Components/Dashboard/RostersShifts/ReassignShiftModal";
 import {
-  DUMMY_SHIFTS,
+  DUMMY_FATIGUE_ALERT,
   DUMMY_LEAVES,
   DUMMY_OVERTIME,
-  DUMMY_FATIGUE_ALERT,
+  DUMMY_POSTS,
+  DUMMY_TODAY,
+  DUMMY_TODAY_SHIFTS,
+  getDummyPlan,
 } from "@/Components/Dashboard/RostersShifts/mockData";
 import { IRosterShiftItem } from "@/types";
-// import {
-//   useGetRostersOverviewQuery,
-//   useSyncToPayrollMutation,
-// } from "@/redux/features/rostersShifts/rostersShiftsApi";
+// import { useGetRostersOverviewQuery, useSyncToPayrollMutation } from "@/redux/features/rostersShifts/rostersShiftsApi";
 // import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
+
+/** Roster weeks run Saturday to Friday. */
+const WEEK = { weekStartsOn: 6 } as const;
 
 const RostersShiftsPage = () => {
   const [activeTab, setActiveTab] = useState<RosterTabKey>("roster");
   const [viewMode, setViewMode] = useState<RosterViewMode>("day");
-
-  // Modals
-  const [isPublishOpen, setIsPublishOpen] = useState(false);
-  const [isBookLeaveOpen, setIsBookLeaveOpen] = useState(false);
-  const [isLogOvertimeOpen, setIsLogOvertimeOpen] = useState(false);
+  /** Any day inside the week or month on screen. */
+  const [cursor, setCursor] = useState(DUMMY_TODAY);
   const [selectedShift, setSelectedShift] = useState<IRosterShiftItem | null>(null);
-  const [isReassignOpen, setIsReassignOpen] = useState(false);
-  const [isFillShift, setIsFillShift] = useState(false);
+  const [openModal, setOpenModal] = useState<"publish" | "leave" | "overtime" | null>(null);
 
-  // Verified integration hook prepared for real API
-  // TODO: wire to useGetRostersOverviewQuery once the endpoint exists.
+  // TODO: wire to useGetRostersOverviewQuery and useSyncToPayrollMutation once the endpoints exist.
   /*
-  const { data: apiData, isFetching } = useGetRostersOverviewQuery({
-    view: viewMode,
-    tab: activeTab,
-  }, { refetchOnMountOrArgChange: true });
-
-  const shifts = apiData?.data?.shifts ?? [];
-  const leaves = apiData?.data?.leaves ?? [];
-  const overtime = apiData?.data?.overtime ?? [];
-  const fatigueAlert = apiData?.data?.fatigueAlert ?? DUMMY_FATIGUE_ALERT;
+  const { data, isFetching } = useGetRostersOverviewQuery(
+    { view: viewMode, tab: activeTab, date: format(cursor, "yyyy-MM-dd") },
+    { refetchOnMountOrArgChange: true }
+  );
+  const [syncToPayroll] = useSyncToPayrollMutation();
+  const handleSyncPayroll = () =>
+    tryCatchWrapper(syncToPayroll, {}, { toastLoadingMessage: "Syncing overtime to payroll..." });
   */
+  const handleSyncPayroll = () => toast.info("Payroll sync is not connected yet.");
 
-  // Design-only fallback data:
-  const isFetching = false;
-  const shifts = DUMMY_SHIFTS;
-  const leaves = DUMMY_LEAVES;
-  const overtime = DUMMY_OVERTIME;
-  const fatigueAlert = DUMMY_FATIGUE_ALERT;
+  const days = useMemo(() => {
+    const start = viewMode === "month" ? startOfMonth(cursor) : cursor;
+    const end = viewMode === "month" ? endOfMonth(cursor) : cursor;
+    return eachDayOfInterval({ start: startOfWeek(start, WEEK), end: endOfWeek(end, WEEK) });
+  }, [cursor, viewMode]);
+  const plannedShifts = useMemo(() => days.flatMap(getDummyPlan), [days]);
 
-  // const [syncPayrollTrigger] = useSyncToPayrollMutation();
+  const periodText = {
+    day: `Today: ${format(DUMMY_TODAY, "EEEE, MMMM d, yyyy")}`,
+    week: `Week of ${format(days[0], "EEE, MMM d")} – ${format(days[days.length - 1], "EEE, MMM d, yyyy")}`,
+    month: format(cursor, "MMMM yyyy"),
+  }[viewMode];
 
-  const handleSyncPayroll = async () => {
-    /*
-    await tryCatchWrapper(
-      syncPayrollTrigger,
-      {},
-      { toastLoadingMessage: "Syncing overtime records to payroll...", toastSuccessMessage: "Overtime synced to Jamaican statutory payroll!" }
-    );
-    */
-    toast.success("Overtime queued and synced with Jamaican statutory payroll!");
+  const handleViewChange = (mode: RosterViewMode) => {
+    setViewMode(mode);
+    setCursor(DUMMY_TODAY);
   };
 
-  const handleOpenReassign = (shift: IRosterShiftItem) => {
-    setSelectedShift(shift);
-    setIsFillShift(false);
-    setIsReassignOpen(true);
-  };
+  const handleStep = (direction: 1 | -1) =>
+    setCursor((day) => (viewMode === "month" ? addMonths(day, direction) : addDays(day, direction * 7)));
 
-  const handleOpenFill = (shift: IRosterShiftItem) => {
-    setSelectedShift(shift);
-    setIsFillShift(true);
-    setIsReassignOpen(true);
-  };
+  const closeModal = () => setOpenModal(null);
 
   return (
-    <PageWraper>
-      <div className="space-y-4">
-        {/* Header with Top Tab Switcher */}
-        <RostersHeader
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          leaveCount={leaves.length}
+    <div className="min-h-screen bg-[#020617] text-slate-100 p-4 sm:p-6 lg:px-[26px] lg:py-7 space-y-3">
+      <RostersHeader activeTab={activeTab} onTabChange={setActiveTab} leaveCount={DUMMY_LEAVES.length} />
+
+      {activeTab === "roster" && (
+        <div className="space-y-2.5">
+          <RosterSubheader
+            periodText={periodText}
+            viewMode={viewMode}
+            onViewModeChange={handleViewChange}
+            onStep={viewMode === "day" ? undefined : handleStep}
+            onPublishRoster={() => setOpenModal("publish")}
+          />
+          <FatigueAlertBanner message={DUMMY_FATIGUE_ALERT} />
+          {viewMode === "day" && <RosterGridTable shifts={DUMMY_TODAY_SHIFTS} onSelectShift={setSelectedShift} />}
+          {viewMode === "week" && (
+            <RosterWeekTable
+              posts={DUMMY_POSTS}
+              days={days}
+              today={DUMMY_TODAY}
+              shifts={plannedShifts}
+              onSelectShift={setSelectedShift}
+            />
+          )}
+          {viewMode === "month" && (
+            <RosterMonthGrid
+              days={days}
+              month={cursor}
+              today={DUMMY_TODAY}
+              shifts={plannedShifts}
+              onSelectDay={(day) => {
+                setCursor(day);
+                setViewMode("week");
+              }}
+            />
+          )}
+        </div>
+      )}
+
+      {activeTab === "leave" && <LeaveBoardTable leaves={DUMMY_LEAVES} onBookLeave={() => setOpenModal("leave")} />}
+
+      {activeTab === "overtime" && (
+        <OvertimeAuditTable
+          overtimeRecords={DUMMY_OVERTIME}
+          onLogOvertime={() => setOpenModal("overtime")}
+          onSyncPayroll={handleSyncPayroll}
         />
+      )}
 
-        {isFetching ? (
-          <div className="py-24 flex justify-center items-center">
-            <SpinLoader />
-          </div>
+      {selectedShift &&
+        (selectedShift.guard ? (
+          <ReassignShiftModal
+            shift={selectedShift}
+            currentGuard={selectedShift.guard}
+            onClose={() => setSelectedShift(null)}
+          />
         ) : (
-          <>
-            {/* Tab 1: Roster Grid View */}
-            {activeTab === "roster" && (
-              <div className="space-y-3.5">
-                <RosterSubheader
-                  currentDateText="Today: Saturday, October 3, 2026"
-                  viewMode={viewMode}
-                  onViewModeChange={setViewMode}
-                  onPublishRoster={() => setIsPublishOpen(true)}
-                />
+          <AssignShiftModal shift={selectedShift} onClose={() => setSelectedShift(null)} />
+        ))}
 
-                {fatigueAlert.hasAlert && (
-                  <FatigueAlertBanner
-                    unfilledCount={fatigueAlert.unfilledCount}
-                    unfilledSite={fatigueAlert.unfilledSite}
-                    fatiguedOfficer={fatigueAlert.fatiguedOfficer}
-                    consecutiveNights={fatigueAlert.consecutiveNights}
-                  />
-                )}
-
-                <RosterGridTable
-                  shifts={shifts}
-                  onReassign={handleOpenReassign}
-                  onFillShift={handleOpenFill}
-                />
-              </div>
-            )}
-
-            {/* Tab 2: Leave Board View */}
-            {activeTab === "leave" && (
-              <LeaveBoardTable
-                leaves={leaves}
-                onBookLeave={() => setIsBookLeaveOpen(true)}
-              />
-            )}
-
-            {/* Tab 3: Additional Duty / Overtime View */}
-            {activeTab === "overtime" && (
-              <OvertimeAuditTable
-                overtimeRecords={overtime}
-                onLogOvertime={() => setIsLogOvertimeOpen(true)}
-                onSyncPayroll={handleSyncPayroll}
-              />
-            )}
-          </>
-        )}
-
-        {/* Modal: Publish Guard Roster Broadcast (Rosters & Duty Shifts-1.png) */}
+      {openModal === "publish" && (
         <PublishBroadcastModal
-          open={isPublishOpen}
-          onClose={() => setIsPublishOpen(false)}
-          scheduledCount={shifts.filter((s) => !s.isUnfilled).length}
-          unfilledCount={shifts.filter((s) => s.isUnfilled).length}
-          effectiveDate="October 3, 2026"
+          onClose={closeModal}
+          scheduledCount={DUMMY_TODAY_SHIFTS.length}
+          unfilledCount={DUMMY_TODAY_SHIFTS.filter((shift) => !shift.guard).length}
+          effectiveDate={format(DUMMY_TODAY, "MMMM d, yyyy")}
           terminalCount={18}
         />
-
-        {/* Modal: Record Officer Leave Request (Rosters & Duty Shifts-3.png) */}
-        <BookLeaveModal
-          open={isBookLeaveOpen}
-          onClose={() => setIsBookLeaveOpen(false)}
-        />
-
-        {/* Modal: Log Additional Duty / Overtime (Rosters & Duty Shifts-5.png) */}
-        <LogOvertimeModal
-          open={isLogOvertimeOpen}
-          onClose={() => setIsLogOvertimeOpen(false)}
-        />
-
-        {/* Modal: Reassign or Fill Shift Post */}
-        <ReassignShiftModal
-          open={isReassignOpen}
-          onClose={() => setIsReassignOpen(false)}
-          shift={selectedShift}
-          isFill={isFillShift}
-        />
-      </div>
-    </PageWraper>
+      )}
+      {openModal === "leave" && <BookLeaveModal onClose={closeModal} />}
+      {openModal === "overtime" && <LogOvertimeModal onClose={closeModal} />}
+    </div>
   );
 };
 
 export default RostersShiftsPage;
-

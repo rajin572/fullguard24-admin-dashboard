@@ -1,132 +1,67 @@
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { SquareDot, Plus, ArrowDownToLine } from "lucide-react";
-import { toast } from "sonner";
+import { Pencil, Plus, SquareDot, Trash2 } from "lucide-react";
 import { Button } from "@/Components/ui/button";
-import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
-import ReuseableForm from "@/Components/ui/CustomUi/ReuseForm/ReuseableForm";
-import { FormInput, FormSelect, FormTextarea, FormCheckbox } from "@/Components/ui/CustomUi/ReuseForm/Form";
-import { SelectItem } from "@/Components/ui/select";
-import {
-  addStandingOrderAmendmentSchema,
-  AddStandingOrderAmendmentFormValues,
-} from "@/schemas/sitesFleet.schema";
-import { ISiteSignatureAudit, ISiteDetail } from "@/types";
-import { SfInlineFormShell, SfSectionBanner } from "../shared/SitesFleetShared";
-import {
-  SF_BADGE_CYAN,
-  SF_BADGE_EMERALD,
-  SF_BTN_CYAN_OUTLINE,
-  SF_BTN_SECONDARY,
-  SF_INLINE_INPUT,
-  SF_INLINE_LABEL,
-  SF_INLINE_SELECT,
-  SF_INLINE_TEXTAREA,
-  SF_PANEL,
-  SF_TEXT_EMERALD,
-} from "../sitesFleetStyles";
+import ConfirmModal from "@/Components/ui/CustomUi/Modal/ConfirmModal";
+import ReusablePagination from "@/Components/ui/CustomUi/ReusablePagination";
+import SpinLoader from "@/Components/ui/CustomUi/SpinLoader";
+import { ICommunityDetail, IStandingOrder } from "@/types";
+import { useDeleteStandingOrderMutation, useGetStandingOrdersQuery } from "@/redux/features/sitesFleet/sitesFleetApi";
+import { formatDate } from "@/utils/dateFormet";
+import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
+import { SfSectionBanner } from "../shared/SitesFleetShared";
+import { SF_BADGE_CYAN, SF_BTN_CYAN_OUTLINE, SF_PANEL, SF_TEXT_EMERALD } from "../sitesFleetStyles";
+import StandingOrderForm from "./StandingOrderForm";
 import { cn } from "@/lib/utils";
-// import { useAddStandingOrderAmendmentMutation } from "@/redux/features/sitesFleet/sitesFleetApi";
-// import { tryCatchWrapper } from "@/utils/tryCatchWrapper";
 
 interface SiteStandingOrdersTabProps {
-  site: ISiteDetail;
+  community: ICommunityDetail;
 }
 
-/** Bumps "v4.2" → "v4.3" for the default new version. */
-const nextVersion = (version: string) => {
-  const match = version.match(/^v(\d+)\.(\d+)$/);
-  return match ? `v${match[1]}.${Number(match[2]) + 1}` : version;
+const PAGE_SIZE = 10;
+
+/** "1.2" → "1.3". Anything that isn't a plain number version is left for the admin to fill in. */
+const nextVersion = (version: string | null) => {
+  if (!version) return "1.0";
+  const parts = version.replace(/^v/i, "").split(".");
+  if (parts.some((part) => !/^\d+$/.test(part))) return "";
+  if (parts.length === 1) return `${parts[0]}.1`;
+  return [...parts.slice(0, -1), Number(parts[parts.length - 1]) + 1].join(".");
 };
 
-const SiteStandingOrdersTab: React.FC<SiteStandingOrdersTabProps> = ({ site }) => {
-  const [showAddForm, setShowAddForm] = useState(false);
-  const orders = site.standingOrders;
+const SiteStandingOrdersTab: React.FC<SiteStandingOrdersTabProps> = ({ community }) => {
+  const [page, setPage] = useState(1);
+  /** "new" = add form, a number = that order is being edited. */
+  const [editing, setEditing] = useState<"new" | number | null>(null);
+  const [toDelete, setToDelete] = useState<IStandingOrder | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  // const [addAmendmentMutation] = useAddStandingOrderAmendmentMutation();
+  const { data, isLoading, isError } = useGetStandingOrdersQuery(
+    { community_id: community.id, page, per_page: PAGE_SIZE },
+    { refetchOnMountOrArgChange: true }
+  );
+  const orders = data?.data?.data ?? [];
+  const total = data?.data?.total ?? 0;
+  // The newest order comes first. The community's own `active_standing_order_version` is not used
+  // because the backend keeps the old number after that order is deleted.
+  const { data: firstPage } = useGetStandingOrdersQuery({ community_id: community.id, page: 1, per_page: PAGE_SIZE });
+  const activeVersion = firstPage?.data?.data?.[0]?.version_label.replace(/^v/i, "") ?? null;
+  const [deleteOrder] = useDeleteStandingOrderMutation();
 
-  const defaultValues: AddStandingOrderAmendmentFormValues = {
-    directiveToAmend: orders.directives[0]?._id ?? "",
-    newVersion: nextVersion(orders.version),
-    legalReviewer: "Capt. Horatio Vance",
-    amendmentTitle: "",
-    amendedInstructions: "",
-    requireAcknowledgement: true,
-  };
-
-  const form = useForm<AddStandingOrderAmendmentFormValues>({
-    resolver: zodResolver(addStandingOrderAmendmentSchema),
-    defaultValues,
-  });
-
-  const closeForm = () => {
-    setShowAddForm(false);
-    form.reset(defaultValues);
-  };
-
-  const onSubmit = async (values: AddStandingOrderAmendmentFormValues) => {
-    // TODO: wire to useAddStandingOrderAmendmentMutation once the endpoint exists.
-    /*
+  const handleDelete = async (order: IStandingOrder) => {
+    setIsDeleting(true);
     const res = await tryCatchWrapper(
-      addAmendmentMutation,
-      { siteId: site._id, body: values },
-      {
-        toastLoadingMessage: "Publishing amendment...",
-        toastSuccessMessage: "Standing order amendment published to guard terminals",
-      }
+      deleteOrder,
+      { params: { id: order.id } },
+      { toastLoadingMessage: "Deleting standing order..." }
     );
-    if (res?.success) closeForm();
-    */
-
-    // Design-only fallback:
-    toast.success(`Amendment ${values.newVersion} published to guard terminals`);
-    closeForm();
+    setIsDeleting(false);
+    if (!res?.success) return;
+    if (editing === order.id) setEditing(null);
+    if (orders.length === 1 && page > 1) setPage(page - 1);
+    setToDelete(null);
   };
 
-  const handleDownloadPdf = () => {
-    // TODO: replace with the SOP PDF export endpoint once available.
-    toast.success(`${site.name} SOP ${orders.version} PDF download started`);
-  };
-
-  const statusCards = [
-    { title: "PSRA Act Compliant", desc: orders.psraActCompliant },
-    { title: `Sign-Off Rate: ${orders.signOffRate}`, desc: orders.signOffRateDesc },
-    { title: "Command Approver", desc: orders.commandApprover },
-  ];
-
-  const auditColumns: Column<ISiteSignatureAudit>[] = [
-    {
-      header: "Guard Name",
-      accessorKey: "guardName",
-      width: "26%",
-      render: (val) => <span className="text-[13px] font-semibold text-slate-200">{String(val)}</span>,
-    },
-    {
-      header: "Post Location",
-      accessorKey: "postLocation",
-      width: "26%",
-      render: (val) => <span className="text-[13px] text-slate-200">{String(val)}</span>,
-    },
-    {
-      header: "Version Signed",
-      accessorKey: "versionSigned",
-      width: "15%",
-      render: (val) => <span className="text-[13px] text-slate-200">{String(val)}</span>,
-    },
-    {
-      header: "Timestamp",
-      accessorKey: "timestamp",
-      width: "19%",
-      render: (val) => <span className="text-[13px] text-slate-200">{String(val)}</span>,
-    },
-    {
-      header: "Verification",
-      accessorKey: "verification",
-      width: "14%",
-      render: (val) => <span className={cn(SF_BADGE_EMERALD, "font-medium")}>{String(val)}</span>,
-    },
-  ];
+  const closeForm = () => setEditing(null);
 
   return (
     <div className="space-y-4">
@@ -135,150 +70,108 @@ const SiteStandingOrdersTab: React.FC<SiteStandingOrdersTabProps> = ({ site }) =
         title={
           <>
             Post Standing Orders &amp; SOP Directives
-            <span className={cn(SF_BADGE_CYAN, "ml-2 normal-case font-medium")}>{orders.version}</span>
+            {activeVersion && (
+              <span className={cn(SF_BADGE_CYAN, "ml-2 normal-case font-medium")}>v{activeVersion}</span>
+            )}
           </>
         }
-        description={`Legally binding post orders for ${site.name}. All on-duty officers must digitally sign and comply.`}
+        description={`Legally binding post orders for ${community.name}. All on-duty officers must digitally sign and comply.`}
         actions={
-          <>
-            <Button
-              type="button"
-              onClick={() => setShowAddForm((prev) => !prev)}
-              className={cn(SF_BTN_CYAN_OUTLINE, "gap-1")}
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Amendment
-            </Button>
-            <Button type="button" onClick={handleDownloadPdf} className={cn(SF_BTN_SECONDARY, "gap-1")}>
-              <ArrowDownToLine className="w-3 h-3" />
-              Download SOP PDF
-            </Button>
-          </>
+          <Button
+            type="button"
+            onClick={() => setEditing((prev) => (prev === "new" ? null : "new"))}
+            className={cn(SF_BTN_CYAN_OUTLINE, "gap-1")}
+          >
+            <Plus className="w-3.5 h-3.5" />
+            Add Amendment
+          </Button>
         }
       />
 
-      {showAddForm && (
-        <SfInlineFormShell title="Add Standing Order Amendment" onClose={closeForm} className="pt-6">
-          <ReuseableForm form={form} onSubmit={onSubmit}>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-start">
-              <FormSelect
-                control={form.control}
-                name="directiveToAmend"
-                className="gap-2"
-                label={<span className={SF_INLINE_LABEL}>Directive to Amend</span>}
-                triggerClassName={SF_INLINE_SELECT}
-              >
-                {orders.directives.map((d) => (
-                  <SelectItem key={d._id} value={d._id}>
-                    {d.directiveNumber}. {d.title.replace(/\s*\(.*\)$/, "")}
-                  </SelectItem>
-                ))}
-              </FormSelect>
-
-              <FormInput
-                control={form.control}
-                name="newVersion"
-                className="gap-2"
-                label={<span className={SF_INLINE_LABEL}>New Version</span>}
-                placeholder="v4.3"
-                inputClassName={SF_INLINE_INPUT}
-              />
-
-              <FormInput
-                control={form.control}
-                name="legalReviewer"
-                className="gap-2"
-                label={<span className={SF_INLINE_LABEL}>Legal / Command Reviewer</span>}
-                placeholder="Capt. Horatio Vance"
-                inputClassName={SF_INLINE_INPUT}
-              />
-            </div>
-
-            <FormInput
-              control={form.control}
-              name="amendmentTitle"
-              className="gap-2 mt-4"
-              label={<span className={SF_INLINE_LABEL}>Amendment Title</span>}
-              placeholder="e.g. Revised commercial vehicle verification procedure"
-              inputClassName={SF_INLINE_INPUT}
-            />
-
-            <FormTextarea
-              control={form.control}
-              name="amendedInstructions"
-              className="gap-2 mt-4"
-              label={<span className={SF_INLINE_LABEL}>Amended Operational Instructions</span>}
-              placeholder="Enter the revised legally binding post instructions and rules of engagement..."
-              rows={3}
-              inputClassName={SF_INLINE_TEXTAREA}
-            />
-
-            <div className="mt-5 bg-[#111a2d] border border-[#26354d] rounded-xl px-5 py-3.5">
-              <FormCheckbox
-                control={form.control}
-                name="requireAcknowledgement"
-                className="items-center gap-3"
-                checkboxClassName="size-4 rounded-[3px] border-[#00a9c7] bg-transparent data-[state=checked]:bg-[#00a9c7] data-[state=checked]:border-[#00a9c7] data-[state=checked]:text-white"
-                label={
-                  <span className="text-sm font-normal text-slate-200">
-                    Require digital acknowledgement from all on-duty officers
-                  </span>
-                }
-              />
-            </div>
-
-            <div className="flex justify-end gap-2.5 mt-5">
-              <Button type="button" onClick={closeForm} className={SF_BTN_SECONDARY}>
-                Cancel
-              </Button>
-              <Button type="submit" className={SF_BTN_CYAN_OUTLINE}>
-                Publish Amendment
-              </Button>
-            </div>
-          </ReuseableForm>
-        </SfInlineFormShell>
+      {editing === "new" && (
+        <StandingOrderForm
+          communityId={community.id}
+          suggestedVersion={nextVersion(activeVersion)}
+          onClose={closeForm}
+        />
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-        {statusCards.map((card) => (
-          <div key={card.title} className={cn(SF_PANEL, "px-3 py-3")}>
-            <span className="block w-2 h-2 rounded-full bg-[#00d199]" />
-            <h5 className="text-xs font-bold text-white mt-1.5">{card.title}</h5>
-            <p className="text-[11px] text-slate-400 mt-1 pl-5">{card.desc}</p>
-          </div>
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="py-16 flex justify-center">
+          <SpinLoader />
+        </div>
+      ) : isError || !orders.length ? (
+        <div className={cn(SF_PANEL, "py-8 text-center text-sm text-slate-400")}>
+          {isError ? "Could not load standing orders. Please try again." : "No standing orders for this community yet."}
+        </div>
+      ) : (
+        <div className="space-y-3.5">
+          {orders.map((order, index) =>
+            editing === order.id ? (
+              <StandingOrderForm
+                key={order.id}
+                communityId={community.id}
+                orderId={order.id}
+                suggestedVersion=""
+                onClose={closeForm}
+              />
+            ) : (
+              <div key={order.id} className={cn(SF_PANEL, "px-4 py-4")}>
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1.5">
+                  <h5 className="flex items-start gap-1.5 text-xs font-bold text-white min-w-0">
+                    <span className="w-2 h-2 mt-1 rounded-full bg-white shrink-0" />
+                    {(page - 1) * PAGE_SIZE + index + 1}. {order.title}
+                  </h5>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span className={cn("flex items-center gap-1.5 font-mono text-[10px] mr-1.5", SF_TEXT_EMERALD)}>
+                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                      Digitally Enforced
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setEditing(order.id)}
+                      aria-label={`Edit ${order.title}`}
+                      className="p-1 rounded text-slate-400 hover:text-white hover:bg-white/5"
+                    >
+                      <Pencil className="size-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setToDelete(order)}
+                      aria-label={`Delete ${order.title}`}
+                      className="p-1 rounded text-slate-400 hover:text-[#ff5871] hover:bg-white/5"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <p className="text-[13px] text-slate-200 mt-2 leading-relaxed whitespace-pre-line">{order.instructions}</p>
+                <p className="text-[11px] text-slate-400 mt-2">
+                  {[`v${order.version_label.replace(/^v/i, "")}`, order.reviewer_name && `Reviewed by ${order.reviewer_name}`, formatDate(order.created_at)]
+                    .filter(Boolean)
+                    .join(" • ")}
+                </p>
+              </div>
+            )
+          )}
+          {total > PAGE_SIZE && (
+            <ReusablePagination currentPage={page} setCurrentPage={setPage} limit={PAGE_SIZE} total={total} />
+          )}
+        </div>
+      )}
 
-      <div className="space-y-3.5">
-        {orders.directives.map((directive) => (
-          <div key={directive._id} className={cn(SF_PANEL, "px-4 py-4")}>
-            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-1.5">
-              <h5 className="flex items-center gap-1.5 text-xs font-bold text-white">
-                <span className="w-2 h-2 rounded-full bg-white shrink-0" />
-                {directive.directiveNumber}. {directive.title}
-              </h5>
-              <span className={cn("flex items-center gap-1.5 font-mono text-[10px] shrink-0", SF_TEXT_EMERALD)}>
-                <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                {directive.enforcement}
-              </span>
-            </div>
-            <p className="text-[13px] text-slate-200 mt-3 leading-relaxed">{directive.content}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className={cn(SF_PANEL, "px-4 pt-4 pb-4")}>
-        <h4 className="text-sm font-semibold text-white uppercase tracking-wide mb-3">
-          Guard Terminal Digital Signature Audit Log ({site.name})
-        </h4>
-        <ReusableTable<ISiteSignatureAudit>
-          data={orders.auditLogs}
-          columns={auditColumns}
-          headerRowClassName="bg-[#111a2c] hover:bg-[#111a2c] border-b-0"
-          rowClassName="border-b border-[#253249] hover:bg-white/[0.02]"
-          containerClassName="[&_table]:min-w-[720px] [&_th]:text-[10px] [&_th]:font-medium [&_th]:text-slate-300 [&_th]:px-2.5 [&_th]:py-2 [&_td]:px-2.5 [&_td]:py-2"
-        />
-      </div>
+      <ConfirmModal<IStandingOrder>
+        open={!!toDelete}
+        onCancel={() => setToDelete(null)}
+        currentRecord={toDelete}
+        onConfirm={handleDelete}
+        title="Delete Standing Order"
+        description={`Delete "${toDelete?.title ?? ""}"? This cannot be undone.`}
+        confirmText="Delete"
+        variant="danger"
+        iconPreset="delete"
+        loading={isDeleting}
+      />
     </div>
   );
 };

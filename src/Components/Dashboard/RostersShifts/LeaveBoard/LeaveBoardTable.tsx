@@ -2,123 +2,103 @@ import React from "react";
 import { Plus } from "lucide-react";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import { Button } from "@/Components/ui/button";
+import { SF_BTN_CYAN_OUTLINE } from "@/Components/Dashboard/SitesFleet/sitesFleetStyles";
 import { ILeaveRecord } from "@/types";
+import {
+  RS_CARD,
+  RS_TABLE,
+  RS_TABLE_HEADER_ROW,
+  RS_TABLE_ROW,
+  RS_TEXT,
+  RS_TITLE,
+} from "../rosterStyles";
+import { ApprovalBadge } from "../shared/ApprovalBadge";
+import { cn } from "@/lib/utils";
 
 interface LeaveBoardTableProps {
   leaves: ILeaveRecord[];
   onBookLeave: () => void;
 }
 
-const LeaveBoardTable: React.FC<LeaveBoardTableProps> = ({
-  leaves,
-  onBookLeave,
-}) => {
+const LeaveBoardTable: React.FC<LeaveBoardTableProps> = ({ leaves, onBookLeave }) => {
   const columns: Column<ILeaveRecord>[] = [
     {
-      header: "GUARD",
+      header: "Guard",
       accessorKey: "guardName",
-      render: (guardName) => (
-        <span className="text-xs font-bold text-white tracking-tight">
-          {guardName as string}
-        </span>
-      ),
+      width: 158,
+      render: (_, row) => <span className={RS_TITLE}>{row.guardName}</span>,
     },
     {
-      header: "SITE",
+      header: "Site",
       accessorKey: "site",
-      render: (site) => (
-        <span className="text-xs text-slate-300">
-          {site as string}
-        </span>
-      ),
+      width: 180,
+      render: (_, row) => <span className={RS_TEXT}>{row.site}</span>,
     },
     {
-      header: "LEAVE TYPE",
+      header: "Leave Type",
       accessorKey: "leaveType",
-      render: (leaveType) => (
-        <span className="text-xs text-slate-300 font-medium">
-          {leaveType as string}
-        </span>
-      ),
+      width: 85,
+      render: (_, row) => <span className={RS_TEXT}>{row.leaveType}</span>,
     },
     {
-      header: "PERIOD",
+      header: "Period",
       accessorKey: "startDate",
+      width: 184,
       render: (_, row) => (
-        <span className="text-xs text-slate-300 font-mono">
+        <span className={RS_TEXT}>
           {row.startDate} to {row.endDate}
         </span>
       ),
     },
     {
-      header: "DAYS",
+      header: "Days",
       accessorKey: "days",
-      render: (days) => (
-        <span className="text-xs text-slate-300">
-          {days as number} days
-        </span>
-      ),
+      width: 68,
+      render: (_, row) => <span className={RS_TEXT}>{row.days} days</span>,
     },
     {
-      header: "ROSTER IMPACT",
+      header: "Roster Impact",
       accessorKey: "rosterImpact",
-      render: (impact) => (
-        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#10192e] text-slate-300 border border-[#1f2e4d]">
-          {impact as string}
-        </span>
+      width: 138,
+      render: (_, row) => (
+        <span className="rounded-xs bg-[#1a263a] px-1.5 py-0.5 text-[13px] text-slate-300">{row.rosterImpact}</span>
       ),
     },
     {
-      header: "APPROVER",
+      header: "Approver",
       accessorKey: "approver",
-      render: (approver) => (
-        <span className="text-xs text-slate-300">
-          {approver as string}
-        </span>
-      ),
+      width: 200,
+      render: (_, row) => <span className={RS_TEXT}>{row.approver}</span>,
     },
     {
-      header: "STATUS",
+      header: "Status",
       accessorKey: "status",
-      render: (status) => (
-        <span className="text-[9px] font-bold px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-400 border border-emerald-800 font-mono tracking-wider">
-          {status as string}
-        </span>
-      ),
+      width: 84,
+      render: (_, row) => <ApprovalBadge status={row.status} />,
     },
   ];
 
   return (
-    <div className="bg-[#0b1329] border border-[#18233c] rounded-xl p-5 space-y-4 shadow-sm">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
+    <div className={RS_CARD}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1f2d46] px-4 py-3.5">
         <div>
-          <h3 className="text-base font-bold text-white tracking-tight">
-            Gemini Secure Officer Leave Board
-          </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
-            {leaves.length} Scheduled Leaves
-          </p>
+          <h2 className="text-base font-semibold leading-tight text-white">Gemini Secure Officer Leave Board</h2>
+          <p className="mt-1 text-[13px] text-slate-400">{leaves.length} Scheduled Leaves</p>
         </div>
-
-        <Button
-          onClick={onBookLeave}
-          className="bg-[#00b4d8] hover:bg-[#0096c7] text-[#070e1e] font-bold text-xs h-9 px-4 rounded-lg flex items-center gap-1.5 shadow-sm transition-all self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4 text-[#070e1e] stroke-[2.5]" />
+        <Button type="button" onClick={onBookLeave} className={cn(SF_BTN_CYAN_OUTLINE, "h-7 gap-1 self-start")}>
+          <Plus className="size-3.5" />
           Book Leave
         </Button>
       </div>
-
-      <div className="border border-[#18233c] rounded-xl overflow-hidden">
-        <ReusableTable<ILeaveRecord>
-          data={leaves}
-          columns={columns}
-          pagination={false}
-        />
-      </div>
+      <ReusableTable<ILeaveRecord>
+        data={leaves}
+        columns={columns}
+        headerRowClassName={RS_TABLE_HEADER_ROW}
+        rowClassName={RS_TABLE_ROW}
+        containerClassName={cn(RS_TABLE, "[&_td]:h-[54px] [&_:is(th,td):not(:first-child)]:px-2")}
+      />
     </div>
   );
 };
 
 export default LeaveBoardTable;
-

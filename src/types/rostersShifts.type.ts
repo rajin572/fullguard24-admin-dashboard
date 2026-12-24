@@ -1,22 +1,39 @@
 import { IMeta } from "./common.type";
 
-export type RosterShiftStatus = "CHECKED_IN" | "UNFILLED" | "PENDING";
+export type RosterShiftStatus = "CHECKED_IN" | "SCHEDULED" | "UNFILLED";
 export type LeaveStatus = "APPROVED" | "PENDING" | "REJECTED";
 export type OvertimeSyncStatus = "QUEUED_FOR_PAYROLL" | "SYNCED" | "PENDING";
 
+export interface IRosterPost {
+  _id: string;
+  name: string;
+  site: string;
+  postType: string;
+  postRole: string;
+  standingOrders: string;
+  isArmed: boolean;
+}
+
+export interface IRosterGuard {
+  _id: string;
+  name: string;
+  employeeId: string;
+  /** Hours since the guard's last shift ended. */
+  restHours: number;
+}
+
 export interface IRosterShiftItem {
   _id: string;
-  site: string;
-  post: string;
-  officerName: string;
-  officerId?: string;
-  isUnfilled: boolean;
+  post: IRosterPost;
+  /** yyyy-MM-dd */
+  date: string;
+  guard: IRosterGuard | null;
   shiftType: string;
   shiftHours: string;
   status: RosterShiftStatus;
-  fatigueWarning?: string;
-  fatigueRisk?: string;
-  isFatigueAlert?: boolean;
+  isPublished: boolean;
+  /** Set only when the fatigue rule is triggered. */
+  consecutiveNights?: number;
 }
 
 export interface ILeaveRecord {
@@ -70,28 +87,39 @@ export interface IPublishBroadcastPayload {
   shiftSupervisorDispatch: boolean;
 }
 
+export interface IAssignShiftPayload {
+  postId: string;
+  guardId: string;
+  shiftType: string;
+  /** yyyy-MM-dd, one per shift to create. */
+  dates: string[];
+  notifyGuard: boolean;
+}
+
+export interface IReassignShiftPayload {
+  shiftId: string;
+  newGuardId: string;
+  applyTo: "shift" | "week";
+  reason: string;
+  note?: string;
+  notifyGuards: boolean;
+}
+
 export interface IBookLeavePayload {
   guardOfficer: string;
   siteAssignment: string;
   leaveType: string;
-  numberOfDays: number | string;
-  startDate: string;
-  endDate: string;
-  rosterImpactReliefPlan: string;
+  numberOfDays?: string;
+  startDate: Date;
+  endDate: Date;
+  rosterImpactReliefPlan?: string;
 }
 
 export interface ILogOvertimePayload {
   guardOfficer: string;
   siteLocation: string;
-  shiftDate: string;
-  extraHoursAdded: number | string;
-  scheduledShift: string;
+  shiftDate: Date;
+  extraHoursAdded: string;
+  scheduledShift?: string;
   justificationIncidentId: string;
 }
-
-export interface IReassignShiftPayload {
-  shiftId: string;
-  newOfficerName: string;
-  reason?: string;
-}
-

@@ -53,7 +53,7 @@ export const DUMMY_OPERATING_COSTS: IOperatingCostItem[] = [
 export const DUMMY_SITE_MARGINS: ISiteMarginItem[] = [
   {
     _id: "site-1",
-    siteName: "Phoenix Park Village 1",
+    siteName: "Palm Grove Village 1",
     revenue: "$4.25M",
     cost: "$2.85M",
     grossMargin: 32.9,

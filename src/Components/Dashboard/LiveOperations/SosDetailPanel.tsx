@@ -7,7 +7,8 @@ import useSosAudio from "@/hooks/useSosAudio";
 import { formatLastActive } from "@/utils/activityTime";
 import { formetDateAndTime } from "@/utils/dateFormet";
 import { cn } from "@/lib/utils";
-import { personName, SOS_STATUS_LABEL, sosLot } from "./alertMappers";
+import { personName } from "@/utils/personName";
+import { SOS_STATUS_LABEL, sosLot } from "./alertMappers";
 
 interface SosDetailPanelProps {
   sosId: number;

@@ -1,149 +1,128 @@
 import React from "react";
-import { AlertTriangle, Plus } from "lucide-react";
+import { Plus, TriangleAlert } from "lucide-react";
 import ReusableTable, { Column } from "@/Components/ui/CustomUi/ReuseableTable";
 import { Button } from "@/Components/ui/button";
-import { IRosterShiftItem } from "@/types";
+import { IRosterShiftItem, RosterShiftStatus } from "@/types";
+import {
+  RS_BADGE_BLUE,
+  RS_BADGE_GREEN,
+  RS_BADGE_RED,
+  RS_BTN_DARK,
+  RS_BTN_RED,
+  RS_CARD,
+  RS_MUTED,
+  RS_TABLE,
+  RS_TABLE_HEADER_ROW,
+  RS_TABLE_ROW,
+  RS_TEXT,
+  RS_TITLE,
+} from "../rosterStyles";
+import { cn } from "@/lib/utils";
 
 interface RosterGridTableProps {
   shifts: IRosterShiftItem[];
-  onReassign: (shift: IRosterShiftItem) => void;
-  onFillShift: (shift: IRosterShiftItem) => void;
+  onSelectShift: (shift: IRosterShiftItem) => void;
 }
 
-const RosterGridTable: React.FC<RosterGridTableProps> = ({
-  shifts,
-  onReassign,
-  onFillShift,
-}) => {
+const STATUS_BADGE: Record<RosterShiftStatus, { label: string; className: string }> = {
+  CHECKED_IN: { label: "Checked In", className: RS_BADGE_GREEN },
+  SCHEDULED: { label: "Scheduled", className: RS_BADGE_BLUE },
+  UNFILLED: { label: "Unfilled", className: RS_BADGE_RED },
+};
+
+const RosterGridTable: React.FC<RosterGridTableProps> = ({ shifts, onSelectShift }) => {
   const columns: Column<IRosterShiftItem>[] = [
     {
-      header: "SITE & POST ASSIGNMENT",
+      header: "Site & Post Assignment",
       accessorKey: "post",
-      render: (_, row) => (
-        <div>
-          <div className="text-xs font-bold text-white tracking-tight">
-            {row.post}
-          </div>
-          <div className="text-[11px] text-slate-400 mt-0.5">
-            {row.site}
-          </div>
-        </div>
+      width: 226,
+      render: (_, { post }) => (
+        <>
+          <p className={RS_TITLE}>{post.name}</p>
+          <p className={cn(RS_MUTED, "mt-1")}>{post.site}</p>
+        </>
       ),
     },
     {
-      header: "OFFICER ASSIGNED",
-      accessorKey: "officerName",
-      render: (_, row) => {
-        if (row.isUnfilled) {
-          return (
-            <div className="flex items-center gap-1.5 text-xs font-bold text-red-400 font-mono">
-              <AlertTriangle className="w-3.5 h-3.5 text-red-400 stroke-[2.5]" />
-              <span>UNFILLED POST</span>
-            </div>
-          );
-        }
-        return (
-          <span className="text-xs font-semibold text-slate-200">
-            {row.officerName}
+      header: "Officer Assigned",
+      accessorKey: "guard",
+      width: 190,
+      render: (_, { guard }) =>
+        guard ? (
+          <span className={RS_TEXT}>Officer {guard.name}</span>
+        ) : (
+          <span className="inline-flex items-center gap-1 text-[13px] font-medium text-[#ff5267]">
+            <TriangleAlert className="size-3.5" />
+            UNFILLED POST
           </span>
-        );
-      },
+        ),
     },
     {
-      header: "SHIFT TYPE",
+      header: "Shift Type",
       accessorKey: "shiftType",
-      render: (shiftType) => (
-        <span className="text-xs text-slate-300 font-medium">
-          {shiftType as string}
-        </span>
-      ),
+      width: 160,
+      render: (_, row) => <span className={RS_TEXT}>{row.shiftType}</span>,
     },
     {
-      header: "SHIFT HOURS",
+      header: "Shift Hours",
       accessorKey: "shiftHours",
-      render: (shiftHours) => (
-        <span className="text-xs text-slate-300 font-mono">
-          {shiftHours as string}
-        </span>
-      ),
+      width: 110,
+      render: (_, row) => <span className={RS_TEXT}>{row.shiftHours}</span>,
     },
     {
-      header: "STATUS",
+      header: "Status",
       accessorKey: "status",
+      width: 100,
       render: (_, row) => (
-        <span
-          className={`text-[9px] font-bold px-2 py-0.5 rounded tracking-wider uppercase font-mono ${row.status === "CHECKED_IN"
-            ? "bg-emerald-950/70 text-emerald-400 border border-emerald-800"
-            : "bg-red-950/70 text-red-400 border border-red-800"
-            }`}
-        >
-          {row.status === "CHECKED_IN" ? "CHECKED IN" : "UNFILLED"}
-        </span>
+        <span className={STATUS_BADGE[row.status].className}>{STATUS_BADGE[row.status].label}</span>
       ),
     },
     {
-      header: "FATIGUE / SMART INDICATORS",
-      accessorKey: "fatigueWarning",
-      render: (_, row) => {
-        if (row.fatigueWarning) {
-          return (
-            <div>
-              <div className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-amber-950/70 text-amber-400 border border-amber-800">
-                <AlertTriangle className="w-3 h-3 text-amber-400" />
-                <span>{row.fatigueWarning}</span>
-              </div>
-              {row.fatigueRisk && (
-                <div className="text-[10px] text-slate-400 mt-0.5 pl-1">
-                  {row.fatigueRisk}
-                </div>
-              )}
-            </div>
-          );
-        }
-        return <span className="text-xs text-slate-300">Normal</span>;
-      },
+      header: "Fatigue / Smart Indicators",
+      accessorKey: "consecutiveNights",
+      width: 184,
+      render: (_, row) =>
+        row.consecutiveNights ? (
+          <>
+            <span className="inline-flex items-center gap-1 bg-[#4b3600] px-1.5 py-0.5 text-[10px] font-semibold text-[#ffc01b]">
+              <TriangleAlert className="size-3" />
+              Fatigue Warning ({row.consecutiveNights} nights)
+            </span>
+            <p className={cn(RS_MUTED, "mt-1")}>Overtime Risk</p>
+          </>
+        ) : (
+          <span className={RS_TEXT}>Normal</span>
+        ),
     },
     {
-      header: "ACTIONS",
+      header: "Actions",
       accessorKey: "_id",
-      render: (_, row) => {
-        if (row.isUnfilled) {
-          return (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => onFillShift(row)}
-              className="bg-red-600 hover:bg-red-500 text-white font-bold text-xs h-7 px-3 rounded-lg flex items-center gap-1 shadow-sm transition-all"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[2.8]" />
-              Fill Shift
-            </Button>
-          );
-        }
-        return (
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => onReassign(row)}
-            className="bg-[#0b2545] hover:bg-[#133a69] border border-cyan-800/80 text-cyan-400 hover:text-cyan-300 font-semibold text-xs h-7 px-3.5 rounded-lg shadow-sm transition-all"
-          >
+      width: 100,
+      render: (_, row) =>
+        row.guard ? (
+          <Button type="button" onClick={() => onSelectShift(row)} className={RS_BTN_DARK}>
             Reassign
           </Button>
-        );
-      },
+        ) : (
+          <Button type="button" onClick={() => onSelectShift(row)} className={RS_BTN_RED}>
+            <Plus className="size-3.5" />
+            Fill Shift
+          </Button>
+        ),
     },
   ];
 
   return (
-    <div className="bg-[#0b1329] border border-[#18233c] rounded-xl overflow-hidden shadow-sm">
+    <div className={RS_CARD}>
       <ReusableTable<IRosterShiftItem>
         data={shifts}
         columns={columns}
-        pagination={false}
+        headerRowClassName={RS_TABLE_HEADER_ROW}
+        rowClassName={RS_TABLE_ROW}
+        containerClassName={RS_TABLE}
       />
     </div>
   );
 };
 
 export default RosterGridTable;
-
