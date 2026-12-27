@@ -14,10 +14,17 @@ const errorMessage = (error: unknown, fallback: string) => {
   return fallback;
 };
 
+const JOIN_ATTEMPTS = 4;
+
+/** The backend's tokens expire the second they are issued, so a slow join is refused and needs a new one. */
+const isTokenExpired = (error: unknown) => /token timeout|token expired/i.test(errorMessage(error, ""));
+
 // Listens to a resident's SOS audio over Agora as a receive-only audience member.
 const useSosAudio = (alertId: number) => {
   const [getToken] = useLazyGetSosAudioTokenQuery();
   const clientRef = useRef<IAgoraRTCClient | null>(null);
+  /** Changes on every start and stop, so a join that is still running knows it was cancelled. */
+  const sessionRef = useRef(0);
   const mutedRef = useRef(false);
   const [state, setState] = useState<SosAudioState>("idle");
   const [speakers, setSpeakers] = useState(0);
@@ -25,6 +32,7 @@ const useSosAudio = (alertId: number) => {
   const [error, setError] = useState<string | null>(null);
 
   const leave = useCallback(async () => {
+    sessionRef.current++;
     const client = clientRef.current;
     clientRef.current = null;
     if (!client) return;
@@ -41,20 +49,23 @@ const useSosAudio = (alertId: number) => {
 
   const listen = useCallback(async () => {
     await leave();
+    const session = sessionRef.current;
+    const isCancelled = () => sessionRef.current !== session;
     setError(null);
     setSpeakers(0);
     setState("connecting");
 
-    const tokenResult = await getToken(alertId);
-    const credentials = tokenResult.data?.data;
-    if (!credentials) {
-      setError(errorMessage(tokenResult.error, "Couldn't get an audio token for this SOS."));
-      setState("error");
-      return;
-    }
+    const fetchCredentials = async () => {
+      const result = await getToken(alertId);
+      // A failed request still carries the previous token in `data`.
+      if (result.error || !result.data?.data) throw new Error(errorMessage(result.error, "Couldn't get an audio token for this SOS."));
+      return result.data.data;
+    };
 
     try {
+      // Loaded before the token is requested, so the token is used right away.
       const { default: AgoraRTC } = await import("agora-rtc-sdk-ng");
+      if (isCancelled()) return;
       AgoraRTC.setLogLevel(3);
       const client = AgoraRTC.createClient({ mode: "live", codec: "vp8", role: "audience" });
       clientRef.current = client;
@@ -72,9 +83,11 @@ const useSosAudio = (alertId: number) => {
       client.on("user-left", refreshSpeakers);
       client.on("token-privilege-will-expire", async () => {
         const renewed = await getToken(alertId);
-        if (renewed.data?.data?.token) await client.renewToken(renewed.data.data.token);
+        if (!renewed.error && renewed.data?.data?.token) await client.renewToken(renewed.data.data.token);
       });
-      client.on("connection-state-change", (current, _previous, reason) => {
+      client.on("connection-state-change", (current, previous, reason) => {
+        // A failed join is handled below.
+        if (previous === "CONNECTING") return;
         if (current === "DISCONNECTED" && clientRef.current === client && reason !== "LEAVE") {
           clientRef.current = null;
           setError(`Audio connection lost (${reason ?? "unknown reason"}).`);
@@ -83,15 +96,30 @@ const useSosAudio = (alertId: number) => {
         }
       });
 
-      await client.join(credentials.app_id, credentials.channel_name, credentials.token, credentials.uid);
-      if (clientRef.current !== client) {
+      for (let attempt = 1; ; attempt++) {
+        const { app_id, channel_name, token, uid } = await fetchCredentials();
+        if (isCancelled()) return;
+        try {
+          await client.join(app_id, channel_name, token, uid);
+          break;
+        } catch (joinError) {
+          if (isCancelled()) return;
+          if (!isTokenExpired(joinError) || attempt === JOIN_ATTEMPTS) throw joinError;
+        }
+      }
+      if (isCancelled()) {
         await client.leave().catch(() => undefined);
         return;
       }
       setState("listening");
     } catch (joinError) {
+      if (isCancelled()) return;
       await leave();
-      setError(errorMessage(joinError, "Couldn't connect to the SOS audio channel."));
+      setError(
+        isTokenExpired(joinError)
+          ? "The audio token from the server had already expired. Please try again."
+          : errorMessage(joinError, "Couldn't connect to the SOS audio channel.")
+      );
       setState("error");
     }
   }, [alertId, getToken, leave]);
