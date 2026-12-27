@@ -39,3 +39,6 @@ export const formetTime = (date: string | Date | undefined): string => {
 export const parseApiDate = (value: string) => dayjs(value.slice(0, 10)).toDate();
 
 export const toApiDate = (date: Date) => dayjs(date).format("YYYY-MM-DD");
+
+/** Shift times come marked as UTC but are the site's own clock times, so the zone is ignored. */
+export const parseSiteDateTime = (value: string) => dayjs(value.slice(0, 19)).toDate();

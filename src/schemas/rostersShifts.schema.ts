@@ -2,71 +2,61 @@ import { z } from "zod";
 import { differenceInCalendarDays } from "date-fns";
 import { getShiftDates, MAX_SHIFT_RANGE_DAYS } from "@/utils/shiftDates";
 
-export const publishBroadcastSchema = z.object({
-  encryptedFcmPush: z.boolean(),
-  smsDispatchAlert: z.boolean(),
-  shiftSupervisorDispatch: z.boolean(),
-});
+/** Select value for a shift without an officer. */
+export const NO_GUARD = "none";
 
-export type PublishBroadcastFormValues = z.infer<typeof publishBroadcastSchema>;
+interface ShiftFormRules {
+  /** The end date is the day the shift ends, not the last day to repeat it on. */
+  isLongShift?: boolean;
+  /** The officer the shift had when the form opened. */
+  currentGuardId?: string;
+}
 
-export const assignShiftSchema = z
-  .object({
-    site: z.string().min(1, "Site is required"),
-    postId: z.string().min(1, "Post is required"),
-    guardId: z.string().min(1, "Guard officer is required"),
-    shiftType: z.string().min(1, "Shift type is required"),
-    startDate: z.date({ message: "Start date is required" }),
-    endDate: z.date().optional(),
-    skippedDays: z.array(z.number()),
-    notifyGuard: z.boolean(),
-  })
-  .superRefine(({ startDate, endDate, skippedDays }, ctx) => {
-    if (endDate && endDate < startDate) {
-      ctx.addIssue({ code: "custom", path: ["endDate"], message: "End date must be after the start date" });
-    } else if (endDate && differenceInCalendarDays(endDate, startDate) >= MAX_SHIFT_RANGE_DAYS) {
-      ctx.addIssue({ code: "custom", path: ["endDate"], message: `Choose ${MAX_SHIFT_RANGE_DAYS} days or fewer` });
-    } else if (getShiftDates(startDate, endDate, skippedDays).length === 0) {
-      ctx.addIssue({ code: "custom", path: ["skippedDays"], message: "Select at least one day" });
-    }
+export const shiftFormSchema = ({ isLongShift, currentGuardId }: ShiftFormRules = {}) =>
+  z
+    .object({
+      post: z.string().trim().min(1, "Post is required"),
+      designation: z.string().min(1, "Designation is required"),
+      postRole: z.string().min(1, "Post role is required"),
+      shiftType: z.enum(["day", "night", "evening", "swing"]),
+      startTime: z.string().min(1, "Start time is required"),
+      endTime: z.string().min(1, "End time is required"),
+      startDate: z.date({ message: "Start date is required" }),
+      endDate: z.date().optional(),
+      skippedDays: z.array(z.number()),
+      guardId: z.string(),
+      reason: z.string().optional(),
+    })
+    .superRefine(({ startDate, endDate, skippedDays, startTime, endTime, guardId, reason }, ctx) => {
+      const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+
+      if (startTime === endTime) issue("endTime", "End time must differ from the start time");
+      if (currentGuardId && guardId !== NO_GUARD && guardId !== currentGuardId && !reason?.trim()) {
+        issue("reason", "Reason is required when the officer changes");
+      }
+
+      if (isLongShift && !endDate) return issue("endDate", "End date is required");
+      if (endDate && endDate < startDate) return issue("endDate", "End date can't be before the start date");
+      if (isLongShift) {
+        if (differenceInCalendarDays(endDate!, startDate) === 0 && endTime < startTime) {
+          issue("endTime", "End time must be after the start time");
+        }
+        return;
+      }
+      if (endDate && differenceInCalendarDays(endDate, startDate) >= MAX_SHIFT_RANGE_DAYS) {
+        return issue("endDate", `Choose ${MAX_SHIFT_RANGE_DAYS} days or fewer`);
+      }
+      if (getShiftDates(startDate, endDate, skippedDays).length === 0) issue("skippedDays", "Select at least one day");
+    });
+
+export type ShiftFormValues = z.infer<ReturnType<typeof shiftFormSchema>>;
+
+export const assignOfficerSchema = (needsReason: boolean) =>
+  z.object({
+    guardId: z.string().min(1, "Officer is required"),
+    applyTo: z.enum(["shift", "week"]),
+    reason: needsReason ? z.string().min(1, "Reason is required") : z.string(),
+    note: z.string().optional(),
   });
 
-export type AssignShiftFormValues = z.infer<typeof assignShiftSchema>;
-
-export const reassignShiftSchema = z.object({
-  newGuardId: z.string().min(1, "New officer is required"),
-  applyTo: z.enum(["shift", "week"]),
-  reason: z.string().min(1, "Reason is required"),
-  note: z.string().optional(),
-  notifyGuards: z.boolean(),
-});
-
-export type ReassignShiftFormValues = z.infer<typeof reassignShiftSchema>;
-
-export const bookLeaveSchema = z
-  .object({
-    guardOfficer: z.string().trim().min(1, "Guard officer is required"),
-    siteAssignment: z.string().min(1, "Site assignment is required"),
-    leaveType: z.string().min(1, "Leave type is required"),
-    numberOfDays: z.string().optional(),
-    startDate: z.date({ message: "Start date is required" }),
-    endDate: z.date({ message: "End date is required" }),
-    rosterImpactReliefPlan: z.string().optional(),
-  })
-  .refine(({ startDate, endDate }) => endDate >= startDate, {
-    path: ["endDate"],
-    message: "End date must be after the start date",
-  });
-
-export type BookLeaveFormValues = z.infer<typeof bookLeaveSchema>;
-
-export const logOvertimeSchema = z.object({
-  guardOfficer: z.string().trim().min(1, "Guard officer is required"),
-  siteLocation: z.string().min(1, "Site location is required"),
-  shiftDate: z.date({ message: "Shift date is required" }),
-  extraHoursAdded: z.string().refine((value) => Number(value) > 0 && Number(value) <= 24, "Enter 1 to 24 hours"),
-  scheduledShift: z.string().optional(),
-  justificationIncidentId: z.string().trim().min(1, "Justification or incident ID is required"),
-});
-
-export type LogOvertimeFormValues = z.infer<typeof logOvertimeSchema>;
+export type AssignOfficerFormValues = z.infer<ReturnType<typeof assignOfficerSchema>>;

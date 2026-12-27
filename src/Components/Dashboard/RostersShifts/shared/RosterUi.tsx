@@ -17,6 +17,9 @@ interface RosterModalProps {
   submitLabel: React.ReactNode;
   submitClassName: string;
   onSubmit: () => unknown;
+  cancelLabel?: string;
+  /** Extra buttons on the left of the footer. */
+  footerStart?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -29,6 +32,8 @@ export const RosterModal: React.FC<RosterModalProps> = ({
   submitLabel,
   submitClassName,
   onSubmit,
+  cancelLabel = "Cancel",
+  footerStart,
   children,
 }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,9 +72,10 @@ export const RosterModal: React.FC<RosterModalProps> = ({
         </div>
       }
       footer={
-        <div className={cn("flex w-full items-center justify-end gap-2 border-t pt-3", SF_DIVIDER)}>
+        <div className={cn("flex w-full flex-wrap items-center justify-end gap-2 border-t pt-3", SF_DIVIDER)}>
+          {footerStart && <div className="mr-auto flex items-center gap-2">{footerStart}</div>}
           <Button type="button" onClick={onClose} className={cn(SF_BTN_SECONDARY, "h-7")}>
-            Cancel
+            {cancelLabel}
           </Button>
           <Button
             type="button"
@@ -154,8 +160,24 @@ export const RosterNotice: React.FC<RosterNoticeProps> = ({ tone, title, textCla
   );
 };
 
+interface RosterDetailsProps {
+  items: { label: string; value: React.ReactNode; wide?: boolean }[];
+}
+
+/** Two-column list of read-only details. */
+export const RosterDetails: React.FC<RosterDetailsProps> = ({ items }) => (
+  <dl className="grid grid-cols-1 gap-x-4 gap-y-3 rounded-lg border border-[#25344c] bg-[#0b1424] px-3 py-3 sm:grid-cols-2">
+    {items.map(({ label, value, wide }) => (
+      <div key={label} className={cn("min-w-0", wide && "sm:col-span-2")}>
+        <dt className="text-[10px] font-medium uppercase text-slate-400">{label}</dt>
+        <dd className="mt-0.5 text-[13px] leading-snug text-white wrap-anywhere">{value || "-"}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
 interface RosterFactsProps {
-  items: { label: string; value: string; className?: string }[];
+  items: { label: string; value: React.ReactNode; className?: string }[];
 }
 
 export const RosterFacts: React.FC<RosterFactsProps> = ({ items }) => (

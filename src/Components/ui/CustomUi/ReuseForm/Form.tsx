@@ -137,8 +137,10 @@ export const FormInput: FormControlFunc<{
   placeholder?: string;
   disabled?: boolean;
   type?: string;
+  /** id of a <datalist> with suggestions. */
+  list?: string;
 }> = (props) => {
-  const { prefix, suffix, inputClassName, placeholder, disabled, type, ...restProps } = props;
+  const { prefix, suffix, inputClassName, placeholder, disabled, type, list, ...restProps } = props;
 
   return (
     <FormBase {...restProps}>
@@ -157,6 +159,7 @@ export const FormInput: FormControlFunc<{
               inputClassName
             )}
             type={type}
+            list={list}
             placeholder={placeholder}
             disabled={disabled}
             {...field}

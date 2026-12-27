@@ -9,7 +9,7 @@ One file per module. A module's file is created (or updated) as soon as any of i
 | Live Operations (backend: Incidents + SOS/panic alerts) | [live-operations.md](live-operations/live-operations.md) | ✅ **Incidents and SOS live and tested on the real backend** (lists with filters/paging, details, assign guard / dispatch patrol, resolve, guard list, Agora live-audio join, real Leaflet/OpenStreetMap map with SOS GPS). Open: real audio test with a resident device, GPS for incidents, backend `counts` bug |
 | Sites & Fleet Scope (backend: Communities + Standing Orders) | [sites-fleet.md](Sites%20%26%20Fleet%20Scope/sites-fleet.md) | ✅ **Communities, incidents tab and standing orders on the real API.** Tested live except add and delete community. Waiting on: fixes to the community guard API, more fields on the community list |
 | Guards & Personnel | [guards-personnel.md](Guards%20%26%20Personnel/guards-personnel.md) | ✅ **List, search, details, edit and device update live.** Enrol wired, not run live. ⏳ Community assignment wired but blocked by two backend errors; qualifications and performance have no API |
-| Rosters & Duty Shifts | [rosters-duty-shifts.md](Rosters%20%26%20Duty%20Shifts/rosters-duty-shifts.md) | 🎨 Design done for all screens, dummy data. API not wired yet |
+| Rosters & Duty Shifts | [rosters-duty-shifts.md](Rosters%20%26%20Duty%20Shifts/rosters-duty-shifts.md) | ✅ **Shifts, leave review and overtime review live and tested on the real backend.** Open: small points to confirm with the backend |
 | Security & Vigilance | — | ⏳ Not started (design-only, dummy data) |
 | Clients & Communities | — | ⏳ Not started (design-only, dummy data) |
 | Contracts & Invoicing | — | ⏳ Not started (design-only, dummy data) |

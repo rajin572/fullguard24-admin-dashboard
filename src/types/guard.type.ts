@@ -1,4 +1,5 @@
 import { IApiResponse, ILaravelPage } from "./Auth.type";
+import { IRosterShift } from "./rostersShifts.type";
 
 export interface IGuardUser {
   id: number;
@@ -32,7 +33,7 @@ export interface IGuard {
   created_at: string;
   updated_at: string;
   user: IGuardUser | null;
-  shift_assignments: unknown[];
+  shift_assignments: IRosterShift[];
 }
 
 export interface IGetGuardsArgs {
