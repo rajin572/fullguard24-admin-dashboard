@@ -87,11 +87,13 @@ const SiteGuardsTab: React.FC<SiteGuardsTabProps> = ({ community }) => {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-white truncate">{name}</p>
                     <p className="text-xs text-slate-400">
-                      {guard.pivot?.designation ?? guard.guard?.operational_role ?? "—"}
+                      {guard.pivot?.designation ?? guard.designation ?? guard.guard?.operational_role ?? "—"}
                     </p>
                   </div>
                   <span className="text-xs font-medium text-[#00bbd4]">
-                    {guard.pivot?.assigned_tactical_post ?? guard.guard?.assigned_tactical_post}
+                    {guard.pivot?.assigned_tactical_post ??
+                      guard.assigned_tactical_post ??
+                      guard.guard?.assigned_tactical_post}
                   </span>
                   <button
                     type="button"

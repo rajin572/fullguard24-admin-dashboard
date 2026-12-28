@@ -74,6 +74,7 @@ const guardApi = baseApi.injectEndpoints({
 
 export const {
   useGetGuardsQuery,
+  useLazyGetGuardsQuery,
   useGetGuardQuery,
   useCreateGuardMutation,
   useUpdateGuardMutation,

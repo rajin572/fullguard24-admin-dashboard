@@ -19,6 +19,7 @@ import { useGetCommunitiesQuery } from "@/redux/features/sitesFleet/sitesFleetAp
 import {
   useAddGuardToCommunityMutation,
   useCreateGuardMutation,
+  useLazyGetGuardsQuery,
   useUpdateGuardMutation,
 } from "@/redux/features/guard/guardApi";
 import { IGuard } from "@/types";
@@ -67,6 +68,7 @@ const OfficerFormModal: React.FC<OfficerFormModalProps> = ({ onClose, guard }) =
   const [createGuard] = useCreateGuardMutation();
   const [updateGuard] = useUpdateGuardMutation();
   const [addGuardToCommunity] = useAddGuardToCommunityMutation();
+  const [findGuards] = useLazyGetGuardsQuery();
   const { data: communitiesData } = useGetCommunitiesQuery(undefined, { skip: isEdit });
   const communities = communitiesData?.data ?? [];
 
@@ -90,9 +92,16 @@ const OfficerFormModal: React.FC<OfficerFormModalProps> = ({ onClose, guard }) =
   const roles = role && !OPERATIONAL_ROLE_OPTIONS.includes(role) ? [role, ...OPERATIONAL_ROLE_OPTIONS] : OPERATIONAL_ROLE_OPTIONS;
   const endorsementOptions = [...new Set([...ENDORSEMENT_OPTIONS, ...(guard?.endorsements ?? [])])];
 
-  const assignToSite = async (userId: number | undefined, values: OfficerFormValues) => {
+  const findUserIdByEmail = async ({ firstName, email }: OfficerFormValues) => {
+    const { data } = await findGuards({ search: firstName, per_page: 100 });
+    return data?.data?.data.find(({ user }) => user?.email.toLowerCase() === email.toLowerCase())?.user_id;
+  };
+
+  const assignToSite = async (createdUserId: number | undefined, values: OfficerFormValues) => {
     const site = communities.find((community) => String(community.id) === values.siteId);
     if (!site) return;
+    // The add guard response may come without the new guard's record.
+    const userId = createdUserId ?? (await findUserIdByEmail(values));
     const res = userId
       ? await tryCatchWrapper(
           addGuardToCommunity,

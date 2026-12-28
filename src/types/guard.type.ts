@@ -69,6 +69,7 @@ export interface IGuardDeviceRequest {
 }
 
 export interface ICreateGuardRequest extends IUpdateGuardRequest, IGuardDeviceRequest {
+  name: string;
   email: string;
   password: string;
 }
@@ -91,6 +92,8 @@ export interface ICommunityGuard {
   first_name: string;
   last_name: string;
   avatar?: string | null;
+  designation?: string | null;
+  assigned_tactical_post?: string | null;
   guard?: (Partial<IGuard> & { assigned_tactical_post?: string | null }) | null;
   pivot?: { designation?: string | null; assigned_tactical_post?: string | null } | null;
 }

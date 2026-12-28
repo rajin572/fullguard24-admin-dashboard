@@ -69,6 +69,8 @@ export const formToUpdateRequest = (v: OfficerFormValues): IUpdateGuardRequest =
 
 export const formToCreateRequest = (v: OfficerFormValues): ICreateGuardRequest => ({
   ...formToUpdateRequest(v),
+  // The backend's `guards.name` column is required.
+  name: `${v.firstName} ${v.lastName}`,
   email: v.email,
   password: v.password,
   police_clearance: v.policeClearance || undefined,

@@ -86,8 +86,9 @@ Type check and production build pass; no console errors.
 
 Backend errors:
 
+- [ ] **Add guard (enrol) returns 400, so no officer can be created.** `POST /v1/guard/add` with every required field (2026-12-28): `Field 'name' doesn't have a default value`. The insert into `guards` never sets the required `name` column. Sending `name` in the request doesn't help, because the API ignores it.
 - [ ] **Add guard to community** returns 400: `Unknown column 'community_id'` in the `guards` table. Looks like a missing migration.
-- [ ] **Community guard list** returns 500: `community_id` is ambiguous in the query. The response shape is unconfirmed until this works, so check the tab's fields then.
+- [ ] **Community guard list** returns 500: `community_id` is ambiguous in the query. Most likely the same cause as the add error (no `community_id` column in `guards`), so prefixing the table name alone would not fix it. The response shape is unconfirmed until this works, so check the tab's fields then.
 - [ ] Raw SQL text is returned to the client in these errors, and in update info when the names are missing.
 - [ ] Update info clears fields that are left out. Confirm this is intended.
 
@@ -95,14 +96,16 @@ Missing APIs or fields:
 
 - [ ] Guard Qualifications API, performance API, and the "guard requests" API seen in Postman.
 - [ ] Site and post, shift, duty status and scores on the guard list and details.
-- [ ] Success response of add guard: the site assignment expects `data.user_id`.
+- [ ] Success response of add guard is still unseen. The site assignment uses `data.user_id`, or finds the officer by email.
 
 To do:
 
-- [ ] Enrol one officer by hand on the real backend.
-- [ ] Guard 1 still has test values: a `TEST-FG-01` device and a blank test face photo.
+- [ ] Enrol one officer on the real backend once the 400 above is fixed.
+- [ ] Guard 1 has demo values from the 2026-12-28 video (role, PSRA number, salary, phones, device `GS-UNIT-13`) and a blank test face photo.
 
 ## 8. Discussion log
 
 - **2026-12-24:** New list and Enrol Officer designs received, with the rule not to use "Phoenix Park Village" anywhere.
 - **2026-12-24:** API notes and 7 Postman screenshots received. Decisions: all API fields go on the Enrol form; live tests on Guard 1 only, with no new account created.
+- **2026-12-28:** Officer edit and device update recorded on the real backend for the client video; both saved. Enrolment failed with the 400 in §7.
+- **2026-12-28:** Dashboard prepared for the backend fixes. Enrol now also sends `name` (full name; the live API still ignores it). If the add guard response has no `user_id`, the new officer is found by email in `/v1/guard` before the site assignment. The community Guards tab reads the designation and post from `pivot`, the row itself or `guard`. Enrol with a site, list, add and remove passed against a stand-in server with three response shapes; retest live once the backend errors in §7 are fixed.

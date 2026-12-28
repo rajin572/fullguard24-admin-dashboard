@@ -21,6 +21,7 @@ import {
   useAssignIncidentGuardMutation,
   useDispatchSosMutation,
   useGetAdminIncidentsQuery,
+  useGetPanicAlertQuery,
   useGetPanicAlertsQuery,
   useResolveIncidentMutation,
   useResolveSosMutation,
@@ -31,6 +32,8 @@ import { cn } from "@/lib/utils";
 
 const PER_PAGE = 12;
 const POLL_MS = 30_000;
+/** An open SOS is polled faster: the resident can move, mute or stop their audio at any moment. */
+const OPEN_SOS_POLL_MS = 5_000;
 const OVERVIEW_ARGS = { page: 1, per_page: PER_PAGE };
 
 const INCIDENT_STATUS_OPTIONS = [
@@ -100,6 +103,13 @@ const LiveOperationsPage = () => {
     },
     { pollingInterval: POLL_MS, skip: tab !== "INCIDENT" }
   );
+
+  // Shares its cache entry with SosDetailPanel, so the panel, the map and the queue all follow this poll.
+  const selectedSosId = selectedAlert?.sosId;
+  const selectedSos = useGetPanicAlertQuery(selectedSosId ?? 0, {
+    skip: !selectedSosId,
+    pollingInterval: selectedAlert?.isClosed ? 0 : OPEN_SOS_POLL_MS,
+  }).currentData?.data;
 
   const [assignIncidentGuard] = useAssignIncidentGuardMutation();
   const [dispatchSos] = useDispatchSosMutation();
@@ -183,9 +193,16 @@ const LiveOperationsPage = () => {
           }
         : undefined;
 
+  const selectedSosAlert = selectedSos && sosToAlert(selectedSos);
+  const alerts = selectedSosAlert
+    ? queue.alerts.map((a) => (a._id === selectedSosAlert._id ? selectedSosAlert : a))
+    : queue.alerts;
   const currentAlert = selectedAlert
-    ? queue.alerts.find((a) => a._id === selectedAlert._id) ?? selectedAlert
+    ? selectedSosAlert ?? alerts.find((a) => a._id === selectedAlert._id) ?? selectedAlert
     : null;
+  // A status change can move the open alert out of the filtered queue; it must stay on the map.
+  const mapAlerts =
+    currentAlert && !alerts.some((a) => a._id === currentAlert._id) ? [currentAlert, ...alerts] : alerts;
   const isDetailOpen = !!currentAlert;
 
   const openSosCount = (sosOverviewPage?.data ?? []).filter(isOpenSos).length;
@@ -320,7 +337,7 @@ const LiveOperationsPage = () => {
       <div className={cn("grid gap-4 items-start", isDetailOpen && "grid-cols-1 lg:grid-cols-12")}>
         <div className={cn("flex flex-col", isDetailOpen && "lg:col-span-3")}>
           <PriorityAlertQueue
-            alerts={queue.alerts}
+            alerts={alerts}
             totalCount={queue.total}
             tab={tab}
             onTabChange={handleTabChange}
@@ -340,7 +357,7 @@ const LiveOperationsPage = () => {
           <>
             <div className="lg:col-span-5 flex flex-col animate-in fade-in slide-in-from-right-8 duration-500 ease-out">
               <TacticalGeofenceMap
-                alerts={queue.alerts}
+                alerts={mapAlerts}
                 onSelectAlert={openAlert}
                 activeAlert={currentAlert}
                 mapMode={mapMode}

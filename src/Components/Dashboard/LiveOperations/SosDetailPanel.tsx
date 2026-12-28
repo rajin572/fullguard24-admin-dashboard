@@ -29,6 +29,8 @@ const card = "bg-[#070e1e] border border-[#18233c] rounded-lg p-3";
 const SosAudioCard: React.FC<{ sos: IPanicAlertDetail }> = ({ sos }) => {
   const audio = useSosAudio(sos.id);
   const isLive = audio.state === "listening";
+  // While connected, the controls stay: the audio can come back, and it must be possible to stop it.
+  const isConnected = isLive || audio.state === "connecting";
 
   return (
     <div className={cn(card, "space-y-2", isLive && "border-red-800/80")}>
@@ -41,7 +43,7 @@ const SosAudioCard: React.FC<{ sos: IPanicAlertDetail }> = ({ sos }) => {
         )}
       </div>
 
-      {!sos.is_audio_streaming ? (
+      {!sos.is_audio_streaming && !isConnected ? (
         <p className="text-slate-400">The resident's device is not streaming audio for this SOS.</p>
       ) : (
         <>
@@ -51,7 +53,9 @@ const SosAudioCard: React.FC<{ sos: IPanicAlertDetail }> = ({ sos }) => {
             {isLive &&
               (audio.speakers > 0
                 ? "Receiving audio from the resident."
-                : "Joined the channel. Waiting for the resident's device to send audio...")}
+                : sos.is_audio_streaming
+                  ? "Joined the channel. Waiting for the resident's device to send audio..."
+                  : "The resident's device stopped sending audio. It will play here if it starts again.")}
             {audio.state === "error" && <span className="text-red-400">{audio.error}</span>}
           </p>
           {sos.is_audio_muted && (

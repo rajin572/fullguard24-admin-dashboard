@@ -20,7 +20,7 @@ One file per module. A module's file is created (or updated) as soon as any of i
 
 "Design-only" means the page renders a local `DUMMY_*` array and its integration code is commented out under a `// TODO: wire ...` marker (AGENTS.md §2.8).
 
-**Pending reminders:** see [REMINDERS.md](REMINDERS.md).
+**Pending reminders:** see [REMINDERS.md](REMINDERS.md). **All open errors, page by page:** see [OPEN-ISSUES.md](OPEN-ISSUES.md).
 
 ## What every module file contains
 
