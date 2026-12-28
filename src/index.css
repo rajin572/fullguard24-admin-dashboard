@@ -248,6 +248,13 @@ input[type="number"]::-webkit-outer-spin-button {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+::view-transition-old(alert-queue),
+::view-transition-new(alert-queue) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
 .live-ops-tooltip.leaflet-tooltip {
   background: rgba(11, 20, 38, 0.95);
   border: 1px solid #b91c1c;
