@@ -40,7 +40,6 @@ const SpinLoader = () => {
       <svg
         viewBox="0 0 220 60"
         width="100%"
-        height="auto"
         preserveAspectRatio="xMidYMid meet"
         className="max-w-[140px] sm:max-w-[220px]"
         role="img"

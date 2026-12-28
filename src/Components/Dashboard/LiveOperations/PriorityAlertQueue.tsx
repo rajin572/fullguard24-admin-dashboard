@@ -61,14 +61,16 @@ const PriorityAlertQueue: React.FC<PriorityAlertQueueProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-bold text-white tracking-wide">Priority Alert Queue</h3>
-          <span className="text-xs text-slate-400 font-normal">{totalCount} Items</span>
+          <h3 className="text-sm font-bold text-white tracking-wide whitespace-nowrap">Priority Alert Queue</h3>
+          <span className="text-xs text-slate-400 font-normal whitespace-nowrap">
+            {isGrid ? `${totalCount} Items` : totalCount}
+          </span>
         </div>
         {!isGrid && onBackToGrid && (
           <button
             type="button"
             onClick={onBackToGrid}
-            className="flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-white px-2 py-1 rounded-md hover:bg-[#121f38] transition-colors"
+            className="flex items-center gap-1 whitespace-nowrap text-[11px] font-semibold text-slate-400 hover:text-white px-2 py-1 rounded-md hover:bg-[#121f38] transition-colors"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
             All alerts

@@ -30,6 +30,7 @@ import { IBulkUnassignResponse, ICommunityListItem, IRosterShift } from "@/types
 import {
   coversDay,
   getNightStreaks,
+  includesOvertime,
   isFocusShift,
   isLongShift,
   isSameSlot,
@@ -144,6 +145,8 @@ const RosterBoard: React.FC<RosterBoardProps> = ({ communities, community, onCom
   const focusShifts = (focusData?.data?.shifts ?? []).filter((shift) => isFocusShift(shift, focus));
   const overtimeShift =
     focusShifts.find((shift) => focus?.overtime && touchesOvertime(shift, focus.overtime)) ?? focusShifts[0];
+  const isOvertimeDone = focusShifts.some((shift) => focus?.overtime && includesOvertime(shift, focus.overtime));
+  const openFocus = isOvertimeDone ? null : focus;
   const otherSites = communities.flatMap(({ id, name }) => {
     const guard = focus && guardsData?.data?.data.find((item) => item.user_id === focus.userId);
     const count = guard
@@ -218,7 +221,7 @@ const RosterBoard: React.FC<RosterBoardProps> = ({ communities, community, onCom
 
   const handleShiftAction = (action: ShiftAction, shift: IRosterShift) => {
     if (action === "edit") {
-      if (focus?.kind === "overtime" && isFocusShift(shift, focus)) openOvertimeUpdate(shift);
+      if (openFocus?.kind === "overtime" && isFocusShift(shift, openFocus)) openOvertimeUpdate(shift);
       else setModal({ type: "form", shift });
     } else {
       setModal({ type: action, shifts: [shift] });
@@ -295,6 +298,7 @@ const RosterBoard: React.FC<RosterBoardProps> = ({ communities, community, onCom
           community={community}
           shifts={focusShifts}
           isLoading={!focusData}
+          isOvertimeDone={isOvertimeDone}
           otherSites={otherSites}
           onOpenSite={onCommunityChange}
           onUnassignAll={() => setModal({ type: "unassign", shifts: focusShifts })}
@@ -370,7 +374,7 @@ const RosterBoard: React.FC<RosterBoardProps> = ({ communities, community, onCom
         <RosterGridTable
           shifts={shifts}
           nightStreaks={nightStreaks}
-          focus={focus}
+          focus={openFocus}
           selectedIds={selection?.ids ?? null}
           onToggleShift={toggleShift}
           onOpenShift={(shift) => setModal({ type: "details", shiftId: shift.id })}
@@ -382,7 +386,7 @@ const RosterBoard: React.FC<RosterBoardProps> = ({ communities, community, onCom
           days={days}
           shifts={shifts}
           nightStreaks={nightStreaks}
-          focus={focus}
+          focus={openFocus}
           selection={selection}
           onToggleShift={toggleShift}
           onToggleSlot={toggleSlot}
@@ -396,7 +400,7 @@ const RosterBoard: React.FC<RosterBoardProps> = ({ communities, community, onCom
           days={days}
           month={cursor}
           shifts={shifts}
-          focus={focus}
+          focus={openFocus}
           onSelectDay={(day) => {
             setCursor(day);
             setViewMode("week");

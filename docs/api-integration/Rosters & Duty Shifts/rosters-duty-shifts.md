@@ -1,6 +1,6 @@
 # Rosters & Duty Shifts: API Integration
 
-**Status:** ✅ Shifts, leave review and overtime review live and tested on the real backend · **Last updated:** 2026-12-27
+**Status:** ✅ Shifts, leave review and overtime review live and tested on the real backend · **Last updated:** 2026-12-28
 **API notes:** [Rosters & Duty Shifts APi.md](Rosters%20%26%20Duty%20Shifts%20APi.md) (its last section lists the 23 screenshots, saved in [assets/rosters-duty-shifts/](../assets/rosters-duty-shifts/))
 
 ## 0. Module rules (from the user)
@@ -71,7 +71,7 @@ Not used on purpose (rule 6): add, update and delete for leave and overtime requ
 - A shift that runs for several days is one record. Its boxes are labelled "One shift, Dec 17 – Dec 30" and are always selected together.
 - Cancelled shifts are greyed out and labelled "Cancelled". They don't count as cover, fatigue, or shifts to unassign.
 - **Leave approved:** the roster opens on the leave (month view if it crosses a week). The officer's shifts get a dashed amber border, and the message offers "Unassign All" or "Reassign to Another Officer". It turns green when nothing is left. Other sites with shifts are offered as buttons.
-- **Overtime approved:** the roster opens on that day at that site. "Update Shift" opens the shift with the overtime already added to its hours when the two touch; "Add Overtime Shift" opens a new shift with the officer, day and time filled in.
+- **Overtime approved:** the roster opens on that day at that site. "Update Shift" opens the shift with the overtime already added to its hours when the two touch; "Add Overtime Shift" opens a new shift with the officer, day and time filled in. Once a shift covers the overtime hours, the message turns green and the "update" outline goes away.
 - "View on Roster" in a request's details opens the same view again later.
 
 ## 4. Technical decisions
@@ -113,3 +113,4 @@ Not tested: a real reject, and a real guard check-in.
 - **2026-12-24:** New designs received for the roster, leave and overtime screens.
 - **2026-12-27:** API responses and rules 1 and 5 to 8 received; integration done. The user agreed to approve leave #1 and overtime #1 for real.
 - **2026-12-27:** The user could not select more than one empty box with Select Shifts. Empty slots can now be selected, and multi-day shifts are labelled as one shift.
+- **2026-12-28:** Checked again with demo data for the client video. Fixed: after saving the overtime hours, the message still asked to update the shift.

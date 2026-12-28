@@ -124,6 +124,10 @@ export interface RosterFocus {
 export const touchesOvertime = (shift: IRosterShift, { startsAt, endsAt }: NonNullable<RosterFocus["overtime"]>) =>
   shiftStart(shift) <= endsAt && shiftEnd(shift) >= startsAt;
 
+/** The shift's hours already include all of the overtime. */
+export const includesOvertime = (shift: IRosterShift, { startsAt, endsAt }: NonNullable<RosterFocus["overtime"]>) =>
+  !isLongShift(shift) && shiftStart(shift) <= startsAt && shiftEnd(shift) >= endsAt;
+
 export const isFocusShift = (shift: IRosterShift, focus?: RosterFocus | null) => {
   if (!focus || shift.user_id !== focus.userId || isCancelled(shift)) return false;
   return focus.overtime

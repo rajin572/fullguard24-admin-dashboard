@@ -231,7 +231,7 @@ export const StepAdminAccount: React.FC<StepProps & { isEdit: boolean }> = ({ fo
       type="tel"
       className={FIELD}
       label={<Label text="Mobile Phone" required />}
-      placeholder="+1 555 654497"
+      placeholder="+1 (876) 555-0142"
       inputClassName={SF_WIZARD_INPUT}
     />
     {!isEdit && (

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidPhone } from "./common";
 
 const officerFields = {
   assignedUnit: z.string().trim().min(1, "Unit is required"),
@@ -7,7 +8,7 @@ const officerFields = {
     .string()
     .trim()
     .min(1, "Officer phone is required")
-    .regex(/^\+?[\d\s-]{6,20}$/, "Enter a valid phone number"),
+    .refine(isValidPhone, "Enter a valid phone number"),
 };
 
 export const assignGuardSchema = z.object({

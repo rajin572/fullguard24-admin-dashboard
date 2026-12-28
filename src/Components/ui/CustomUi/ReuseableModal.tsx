@@ -62,6 +62,7 @@ function ReusableModal({
             <DialogContent
                 className={cn(maxWidth, "max-h-[88vh] flex flex-col overflow-hidden", className)}
                 showCloseButton={resolvedShowXCloseButton}
+                {...(!description && { "aria-describedby": undefined })}
                 closeButtonClassName={cn("text-slate-400 hover:text-white top-5 right-5 z-20 transition-colors", closeButtonClassName)}
             >
                 <DialogHeader className={headerClassName}>

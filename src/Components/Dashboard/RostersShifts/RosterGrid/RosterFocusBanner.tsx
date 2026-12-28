@@ -12,6 +12,8 @@ interface RosterFocusBannerProps {
   /** The officer's shifts at this site in the request's dates. */
   shifts: IRosterShift[];
   isLoading: boolean;
+  /** One of the shifts already covers the approved overtime. */
+  isOvertimeDone: boolean;
   /** Other sites where the officer also has shifts in these dates. */
   otherSites: { id: number; name: string; count: number }[];
   onOpenSite: (id: number) => void;
@@ -29,6 +31,7 @@ const RosterFocusBanner: React.FC<RosterFocusBannerProps> = ({
   community,
   shifts,
   isLoading,
+  isOvertimeDone,
   otherSites,
   onOpenSite,
   onUnassignAll,
@@ -38,7 +41,7 @@ const RosterFocusBanner: React.FC<RosterFocusBannerProps> = ({
   onDismiss,
 }) => {
   const isLeave = focus.kind === "leave";
-  const needsAction = isLoading || shifts.length > 0 || !isLeave;
+  const needsAction = isLoading || (isLeave ? shifts.length > 0 : !isOvertimeDone);
   const dates = periodText(focus.start, focus.end);
 
   const title = isLeave
@@ -51,7 +54,9 @@ const RosterFocusBanner: React.FC<RosterFocusBannerProps> = ({
       ? shifts.length
         ? `${shiftCount(shifts.length)} at ${community.name} ${shifts.length === 1 ? "is" : "are"} still assigned to this officer. Unassign or reassign the outlined ${shifts.length === 1 ? "shift" : "shifts"} so the post is covered.`
         : `No shifts to unassign at ${community.name}.`
-      : shifts.length
+      : isOvertimeDone
+        ? `Their roster at ${community.name} includes these hours.`
+        : shifts.length
         ? "Their shift on this day is outlined. Update its hours, or add a separate shift for the overtime."
         : `They have no shift at ${community.name} on this day. Add one for the overtime.`;
 
@@ -81,7 +86,7 @@ const RosterFocusBanner: React.FC<RosterFocusBannerProps> = ({
                 </Button>
               </>
             )}
-            {!isLeave && !isLoading && (
+            {!isLeave && !isLoading && !isOvertimeDone && (
               <>
                 {shifts.length > 0 && (
                   <Button type="button" onClick={onUpdateShift} className={BUTTON}>

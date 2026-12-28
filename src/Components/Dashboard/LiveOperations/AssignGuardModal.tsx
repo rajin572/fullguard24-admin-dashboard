@@ -149,7 +149,7 @@ const AssignGuardModal: React.FC<AssignGuardModalProps> = ({
             <FormInput
               control={form.control}
               name="assignedOfficerNumber"
-              placeholder="e.g. 01755805553"
+              placeholder="e.g. +1 (876) 555-0142"
               inputClassName={`${fieldClassName} font-mono`}
             />
           </div>
