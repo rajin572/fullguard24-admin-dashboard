@@ -561,7 +561,7 @@ import Tag from "@/Components/ui/CustomUi/ReuseTag";
 ### SpinLoader
 ```tsx
 import SpinLoader from "@/Components/ui/CustomUi/SpinLoader";
-// Custom SVG animated scissors — brand purple
+// Cyan shield with a scan line inside a spinning ring (ShieldLoader, same as the community dashboard)
 {isFetching ? (
   <div className="py-20 flex justify-center"><SpinLoader /></div>
 ) : (
@@ -1154,7 +1154,7 @@ const isMobile = useIsMobile(); // breakpoint: 768px
 
 10. **`AddEditPromoCodeModal` exists but is not wired** — the modal is built and tested but `PromoCodesPage` has no "Add" button or edit action connected to it yet.
 
-11. **`SpinLoader` is the brand scissors animation** — it's a custom SVG, not from any library. Always use it for in-page loading states.
+11. **`SpinLoader` is the shield loader** (`ShieldLoader`, shared with the full-screen `Loading`). Always use it for in-page loading states.
 
 12. **Image server vs API server are separate** — `VITE_PUBLIC_SERVER_URL` for API calls, `VITE_PUBLIC_IMAGE_URL` for image URLs. Both currently point to the same host but are configured independently.
 

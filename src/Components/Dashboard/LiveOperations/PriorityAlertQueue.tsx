@@ -59,7 +59,7 @@ const PriorityAlertQueue: React.FC<PriorityAlertQueueProps> = ({
       style={{ viewTransitionName: "alert-queue" }}
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-bold text-white tracking-wide whitespace-nowrap">Priority Alert Queue</h3>
           <span className="text-xs text-slate-400 font-normal whitespace-nowrap">
