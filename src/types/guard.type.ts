@@ -105,3 +105,30 @@ export interface IGetCommunityGuardsArgs {
 }
 
 export type IGetCommunityGuardsResponse = IApiResponse<ILaravelPage<ICommunityGuard>>;
+
+// ===================== Qualifications =====================
+export interface IGuardQualification {
+  id: number;
+  guard_id: number;
+  qualification_name: string;
+  certifying_institution: string | null;
+  certificate_number: string | null;
+  expires_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IUpdateGuardQualificationRequest {
+  qualification_name: string;
+  certifying_institution: string;
+  certificate_number: string;
+  expires_at: string;
+}
+
+export interface ICreateGuardQualificationRequest extends IUpdateGuardQualificationRequest {
+  /** The guard's own `id`, unlike the community APIs, which take the `user_id`. */
+  guard_id: number;
+}
+
+export type IGetGuardQualificationsResponse = IApiResponse<IGuardQualification[]>;
+export type IGuardQualificationResponse = IApiResponse<IGuardQualification>;

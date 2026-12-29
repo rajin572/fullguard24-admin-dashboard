@@ -1,15 +1,19 @@
 import {
   ICommunityGuardKey,
   ICommunityGuardRequest,
+  ICreateGuardQualificationRequest,
   ICreateGuardRequest,
   ICreateGuardResponse,
   IGetCommunityGuardsArgs,
   IGetCommunityGuardsResponse,
+  IGetGuardQualificationsResponse,
   IGetGuardResponse,
   IGetGuardsArgs,
   IGetGuardsResponse,
   IGuardDeviceRequest,
+  IGuardQualificationResponse,
   IMessageResponse,
+  IUpdateGuardQualificationRequest,
   IUpdateGuardRequest,
 } from "@/types";
 import { toFormData } from "@/utils/toFormData";
@@ -69,6 +73,41 @@ const guardApi = baseApi.injectEndpoints({
       query: (req) => ({ url: "/v1/communities/guards/remove", method: "DELETE", params: req.params }),
       invalidatesTags: (_result, error) => (error ? [] : [tagTypes.guard]),
     }),
+
+    getGuardQualifications: builder.query<IGetGuardQualificationsResponse, { guard_id: number }>({
+      query: (params) => ({ url: "/v1/guard-qualification", method: "GET", params }),
+      providesTags: [tagTypes.guardQualification],
+    }),
+
+    getGuardQualification: builder.query<IGuardQualificationResponse, number>({
+      query: (id) => ({ url: `/v1/guard-qualification/${id}`, method: "GET" }),
+      providesTags: (_result, _error, id) => [{ type: tagTypes.guardQualification, id }],
+    }),
+
+    createGuardQualification: builder.mutation<
+      IGuardQualificationResponse,
+      { body: ICreateGuardQualificationRequest }
+    >({
+      query: (req) => ({ url: "/v1/guard-qualification", method: "POST", body: toFormData(req.body) }),
+      invalidatesTags: (_result, error) => (error ? [] : [tagTypes.guardQualification]),
+    }),
+
+    updateGuardQualification: builder.mutation<
+      IGuardQualificationResponse,
+      { params: { id: number }; body: IUpdateGuardQualificationRequest }
+    >({
+      query: (req) => ({
+        url: `/v1/guard-qualification/${req.params.id}`,
+        method: "POST",
+        body: toFormData({ ...req.body, _method: "PUT" }),
+      }),
+      invalidatesTags: (_result, error) => (error ? [] : [tagTypes.guardQualification]),
+    }),
+
+    deleteGuardQualification: builder.mutation<IMessageResponse, { params: { id: number } }>({
+      query: (req) => ({ url: `/v1/guard-qualification/${req.params.id}`, method: "DELETE" }),
+      invalidatesTags: (_result, error) => (error ? [] : [tagTypes.guardQualification]),
+    }),
   }),
 });
 
@@ -82,6 +121,11 @@ export const {
   useGetCommunityGuardsQuery,
   useAddGuardToCommunityMutation,
   useRemoveGuardFromCommunityMutation,
+  useGetGuardQualificationsQuery,
+  useGetGuardQualificationQuery,
+  useCreateGuardQualificationMutation,
+  useUpdateGuardQualificationMutation,
+  useDeleteGuardQualificationMutation,
 } = guardApi;
 
 export default guardApi;

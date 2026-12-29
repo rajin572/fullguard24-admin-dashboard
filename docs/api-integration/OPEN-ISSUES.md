@@ -1,6 +1,6 @@
 # Baki shomossha (Open Issues)
 
-Dashboard-er shob baki error ar jhamela ek jaygay. Last update: **2026-12-28**.
+Dashboard-er shob baki error ar jhamela ek jaygay. Last update: **2026-12-29**.
 
 Kono ta thik hole tar "Ekhon" line bodle ✅ ar tarikh likhte hobe.
 
@@ -8,13 +8,13 @@ Kono ta thik hole tar "Ekhon" line bodle ✅ ar tarikh likhte hobe.
 |---|---|
 | ❌ | Kaj kore na |
 | ⚠️ | Kaj kore ba code ready, kintu kichu baki |
-| ✅ | Dashboard-e problem nai |
+| ✅ | Thik ache, ba dashboard-e problem nai |
 
 | # | Shomossha | Ke thik korbe | Obostha |
 |---|---|---|---|
-| 1 | Officer add hoy na | Backend | ❌ |
-| 2 | Community-r guard list ashe na | Backend | ❌ |
-| 3 | Community-te guard add hoy na | Backend | ❌ |
+| 1 | Officer add hoy na | Backend | ✅ fixed |
+| 2 | Community-r guard list ashe na | Backend | ✅ fixed |
+| 3 | Community-te guard add hoy na | Backend | ✅ fixed |
 | 4 | Listen Live-er token 0 second-e expire hoy | Backend | ⚠️ |
 | 5 | Guard edit-e na pathano field khali hoye jay | Backend (confirm) | ✅ |
 | 6 | Community edit-e SQL error | Backend | ✅ |
@@ -24,7 +24,7 @@ Kono ta thik hole tar "Ekhon" line bodle ✅ ar tarikh likhte hobe.
 | 10 | Dispatch-er por SOS marker harae jeto | Dashboard | ⚠️ |
 | 11 | Live Operations-er search icon kaj kore na | Dashboard | ❌ |
 
-**Client test-er age 1, 2 ar 3 thik howa lagbe.**
+**1, 2 ar 3 backend thik koreche (2026-12-29).** Client test-er age dashboard theke ekbar officer add ar community-te guard add kore dekhte hobe.
 
 ## 🔴 Error ashe, kaj hoy na
 
@@ -34,7 +34,7 @@ Kono ta thik hole tar "Ekhon" line bodle ✅ ar tarikh likhte hobe.
 - **API:** `POST /v1/guard/add`
 - **Problem:** server `guards` table-er `name` ghor ta fill kore na. Error: `Field 'name' doesn't have a default value` (400)
 - **Ki kora hoyeche:** dashboard officer-er pura naam `name` hisebe pathay, kintu server seta ney na
-- **Ekhon:** ❌ error ache (2026-12-28). Server thik korte hobe.
+- **Ekhon:** ✅ backend thik koreche (2026-12-29). Notun officer list-e ache. Dashboard-er form diye ekbar check baki.
 
 ### 2. Community-r guard list
 - **Page:** Sites & Fleet → community → "Guards" tab
@@ -42,7 +42,7 @@ Kono ta thik hole tar "Ekhon" line bodle ✅ ar tarikh likhte hobe.
 - **API:** `GET /v1/communities/guards/list`
 - **Problem:** server 500 error dey: `Column 'community_id' in where clause is ambiguous`
 - **Ki kora hoyeche:** list ashle post ar designation thik moto dekhabe, seta ready
-- **Ekhon:** ❌ error ache (2026-12-28). Server thik korte hobe.
+- **Ekhon:** ✅ thik hoyeche (2026-12-29). List, designation ar post dekha jay.
 
 ### 3. Community-te guard add
 - **Page:** Sites & Fleet → community → "Guards" tab → "+ Add Guard". Notun community add-er step 5 ar Enrol Officer-e site select korleo ei API lage.
@@ -50,7 +50,7 @@ Kono ta thik hole tar "Ekhon" line bodle ✅ ar tarikh likhte hobe.
 - **API:** `POST /v1/communities/guards/add`
 - **Problem:** `guards` table-e `community_id` column nai (400). 2 number-er karon-o khub shombhob eitai.
 - **Ki kora hoyeche:** Enrol Officer-e server officer-er ID na dile dashboard email diye officer-ke khuje ney
-- **Ekhon:** ❌ 2026-12-24-e error chilo, tarpor ar test hoy nai. Server thik korte hobe.
+- **Ekhon:** ✅ backend thik koreche (2026-12-29). Community-te guard add kora ache. Dashboard-er form diye ekbar check baki.
 
 ## 🟠 Kaj kore, kintu jhamela ache
 
@@ -126,7 +126,8 @@ Kono ta thik hole tar "Ekhon" line bodle ✅ ar tarikh likhte hobe.
 
 ## ⚪ Live server-e ekhono test hoy nai
 - [ ] Password change, forgot password, sign out
-- [ ] Notun officer add (1 number thik howar por)
+- [ ] Dashboard-er form diye notun officer add
+- [ ] Dashboard-er form diye community-te guard add ar remove
 - [ ] Community delete
 - [ ] Leave ba overtime reject
 - [ ] Asol phone theke Listen Live-er shobdo
@@ -136,18 +137,12 @@ Kono ta thik hole tar "Ekhon" line bodle ✅ ar tarikh likhte hobe.
 ```text
 Live server (http://34.51.74.47/api) issues, most urgent first:
 
-1. POST /v1/guard/add -> 400 "Field 'name' doesn't have a default value".
-   The insert never fills guards.name. Fill it from first_name + last_name, or make the column nullable.
-2. POST /v1/communities/guards/add -> 400 "Unknown column 'community_id'" on the guards table (seen 24 Dec).
-3. GET /v1/communities/guards/list -> 500 "Column 'community_id' in where clause is ambiguous".
-   Most likely the same cause as 2: the guards table has no community_id column. Prefixing the table name alone would not fix it.
-   For 1 to 3, please check for pending migrations on live (php artisan migrate:status).
-4. GET /v1/panic-alerts/{id}/audio-stream-token -> the Agora token expires after 0 seconds. Please set the token and join privilege expiry to 3600.
-5. POST /v1/guard/{id} (_method=PUT) clears fields that are not sent. Is this intended?
-6. POST /v1/communities/{id} (_method=PUT) without admin_first_name returns a raw SQL error (400). It should be a 422 validation error.
-7. GET /v1/admin/incident -> data.counts is always 0.
-8. DELETE /v1/standing-orders/{id} does not reset the community's active_standing_order_version.
-9. Leave total_days: 20 to 22 December returns 2, but the leave blocks 3 days. Which is correct?
+1. GET /v1/panic-alerts/{id}/audio-stream-token -> the Agora token expires after 0 seconds. Please set the token and join privilege expiry to 3600.
+2. POST /v1/guard/{id} (_method=PUT) clears fields that are not sent. Is this intended?
+3. POST /v1/communities/{id} (_method=PUT) without admin_first_name returns a raw SQL error (400). It should be a 422 validation error.
+4. GET /v1/admin/incident -> data.counts is always 0.
+5. DELETE /v1/standing-orders/{id} does not reset the community's active_standing_order_version.
+6. Leave total_days: 20 to 22 December returns 2, but the leave blocks 3 days. Which is correct?
 
-Also, API errors return raw SQL text to the client (1, 2, 3 and 6). Please hide it on the live server.
+Also, API errors return raw SQL text to the client (for example 3). Please hide it on the live server.
 ```

@@ -135,7 +135,7 @@ const TacticalGeofenceMap: React.FC<TacticalGeofenceMapProps> = ({
           <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000] max-w-[85%] bg-[#0b1426]/95 border border-amber-800/80 rounded-lg px-3 py-2 shadow-xl flex items-start gap-2 text-xs">
             <MapPinOff className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="font-semibold text-amber-300">No GPS for this {activeAlert.type === "INCIDENT" ? "incident" : "alert"}</p>
+              <p className="font-semibold text-amber-300">No GPS for this alert</p>
               <p className="text-slate-300 truncate" title={activeAlert.location}>
                 {activeAlert.location}
               </p>
@@ -164,7 +164,6 @@ const TacticalGeofenceMap: React.FC<TacticalGeofenceMapProps> = ({
           <span className="w-2.5 h-2.5 rounded-full bg-slate-500 border border-white/80 inline-block" />
           <span>Closed SOS</span>
         </div>
-        <span className="text-[10px] text-slate-500 ml-auto">Incidents have no GPS yet</span>
       </div>
     </div>
   );

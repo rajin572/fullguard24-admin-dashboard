@@ -204,6 +204,7 @@ const LiveOperationsPage = () => {
   const mapAlerts =
     currentAlert && !alerts.some((a) => a._id === currentAlert._id) ? [currentAlert, ...alerts] : alerts;
   const isDetailOpen = !!currentAlert;
+  const isMapOpen = !!currentAlert?.sosId;
 
   const openSosCount = (sosOverviewPage?.data ?? []).filter(isOpenSos).length;
   const openIncidentCount = incidentCounts
@@ -329,11 +330,11 @@ const LiveOperationsPage = () => {
         activeIncidentsCount={openSosCount + openIncidentCount}
         mapMode={mapMode}
         setMapMode={setMapMode}
-        showMapControls={isDetailOpen}
+        showMapControls={isMapOpen}
         onSearchClick={() => toast.info("Geofence radar centered on Bernard Lodge sector")}
       />
 
-      {/* Alert grid; opening an alert moves the queue left and reveals map + details */}
+      {/* Alert grid; opening an alert moves the queue left and reveals its details (SOS also gets the map) */}
       <div className={cn("grid gap-4 items-start", isDetailOpen && "grid-cols-1 lg:grid-cols-12")}>
         <div className={cn("flex flex-col", isDetailOpen && "lg:col-span-3")}>
           <PriorityAlertQueue
@@ -355,17 +356,24 @@ const LiveOperationsPage = () => {
 
         {currentAlert && (
           <>
-            <div className="lg:col-span-5 flex flex-col animate-in fade-in slide-in-from-right-8 duration-500 ease-out">
-              <TacticalGeofenceMap
-                alerts={mapAlerts}
-                onSelectAlert={openAlert}
-                activeAlert={currentAlert}
-                mapMode={mapMode}
-                coordinatesGrid={currentAlert.gpsLabel ?? "No GPS coordinates for this report"}
-              />
-            </div>
+            {isMapOpen && (
+              <div className="lg:col-span-5 flex flex-col animate-in fade-in slide-in-from-right-8 duration-500 ease-out">
+                <TacticalGeofenceMap
+                  alerts={mapAlerts}
+                  onSelectAlert={openAlert}
+                  activeAlert={currentAlert}
+                  mapMode={mapMode}
+                  coordinatesGrid={currentAlert.gpsLabel ?? "No GPS coordinates for this alert"}
+                />
+              </div>
+            )}
 
-            <div className="lg:col-span-4 space-y-4 animate-in fade-in slide-in-from-right-12 duration-700 ease-out">
+            <div
+              className={cn(
+                "space-y-4 animate-in fade-in slide-in-from-right-12 duration-700 ease-out",
+                isMapOpen ? "lg:col-span-4" : "lg:col-span-9"
+              )}
+            >
               {currentAlert.type === "INCIDENT" && currentAlert.incidentId ? (
                 <IncidentDetailPanel
                   key={`incident-${currentAlert.incidentId}`}

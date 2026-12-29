@@ -1,6 +1,6 @@
 # Live Operations & Dispatch: API Integration
 
-**Status:** ✅ Done: incidents and SOS both live and tested on the real backend (lists, details, assign/dispatch, resolve, guard list, Agora audio join) + real Leaflet/OpenStreetMap map · **Last updated:** 2026-12-28
+**Status:** ✅ Done: incidents and SOS both live and tested on the real backend (lists, details, assign/dispatch, resolve, guard list, Agora audio join) + real Leaflet/OpenStreetMap map · **Last updated:** 2026-12-29
 **Source of truth for endpoints:** Postman collection "Gemini Secure" → `Incidents › Community/Admin`, `Incidents`, `SOS` and `Guards`. Screenshots in [`assets/live-operations/`](../assets/live-operations/).
 
 > In the backend and Postman, this module's data is called **"Incidents"** and **"SOS" (panic alerts)**. Both feed the Priority Alert Queue.
@@ -14,7 +14,7 @@ These rules override the mockups in `design-pic/` for this module.
 1. **The Live Operations design is a concept, not a pixel spec.** The final UI follows **our API and our data**. When the real response arrives, change or extend the UI to fit it (fields, labels, counts, states), rather than forcing the data into the mockup. AGENTS.md §2.7 "match the design exactly" does **not** apply to this module.
 2. **Grid first, details on click.**
    - On open, the page shows only the **Priority Alert Queue as a full-width grid** of alert cards (1 / 2 / 3 / 4 columns by screen width). No map, no dossier.
-   - Clicking a card (or its "Dispatch Unit →") **animates** the layout: the cards slide into a **list column on the left**, and the **map (middle)** and **incident details (right)** slide in.
+   - Clicking a card (or its "Dispatch Unit →") **animates** the layout: the cards slide into a **list column on the left**, and the details slide in. **SOS:** map (middle) + SOS details (right). **Incident:** no map; the incident details take the full remaining width.
    - "All alerts" (top-right of the queue) animates back to the grid.
    - Clicking another card while details are open just switches the selected alert (no layout animation).
 3. **The queue only has SOS and Incident.** Tabs: **ALL · SOS · INCIDENT** (default ALL). Alert `type` is `"RESIDENT SOS"` or `"INCIDENT"`. Guard Panic, Failed Vigilance and Overdue Tour are not separate categories here. The map legend is Guard On-Duty · Resident SOS · Incident.
@@ -34,7 +34,7 @@ These rules override the mockups in `design-pic/` for this module.
 | Live audio (Agora, listen-only) | inside SOS details | `hooks/useSosAudio.ts` | audio stream token + Agora | ✅ join verified (see §6) |
 | Assign guard (incident) / Dispatch patrol unit (SOS) modal | same | `AssignGuardModal.tsx` (`mode: "incident" \| "sos"`) | guard list, assign guard, dispatch SOS | ✅ |
 | Mark as Completed / Mark as Resolved confirm | same | `ConfirmModal` in the page | resolve incident, resolve SOS | ✅ |
-| Tactical map (Leaflet + OpenStreetMap, Esri satellite) | same, middle | `TacticalGeofenceMap.tsx` | SOS `latitude/longitude` from the queue | ✅ real map; incidents have no GPS (notice shown) |
+| Tactical map (Leaflet + OpenStreetMap, Esri satellite) | same, middle | `TacticalGeofenceMap.tsx` | SOS `latitude/longitude` from the queue | ✅ real map, shown only for SOS |
 
 Removed (dummy-only, replaced by real data): `ActiveIncidentDossier`, `AvailableRespondersList`, `DispatcherTacticalLog`, `EmergencySignoffModal`, `DirectCallModal`, `mockData.ts`, their types and schemas.
 
@@ -206,8 +206,8 @@ Seen values: `classification`: Suspicious Person, Suspicious Vehicle, Street Lig
 | Closed (green status, no action) | `completed` | `resolved`, `cancelled` |
 | Card action | Assign Guard → / Reassign Guard → | Dispatch Unit → / Update Dispatch → |
 | Time | `created_at` | `triggered_at` |
-| Map top bar | "No GPS coordinates for this report" | `latitude, longitude` → "23.8249° N, 90.3741° E" |
-| Map marker | none: "No GPS for this incident" notice, map shows all SOS | marker at `latitude/longitude` (selected = pulsing red + pinned label, open = red dot, closed = grey dot) |
+| Map top bar | no map | `latitude, longitude` → "23.8249° N, 90.3741° E" |
+| Map marker | no map | marker at `latitude/longitude` (selected = pulsing red + pinned label, open = red dot, closed = grey dot) |
 | Marker label | — | resident name, lot + code, `Responding: officer • unit` when dispatched |
 | Details timeline | `logs[]` | timestamps |
 | Header "Active Incidents" | `counts.pending + in_progress` (fallback: open items on page 1) | open (active + dispatched) SOS on page 1 |
@@ -221,7 +221,7 @@ Seen values: `classification`: Suspicious Person, Suspicious Vehicle, Street Lig
 - **Open an alert:** the grid → left-list View Transition (rule 0.2). Incidents open `IncidentDetailPanel`, SOS opens `SosDetailPanel`. Both are keyed by id, so switching alerts remounts them (and leaves any audio channel).
 - **Live audio (SOS, not closed, `is_audio_streaming`):** "Listen Live" → fresh token → `AgoraRTC.createClient({ mode: "live", role: "audience" })` → `join(app_id, channel_name, token, uid)` → every published audio track is subscribed and played. States: idle / connecting / listening ("Waiting for the resident's device…" until audio arrives, "Receiving audio…" once it does) / error (with "Try Again"). It also has local mute, "Stop Listening", token renewal on `token-privilege-will-expire`, and an auto-leave on unmount, alert switch or resolve.
 - **Open SOS:** the selected SOS is fetched again every 5 s (`OPEN_SOS_POLL_MS`). The panel, its map marker and its queue row all use that response, so a new location, mute, stopped audio or resolve shows without a reload. An SOS that was already closed when opened isn't polled. If the resident stops the audio while the admin is connected, the panel says so and keeps "Stop Listening".
-- **Map:** every SOS in the current queue with GPS gets a marker; clicking a marker opens that alert. When an SOS is selected the map flies to it (zoom 16). When an incident is selected (no GPS), a notice shows its text location and the map fits all SOS markers. Vector Dark = OpenStreetMap tiles darkened with a CSS filter; Satellite = Esri World Imagery. Polling doesn't move the map (the viewport only changes when the selection or the set of coordinates changes).
+- **Map:** every SOS in the current queue with GPS gets a marker; clicking a marker opens that alert. When an SOS is selected the map flies to it (zoom 16). Incidents have no map, and the Vector/Satellite switch is hidden for them. Vector Dark = OpenStreetMap tiles darkened with a CSS filter; Satellite = Esri World Imagery. Polling doesn't move the map (the viewport only changes when the selection or the set of coordinates changes).
 - **Assign / dispatch:** one modal. Incident mode requires the guard and sends `guard_id`. SOS mode adds a required **ETA (minutes)**, and its guard picker is optional (it only fills in the officer name and phone, because the SOS dispatch body has no `guard_id`).
 - **Resolve:** a `ConfirmModal`, then resolve; the actions, the audio card and the card's action button disappear.
 
@@ -273,7 +273,7 @@ Seen values: `classification`: Suspicious Person, Suspicious Vehicle, Street Lig
 - [ ] **Audio token expires immediately (backend bug).** `GET /v1/panic-alerts/{id}/audio-stream-token` builds the Agora token with an expiry of **0 seconds** (decoded from live tokens on 2026-12-27; the server clock is right). Agora then refuses any join slower than about a second: `CAN_NOT_GET_GATEWAY_SERVER ... dynamic key or token timeout`. The backend must set the token expiry (and the join privilege expiry) to a real lifetime, e.g. 3600 seconds. In Agora's AccessToken2 builders these values are seconds from now, not timestamps. The dashboard works around it: `useSosAudio` loads the SDK first, then retries up to 4 times with a new token. The resident app may hit the same error.
 - [x] **Real audio test (web):** done 2026-12-28 with the resident web dashboard and a fake microphone tone: audio received, mute/unmute followed.
 - [ ] **Mobile app audio:** confirm with the mobile team that the app publishes as a **host in a live-broadcast channel** (or a communication channel interoperable with it). The web listener joins as `live` + `audience`.
-- [ ] **Incidents have no GPS:** ask the backend/app to store `latitude/longitude` when a resident reports an incident, so incidents can be pinned like SOS.
+- [x] **Incidents have no GPS:** no longer needed. Incidents don't have a map (user decision, 2026-12-29).
 - [ ] **SOS test coordinates are partly fake:** 3 alerts at 37.7858, -122.4064 (the iOS simulator default, San Francisco), one at 65.0, -111.3 (Canada) and one at -88.1, -11.1 (Antarctica). The map shows them exactly where the API says.
 - [ ] **Tile usage for production:** `tile.openstreetmap.org` is fine for development and light use, but its usage policy discourages heavy production traffic. For production, consider a tile provider (e.g. MapTiler, Stadia, Thunderforest; usually a free tier + key) or self-hosted tiles.
 - [ ] Guards/patrols have no live location in the API, so they can't be shown on the map yet.
@@ -303,3 +303,4 @@ Seen values: `classification`: Suspicious Person, Suspicious Vehicle, Street Lig
 - **2026-12-28**: Real SOS audio test between the resident and admin dashboards passed. It reused and then resolved SOS-2JC6R3 (id 7), because the backend returns a resident's existing active alert, with its old location and time, instead of a new one.
 - **2026-12-28**: User asked for the SOS details to refresh by themselves. Done and tested live with both dashboards (alerts 15 and 16, both created by the test and resolved): location, mute, stopped audio, and a half-typed dispatch form survives the refresh. The panel closing out on resolve was checked by replaying alert 16's status in the browser.
 - **2026-12-28**: Fixed: after a dispatch or resolve from a status filter, the open alert left the filtered queue and its marker disappeared from the map. The map now always includes the open alert (`mapAlerts`). Not yet checked on a live SOS.
+- **2026-12-29**: User: incidents must not have a map. Removed the map and its Vector/Satellite switch when an incident is open; the incident details now use the full width, with the timeline beside them on wide screens. SOS keeps the map. Checked on the real backend.

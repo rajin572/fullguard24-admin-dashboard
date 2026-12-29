@@ -98,123 +98,127 @@ const IncidentDetailPanel: React.FC<IncidentDetailPanelProps> = ({ incidentId, o
         </div>
       </div>
 
-      {/* Report */}
-      <div className={cn(card, "space-y-2")}>
-        <h4 className={sectionTitle}>Report</h4>
-        <p className="text-slate-200 leading-relaxed whitespace-pre-line">{incident.details || "No details provided."}</p>
+      <div className="grid gap-4 items-start xl:grid-cols-2">
+        <div className="space-y-4">
+          {/* Report */}
+          <div className={cn(card, "space-y-2")}>
+            <h4 className={sectionTitle}>Report</h4>
+            <p className="text-slate-200 leading-relaxed whitespace-pre-line">{incident.details || "No details provided."}</p>
 
-        {!!incident.attachments?.length && (
-          <div className="pt-1">
-            <p className="flex items-center gap-1 text-[10px] text-slate-400 mb-1.5">
-              <Paperclip className="w-3 h-3" /> {incident.attachments.length} attachment
-              {incident.attachments.length === 1 ? "" : "s"}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {incident.attachments.map((url) => (
-                <a key={url} href={url} target="_blank" rel="noreferrer" className="block">
-                  <img
-                    src={url}
-                    alt="Incident attachment"
-                    className="w-16 h-16 object-cover rounded-md border border-[#1f2e4d] hover:border-cyan-600 transition-colors"
-                  />
-                </a>
-              ))}
-            </div>
+            {!!incident.attachments?.length && (
+              <div className="pt-1">
+                <p className="flex items-center gap-1 text-[10px] text-slate-400 mb-1.5">
+                  <Paperclip className="w-3 h-3" /> {incident.attachments.length} attachment
+                  {incident.attachments.length === 1 ? "" : "s"}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {incident.attachments.map((url) => (
+                    <a key={url} href={url} target="_blank" rel="noreferrer" className="block">
+                      <img
+                        src={url}
+                        alt="Incident attachment"
+                        className="w-16 h-16 object-cover rounded-md border border-[#1f2e4d] hover:border-cyan-600 transition-colors"
+                      />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </div>
 
-      {/* Reporter */}
-      <div className={cn(card, "space-y-1.5")}>
-        <h4 className={sectionTitle}>Reported By</h4>
-        <p className="flex items-center gap-1.5 text-slate-200 font-semibold">
-          <UserRound className="w-3.5 h-3.5 text-slate-400" />
-          {reporterName}
-          {incident.resident?.lot_number && (
-            <span className="text-slate-400 font-normal">• Lot {incident.resident.lot_number}</span>
-          )}
-        </p>
-        {incident.user?.phone && (
-          <a href={`tel:${incident.user.phone}`} className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 w-fit">
-            <Phone className="w-3.5 h-3.5" /> {incident.user.phone}
-          </a>
-        )}
-        {incident.user?.email && (
-          <a href={`mailto:${incident.user.email}`} className="flex items-center gap-1.5 text-slate-300 hover:text-white w-fit">
-            <Mail className="w-3.5 h-3.5 text-slate-400" /> {incident.user.email}
-          </a>
-        )}
-      </div>
-
-      {/* Assignment + actions */}
-      <div className={cn(card, "space-y-2.5")}>
-        <h4 className={sectionTitle}>Response Unit</h4>
-        {hasAssignment ? (
-          <div className="space-y-1">
+          {/* Reporter */}
+          <div className={cn(card, "space-y-1.5")}>
+            <h4 className={sectionTitle}>Reported By</h4>
             <p className="flex items-center gap-1.5 text-slate-200 font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
-              {incident.assigned_officer || "Officer not named"}
-              {incident.assigned_unit && <span className="text-slate-400 font-normal">• {incident.assigned_unit}</span>}
+              <UserRound className="w-3.5 h-3.5 text-slate-400" />
+              {reporterName}
+              {incident.resident?.lot_number && (
+                <span className="text-slate-400 font-normal">• Lot {incident.resident.lot_number}</span>
+              )}
             </p>
-            {incident.assigned_officer_number && (
-              <a
-                href={`tel:${incident.assigned_officer_number}`}
-                className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 w-fit"
-              >
-                <Phone className="w-3.5 h-3.5" /> {incident.assigned_officer_number}
+            {incident.user?.phone && (
+              <a href={`tel:${incident.user.phone}`} className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 w-fit">
+                <Phone className="w-3.5 h-3.5" /> {incident.user.phone}
+              </a>
+            )}
+            {incident.user?.email && (
+              <a href={`mailto:${incident.user.email}`} className="flex items-center gap-1.5 text-slate-300 hover:text-white w-fit">
+                <Mail className="w-3.5 h-3.5 text-slate-400" /> {incident.user.email}
               </a>
             )}
           </div>
-        ) : (
-          <p className="text-slate-400">No guard assigned yet.</p>
-        )}
 
-        {!isCompleted && (
-          <div className="flex items-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => onAssignGuard(incident)}
-              className="flex-1 py-1.5 px-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs shadow-md transition-colors"
-            >
-              {hasAssignment ? "Reassign Guard" : "Assign Guard"}
-            </button>
-            <button
-              type="button"
-              onClick={() => onResolve(incident)}
-              className="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md transition-colors flex items-center justify-center gap-1.5"
-            >
-              <CheckCircle2 className="w-3.5 h-3.5" /> Mark as Completed
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Timeline */}
-      <div className="space-y-2">
-        <h4 className={sectionTitle}>Activity Timeline</h4>
-        <div className={cn(card, "space-y-2.5")}>
-          {incident.logs.length === 0 && <p className="text-slate-400">No activity yet.</p>}
-          {incident.logs.map((log, index) => (
-            <div key={log.id} className="flex gap-2.5">
-              <div className="flex flex-col items-center pt-1">
-                <span className={cn("w-2 h-2 rounded-full", index === incident.logs.length - 1 ? "bg-cyan-400" : "bg-slate-500")} />
-                {index < incident.logs.length - 1 && <span className="w-px flex-1 bg-[#1f2e4d] mt-1" />}
-              </div>
-              <div className="flex-1 min-w-0 pb-0.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-slate-200 font-semibold">{log.title}</span>
-                  <span className="font-mono text-[10px] text-slate-400 shrink-0" title={formetDateAndTime(log.occurred_at)}>
-                    {formatLastActive(log.occurred_at)}
-                  </span>
-                </div>
-                {(log.subtitle || log.actor) && (
-                  <p className="text-[11px] text-slate-400 mt-0.5">
-                    {[log.subtitle, personName(log.actor)].filter(Boolean).join(" • ")}
-                  </p>
+          {/* Assignment + actions */}
+          <div className={cn(card, "space-y-2.5")}>
+            <h4 className={sectionTitle}>Response Unit</h4>
+            {hasAssignment ? (
+              <div className="space-y-1">
+                <p className="flex items-center gap-1.5 text-slate-200 font-semibold">
+                  <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" />
+                  {incident.assigned_officer || "Officer not named"}
+                  {incident.assigned_unit && <span className="text-slate-400 font-normal">• {incident.assigned_unit}</span>}
+                </p>
+                {incident.assigned_officer_number && (
+                  <a
+                    href={`tel:${incident.assigned_officer_number}`}
+                    className="flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 w-fit"
+                  >
+                    <Phone className="w-3.5 h-3.5" /> {incident.assigned_officer_number}
+                  </a>
                 )}
               </div>
-            </div>
-          ))}
+            ) : (
+              <p className="text-slate-400">No guard assigned yet.</p>
+            )}
+
+            {!isCompleted && (
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onAssignGuard(incident)}
+                  className="flex-1 py-1.5 px-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs shadow-md transition-colors"
+                >
+                  {hasAssignment ? "Reassign Guard" : "Assign Guard"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onResolve(incident)}
+                  className="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Mark as Completed
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Timeline */}
+        <div className="space-y-2">
+          <h4 className={sectionTitle}>Activity Timeline</h4>
+          <div className={cn(card, "space-y-2.5")}>
+            {incident.logs.length === 0 && <p className="text-slate-400">No activity yet.</p>}
+            {incident.logs.map((log, index) => (
+              <div key={log.id} className="flex gap-2.5">
+                <div className="flex flex-col items-center pt-1">
+                  <span className={cn("w-2 h-2 rounded-full", index === incident.logs.length - 1 ? "bg-cyan-400" : "bg-slate-500")} />
+                  {index < incident.logs.length - 1 && <span className="w-px flex-1 bg-[#1f2e4d] mt-1" />}
+                </div>
+                <div className="flex-1 min-w-0 pb-0.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-slate-200 font-semibold">{log.title}</span>
+                    <span className="font-mono text-[10px] text-slate-400 shrink-0" title={formetDateAndTime(log.occurred_at)}>
+                      {formatLastActive(log.occurred_at)}
+                    </span>
+                  </div>
+                  {(log.subtitle || log.actor) && (
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      {[log.subtitle, personName(log.actor)].filter(Boolean).join(" • ")}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

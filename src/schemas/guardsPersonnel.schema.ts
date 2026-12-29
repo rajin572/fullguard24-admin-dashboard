@@ -65,11 +65,11 @@ export const officerDeviceSchema = z.object({
 
 export type OfficerDeviceFormValues = z.infer<typeof officerDeviceSchema>;
 
-export const addCredentialSchema = z.object({
-  qualificationName: z.string().min(1, "Qualification name is required"),
-  certifyingInstitution: z.string().min(1, "Certifying institution is required"),
-  certificateNumber: z.string().min(1, "Certificate number is required"),
-  expiryRenewalDate: z.string().min(1, "Expiry / renewal date is required"),
+export const credentialSchema = z.object({
+  qualificationName: z.string().trim().min(1, "Qualification name is required"),
+  certifyingInstitution: z.string().trim().min(1, "Certifying institution is required"),
+  certificateNumber: z.string().trim().min(1, "Certificate number is required"),
+  expiresAt: z.date({ error: "Expiry / renewal date is required" }),
 });
 
-export type AddCredentialFormValues = z.infer<typeof addCredentialSchema>;
+export type CredentialFormValues = z.infer<typeof credentialSchema>;
